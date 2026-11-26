@@ -1,0 +1,28 @@
+{
+ "title": "Round 2 closing losers, smoother staffing, sticky wages",
+ "intro": "Charts not kept: the code of this round no longer exists. Observations as written at the time.\nChanges: families close a business after 8 weeks of losses (not if it mainly supplies their own businesses); staffing on a 7-day average; at most one worker more or less every 10 days; marginal price (export price when the business exports); sticky wages; smarter investor; 30 days below the outside wage before people leave; bread reference 2.0, timber 1.9.\nLessons: closing by the books of one business is dangerous (the first version closed the only mill and sawmill). Whole workers make small towns lumpy.",
+ "scenarios": [
+  {
+   "name": "baseline",
+   "description": "One business of each type, two families.",
+   "days": 240,
+   "notes": "- 6–8 people, nobody hungry, no closures. Family A (bread) slowly goes below 0.",
+   "images": false
+  },
+  {
+   "name": "grain-shock",
+   "description": "Baseline, no grain from day 80 to 95.",
+   "days": 240,
+   "notes": "- The mill and the bakery close, nobody rebuilds them, the town shrinks to 3.",
+   "images": false
+  },
+  {
+   "name": "growth",
+   "description": "Baseline with the investor.",
+   "days": 360,
+   "notes": "- Steady growth from 10 to 64 people, no crash. Prices in slow waves.",
+   "images": false
+  }
+ ],
+ "overrides": {}
+}

@@ -1,0 +1,673 @@
+{
+ "title": "Round 5 wage competition, arrivals follow wages",
+ "intro": "Changes since round 4:\n- Faster wage competition: while a job is open and one worker is worth more than the wage, the daily raise grows with the gap: 2% for a small gap, up to 10% a day when a worker is worth more than twice the wage. So a bakery in a bread shortage can pull workers from export workshops.\n- Arrivals follow wages: newcomers each day = 1 + 4 × (best open wage ÷ outside wage − 1), at most 5.\n- Each scenario is now also run with 5 seeds. The tables \"Over 5 seeds\" are more reliable than one run: small towns are chaotic.\nResults (mean over 5 seeds, round 4 → round 5):\n- market-town-growth: end population 93 → 112, left hungry 30 → 7. The best result so far.\n- growth: end population 52 → 38, left hungry 53 → 12. Less hunger, but a smaller town.\n- grain-shock: left hungry 26 → 11.\n- Scenarios without an investor stay about the same or get a little worse: baseline 8 → 6 people, two-bakeries 7 → 5, market-town 11 → 11 (left hungry 20 → 25).\nWhat it means:\n- Labor was the limit in round 4. Faster wages and arrivals let bakeries get workers when bread is short, so the growth towns stay fed.\n- Without an investor, a closed business is never replaced, so small towns still shrink after a bad wave. The rules do not fix that; a player (or an investor) must.",
+ "overrides": {},
+ "params": {
+  "days": "240",
+  "seed": "1",
+  "reference_price": "{0: 0.25, 1: 3.0, 2: 2.0, 3: 0.25, 4: 1.9, 5: 50.0}",
+  "merchant_sell": "2.0",
+  "merchant_buy": "0.5",
+  "imported": "(0, 3)",
+  "hours": "10.0",
+  "speed_km_h": "4.0",
+  "decay": "0.3",
+  "gain": "0.3",
+  "productivity_curve": "linear",
+  "start_wage": "4.0",
+  "wage_step": "0.02",
+  "wage_gap_scale": "0.25",
+  "wage_step_max_multiple": "5.0",
+  "wage_floor": "1.0",
+  "price_alpha": "0.05",
+  "target_share": "0.5",
+  "capacity": "{0: 40, 1: 40, 2: 40, 3: 40, 4: 40, 5: 8}",
+  "order_units": "10.0",
+  "reorder_share": "0.5",
+  "export_above_share": "0.85",
+  "export_down_to_share": "0.7",
+  "house_capacity": "5",
+  "house_tax": "0.2",
+  "start_rent": "1.0",
+  "rent_step": "0.05",
+  "rent_floor": "0.1",
+  "rent_review_days": "28",
+  "raise_rent_above_occupancy": "0.95",
+  "lower_rent_below_occupancy": "0.5",
+  "home_review_days": "28",
+  "hire_margin": "0.1",
+  "staff_review_days": "10",
+  "hire_above_utilization": "0.9",
+  "value_average_days": "7",
+  "wage_cut_after_loss_days": "21",
+  "close_after_loss_weeks": "8",
+  "close_min_age_days": "60",
+  "demolition_share": "0.25",
+  "review_days": "5",
+  "supplier_switch": "0.05",
+  "job_switch": "0.1",
+  "bread_capacity": "10.0",
+  "bread_purchase": "2.0",
+  "reserve_days": "3.0",
+  "hungry_below": "0.45",
+  "leave_after_days": "3",
+  "arrivals_per_day": "1",
+  "arrival_wage_gain": "4.0",
+  "arrivals_max_per_day": "5",
+  "newcomer_money": "10.0",
+  "outside_wage": "3.0",
+  "leave_after_low_wage_days": "30",
+  "growth": "False",
+  "growth_every": "7",
+  "growth_reserve": "100.0",
+  "payback_limit_days": "120.0",
+  "house_build_money": "40.0",
+  "house_build_timber": "10.0",
+  "build_days": "5",
+  "grain_shock": "None"
+ },
+ "seeds": 5,
+ "scenarios": [
+  {
+   "name": "baseline",
+   "description": "One business of each type, two families, 10 jobs and 10 homes. No new buildings.",
+   "days": 240,
+   "notes": "- Mean over 5 seeds: 6 people at the end, 6 left hungry. A little smaller than in round 4.",
+   "metrics": [
+    [
+     "Population at the end",
+     "4 (jobs 5, homes 10)"
+    ],
+    [
+     "People who left: hungry / jobless / low wage",
+     "15 / 7 / 2"
+    ],
+    [
+     "Lowest nourishment, last 60 days",
+     "0.19"
+    ],
+    [
+     "Average wage, last 60 days",
+     "3.30"
+    ],
+    [
+     "Price of flour ÷ reference, last 60 days",
+     "mean 0.50, swing ±0%"
+    ],
+    [
+     "Price of timber ÷ reference, last 60 days",
+     "mean 0.74, swing ±12%"
+    ],
+    [
+     "Price of furniture ÷ reference, last 60 days",
+     "mean 0.50, swing ±0%"
+    ],
+    [
+     "Treasury of family A (bread)",
+     "149 → 66"
+    ],
+    [
+     "Treasury of family B (wood)",
+     "187 → 898"
+    ],
+    [
+     "Money in the city",
+     "493 → 977"
+    ],
+    [
+     "Imports / exports / land tax / construction (total)",
+     "2727 / 3726 / 515 / 0"
+    ],
+    [
+     "Buildings at the end",
+     "mill 0, bakery 0, sawmill 1, workshop 1, house 2"
+    ],
+    [
+     "Businesses closed after 8 weeks of negative family value",
+     "mill 1, bakery 1, sawmill 0, workshop 0"
+    ]
+   ],
+   "seeds": [
+    [
+     "Population at the end",
+     "mean 6 (min 4, max 8)"
+    ],
+    [
+     "Highest population",
+     "mean 10"
+    ],
+    [
+     "People who left hungry",
+     "mean 6 (min 0, max 15)"
+    ],
+    [
+     "Businesses closed",
+     "mean 1.0"
+    ]
+   ],
+   "images": true
+  },
+  {
+   "name": "two-bakeries",
+   "description": "A third family opens a rival bakery next to family A's bakery. 13 jobs, 15 homes.",
+   "days": 240,
+   "notes": "- Mean over 5 seeds: 5 people at the end, 12 left hungry. Worse than in round 4: faster wage rises make the small bakeries lose money sooner, and closures follow.",
+   "metrics": [
+    [
+     "Population at the end",
+     "3 (jobs 7, homes 15)"
+    ],
+    [
+     "People who left: hungry / jobless / low wage",
+     "5 / 12 / 5"
+    ],
+    [
+     "Lowest nourishment, last 60 days",
+     "0.16"
+    ],
+    [
+     "Average wage, last 60 days",
+     "3.14"
+    ],
+    [
+     "Price of flour ÷ reference, last 60 days",
+     "mean 0.81, swing ±19%"
+    ],
+    [
+     "Price of bread ÷ reference, last 60 days",
+     "mean 0.65, swing ±18%"
+    ],
+    [
+     "Price of timber ÷ reference, last 60 days",
+     "mean 0.72, swing ±21%"
+    ],
+    [
+     "Price of furniture ÷ reference, last 60 days",
+     "mean 0.50, swing ±1%"
+    ],
+    [
+     "Treasury of family A (bread)",
+     "149 → 168"
+    ],
+    [
+     "Treasury of family B (wood)",
+     "182 → 1408"
+    ],
+    [
+     "Treasury of family C (bread rival)",
+     "139 → -220"
+    ],
+    [
+     "Money in the city",
+     "652 → 1383"
+    ],
+    [
+     "Imports / exports / land tax / construction (total)",
+     "2330 / 3735 / 646 / 0"
+    ],
+    [
+     "Buildings at the end",
+     "mill 1, bakery 0, sawmill 1, workshop 1, house 3"
+    ],
+    [
+     "Businesses closed after 8 weeks of negative family value",
+     "mill 0, bakery 2, sawmill 0, workshop 0"
+    ]
+   ],
+   "seeds": [
+    [
+     "Population at the end",
+     "mean 5 (min 3, max 8)"
+    ],
+    [
+     "Highest population",
+     "mean 13"
+    ],
+    [
+     "People who left hungry",
+     "mean 12 (min 0, max 36)"
+    ],
+    [
+     "Businesses closed",
+     "mean 2.2"
+    ]
+   ],
+   "images": true
+  },
+  {
+   "name": "grain-shock",
+   "description": "Baseline, but the merchant has no grain from day 80 to day 95.",
+   "days": 240,
+   "notes": "- Mean over 5 seeds: 5 people, 11 left hungry (round 4: 3 people, 26 hungry). Faster arrivals refill the town after the shock.",
+   "metrics": [
+    [
+     "Population at the end",
+     "3 (jobs 5, homes 10)"
+    ],
+    [
+     "People who left: hungry / jobless / low wage",
+     "16 / 7 / 2"
+    ],
+    [
+     "Lowest nourishment, last 60 days",
+     "0.10"
+    ],
+    [
+     "Average wage, last 60 days",
+     "3.30"
+    ],
+    [
+     "Price of flour ÷ reference, last 60 days",
+     "mean 0.50, swing ±0%"
+    ],
+    [
+     "Price of timber ÷ reference, last 60 days",
+     "mean 0.76, swing ±9%"
+    ],
+    [
+     "Price of furniture ÷ reference, last 60 days",
+     "mean 0.50, swing ±0%"
+    ],
+    [
+     "Treasury of family A (bread)",
+     "149 → 15"
+    ],
+    [
+     "Treasury of family B (wood)",
+     "187 → 978"
+    ],
+    [
+     "Money in the city",
+     "493 → 1004"
+    ],
+    [
+     "Imports / exports / land tax / construction (total)",
+     "2738 / 3762 / 514 / 0"
+    ],
+    [
+     "Buildings at the end",
+     "mill 0, bakery 0, sawmill 1, workshop 1, house 2"
+    ],
+    [
+     "Businesses closed after 8 weeks of negative family value",
+     "mill 1, bakery 1, sawmill 0, workshop 0"
+    ]
+   ],
+   "seeds": [
+    [
+     "Population at the end",
+     "mean 5 (min 0, max 9)"
+    ],
+    [
+     "Highest population",
+     "mean 10"
+    ],
+    [
+     "People who left hungry",
+     "mean 11 (min 0, max 20)"
+    ],
+    [
+     "Businesses closed",
+     "mean 1.6"
+    ]
+   ],
+   "images": true
+  },
+  {
+   "name": "growth",
+   "description": "Baseline with the investor: every 7 days, each family builds the house or business with the shortest payback (building cost ÷ expected daily profit at today's prices), if it pays back within 120 days.",
+   "days": 360,
+   "notes": "- Mean over 5 seeds: 38 people at the end, 12 left hungry (round 4: 52 people, 53 hungry). Less hunger, but slower growth.",
+   "metrics": [
+    [
+     "Population at the end",
+     "46 (jobs 60, homes 60)"
+    ],
+    [
+     "People who left: hungry / jobless / low wage",
+     "7 / 54 / 0"
+    ],
+    [
+     "Lowest nourishment, last 60 days",
+     "0.41"
+    ],
+    [
+     "Average wage, last 60 days",
+     "4.55"
+    ],
+    [
+     "Price of flour ÷ reference, last 60 days",
+     "mean 1.52, swing ±5%"
+    ],
+    [
+     "Price of bread ÷ reference, last 60 days",
+     "mean 1.40, swing ±11%"
+    ],
+    [
+     "Price of timber ÷ reference, last 60 days",
+     "mean 1.21, swing ±8%"
+    ],
+    [
+     "Price of furniture ÷ reference, last 60 days",
+     "mean 0.50, swing ±0%"
+    ],
+    [
+     "Treasury of family A (bread)",
+     "149 → 4546"
+    ],
+    [
+     "Treasury of family B (wood)",
+     "187 → 2633"
+    ],
+    [
+     "Money in the city",
+     "493 → 8254"
+    ],
+    [
+     "Imports / exports / land tax / construction (total)",
+     "7266 / 19808 / 3001 / 1960"
+    ],
+    [
+     "Buildings at the end",
+     "mill 8, bakery 8, sawmill 4, workshop 4, house 12"
+    ],
+    [
+     "Businesses closed after 8 weeks of negative family value",
+     "mill 0, bakery 0, sawmill 2, workshop 3"
+    ]
+   ],
+   "seeds": [
+    [
+     "Population at the end",
+     "mean 38 (min 0, max 72)"
+    ],
+    [
+     "Highest population",
+     "mean 46"
+    ],
+    [
+     "People who left hungry",
+     "mean 12 (min 2, max 40)"
+    ],
+    [
+     "Businesses closed",
+     "mean 4.2"
+    ]
+   ],
+   "images": true
+  },
+  {
+   "name": "market-town",
+   "description": "Four families, two businesses of each type with mixed owners (A: mill + bakery, B: sawmill + workshop, C: mill + sawmill, D: bakery + workshop). 20 jobs, 25 homes, 16 people at the start. No new buildings.",
+   "days": 240,
+   "notes": "- Mean over 5 seeds: 11 people, 25 left hungry. A bakery closes and the other gets a monopoly, as before.",
+   "metrics": [
+    [
+     "Population at the end",
+     "10 (jobs 11, homes 25)"
+    ],
+    [
+     "People who left: hungry / jobless / low wage",
+     "41 / 18 / 1"
+    ],
+    [
+     "Lowest nourishment, last 60 days",
+     "0.22"
+    ],
+    [
+     "Average wage, last 60 days",
+     "3.56"
+    ],
+    [
+     "Price of flour ÷ reference, last 60 days",
+     "mean 0.85, swing ±8%"
+    ],
+    [
+     "Price of bread ÷ reference, last 60 days",
+     "mean 1.92, swing ±7%"
+    ],
+    [
+     "Price of timber ÷ reference, last 60 days",
+     "mean 0.82, swing ±14%"
+    ],
+    [
+     "Price of furniture ÷ reference, last 60 days",
+     "mean 0.50, swing ±0%"
+    ],
+    [
+     "Treasury of family A (mill, bakery)",
+     "163 → 596"
+    ],
+    [
+     "Treasury of family B (sawmill, workshop)",
+     "183 → 1370"
+    ],
+    [
+     "Treasury of family C (mill, sawmill)",
+     "212 → 787"
+    ],
+    [
+     "Treasury of family D (bakery, workshop)",
+     "109 → 2659"
+    ],
+    [
+     "Money in the city",
+     "975 → 5447"
+    ],
+    [
+     "Imports / exports / land tax / construction (total)",
+     "2561 / 7900 / 1004 / 0"
+    ],
+    [
+     "Buildings at the end",
+     "mill 0, bakery 1, sawmill 1, workshop 2, house 5"
+    ],
+    [
+     "Businesses closed after 8 weeks of negative family value",
+     "mill 2, bakery 1, sawmill 1, workshop 0"
+    ]
+   ],
+   "seeds": [
+    [
+     "Population at the end",
+     "mean 11 (min 10, max 13)"
+    ],
+    [
+     "Highest population",
+     "mean 20"
+    ],
+    [
+     "People who left hungry",
+     "mean 25 (min 4, max 41)"
+    ],
+    [
+     "Businesses closed",
+     "mean 2.8"
+    ]
+   ],
+   "images": true
+  },
+  {
+   "name": "market-town-shock",
+   "description": "Market town, but the merchant has no grain from day 80 to day 95.",
+   "days": 240,
+   "notes": "- Mean over 5 seeds: 11 people, 32 left hungry. Similar to round 4.",
+   "metrics": [
+    [
+     "Population at the end",
+     "12 (jobs 18, homes 25)"
+    ],
+    [
+     "People who left: hungry / jobless / low wage",
+     "1 / 21 / 7"
+    ],
+    [
+     "Lowest nourishment, last 60 days",
+     "0.64"
+    ],
+    [
+     "Average wage, last 60 days",
+     "3.20"
+    ],
+    [
+     "Price of flour ÷ reference, last 60 days",
+     "mean 0.77, swing ±13%"
+    ],
+    [
+     "Price of bread ÷ reference, last 60 days",
+     "mean 0.71, swing ±16%"
+    ],
+    [
+     "Price of timber ÷ reference, last 60 days",
+     "mean 0.83, swing ±10%"
+    ],
+    [
+     "Price of furniture ÷ reference, last 60 days",
+     "mean 0.50, swing ±0%"
+    ],
+    [
+     "Treasury of family A (mill, bakery)",
+     "163 → 676"
+    ],
+    [
+     "Treasury of family B (sawmill, workshop)",
+     "183 → 1633"
+    ],
+    [
+     "Treasury of family C (mill, sawmill)",
+     "212 → 741"
+    ],
+    [
+     "Treasury of family D (bakery, workshop)",
+     "109 → 939"
+    ],
+    [
+     "Money in the city",
+     "975 → 4160"
+    ],
+    [
+     "Imports / exports / land tax / construction (total)",
+     "2741 / 7122 / 1118 / 0"
+    ],
+    [
+     "Buildings at the end",
+     "mill 2, bakery 2, sawmill 1, workshop 2, house 5"
+    ],
+    [
+     "Businesses closed after 8 weeks of negative family value",
+     "mill 0, bakery 0, sawmill 1, workshop 0"
+    ]
+   ],
+   "seeds": [
+    [
+     "Population at the end",
+     "mean 11 (min 6, max 13)"
+    ],
+    [
+     "Highest population",
+     "mean 20"
+    ],
+    [
+     "People who left hungry",
+     "mean 32 (min 1, max 78)"
+    ],
+    [
+     "Businesses closed",
+     "mean 2.8"
+    ]
+   ],
+   "images": true
+  },
+  {
+   "name": "market-town-growth",
+   "description": "Market town with the investor rule for all four families.",
+   "days": 360,
+   "notes": "- Mean over 5 seeds: 112 people at the end, 7 left hungry (round 4: 93 people, 30 hungry).\n- Rents rise to about 1.2 with high occupancy; average wage about 4.4.",
+   "metrics": [
+    [
+     "Population at the end",
+     "112 (jobs 144, homes 125)"
+    ],
+    [
+     "People who left: hungry / jobless / low wage",
+     "0 / 51 / 0"
+    ],
+    [
+     "Lowest nourishment, last 60 days",
+     "0.48"
+    ],
+    [
+     "Average wage, last 60 days",
+     "4.41"
+    ],
+    [
+     "Price of flour ÷ reference, last 60 days",
+     "mean 1.68, swing ±7%"
+    ],
+    [
+     "Price of bread ÷ reference, last 60 days",
+     "mean 1.39, swing ±11%"
+    ],
+    [
+     "Price of timber ÷ reference, last 60 days",
+     "mean 1.27, swing ±5%"
+    ],
+    [
+     "Price of furniture ÷ reference, last 60 days",
+     "mean 0.50, swing ±1%"
+    ],
+    [
+     "Treasury of family A (mill, bakery)",
+     "163 → 7999"
+    ],
+    [
+     "Treasury of family B (sawmill, workshop)",
+     "183 → 5901"
+    ],
+    [
+     "Treasury of family C (mill, sawmill)",
+     "212 → 2640"
+    ],
+    [
+     "Treasury of family D (bakery, workshop)",
+     "109 → 2081"
+    ],
+    [
+     "Money in the city",
+     "975 → 21596"
+    ],
+    [
+     "Imports / exports / land tax / construction (total)",
+     "13082 / 42958 / 6283 / 3860"
+    ],
+    [
+     "Buildings at the end",
+     "mill 16, bakery 17, sawmill 11, workshop 13, house 25"
+    ],
+    [
+     "Businesses closed after 8 weeks of negative family value",
+     "mill 1, bakery 0, sawmill 0, workshop 1"
+    ]
+   ],
+   "seeds": [
+    [
+     "Population at the end",
+     "mean 112 (min 100, max 120)"
+    ],
+    [
+     "Highest population",
+     "mean 114"
+    ],
+    [
+     "People who left hungry",
+     "mean 7 (min 0, max 27)"
+    ],
+    [
+     "Businesses closed",
+     "mean 2.0"
+    ]
+   ],
+   "images": true
+  }
+ ]
+}

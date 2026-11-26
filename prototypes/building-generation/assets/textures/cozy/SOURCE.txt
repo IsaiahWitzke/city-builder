@@ -1,0 +1,3 @@
+Base color maps from the Grab3D cozy texture collection, https://grab3d.com/textures/ (CC0 1.0).
+ground_grass = cozy-grass, ground_dirt = cozy-soil, stone_pattern = cozy-cobblestone, brick_grey = cozy-brick-grey,
+brick_white = cozy-brick-white, stone_slabs = cozy-stone-slabs, wood_planks = cozy-wood-planks, roof_tiles = cozy-roof-tiles.

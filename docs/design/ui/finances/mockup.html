@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: Finances</title>
+<link rel="stylesheet" href="../mockups.css">
+</head>
+<body>
+<h1>Finances</h1>
+<p class="meta">Status: Proposed. Low-fidelity wireframe, desktop. <a href="README.md">Design doc</a></p>
+
+<h2>Business list (family level)</h2>
+<div class="panel wide">
+  <div class="panel-header">Businesses <span class="sub">House of Mills, Spring Year 3</span> <span class="btn small">X</span></div>
+  <div class="panel-body">
+    <div class="row">Sort: <span class="field select">Profit</span> Type: <span class="field select">All</span> Period: <span class="field select">Month</span></div>
+    <table style="margin-top:8px">
+      <tr><th>Business</th><th>Type</th><th class="num">Revenue</th><th class="num">Expenses</th><th class="num">Profit</th><th></th></tr>
+      <tr><td>Riverside</td><td>Sawmill</td><td class="num">1,240<span class="coin"></span></td><td class="num">910<span class="coin"></span></td><td class="num pos">+330<span class="coin"></span></td><td></td></tr>
+      <tr><td>Wool Street 4</td><td>Housing</td><td class="num">210<span class="coin"></span></td><td class="num">40<span class="coin"></span></td><td class="num pos">+170<span class="coin"></span></td><td></td></tr>
+      <tr><td>Mill Lane</td><td>Bakery</td><td class="num">540<span class="coin"></span></td><td class="num">380<span class="coin"></span></td><td class="num pos">+160<span class="coin"></span></td><td></td></tr>
+      <tr><td>Mills Warehouse</td><td>Storage</td><td class="num">0<span class="coin"></span></td><td class="num">60<span class="coin"></span></td><td class="num neg">&minus;60<span class="coin"></span></td><td></td></tr>
+      <tr><td>North Mill</td><td>Grain mill</td><td class="num">860<span class="coin"></span></td><td class="num">990<span class="coin"></span></td><td class="num neg">&minus;130<span class="coin"></span></td><td class="error">(!)</td></tr>
+      <tr><td><i>Road maintenance</i></td><td class="muted">Family</td><td class="num">&ndash;</td><td class="num">24<span class="coin"></span></td><td class="num neg">&minus;24<span class="coin"></span></td><td></td></tr>
+      <tr class="total"><td>Total</td><td></td><td class="num">2,850<span class="coin"></span></td><td class="num">2,404<span class="coin"></span></td><td class="num pos">+446<span class="coin"></span></td><td></td></tr>
+    </table>
+  </div>
+</div>
+<p class="caption">Click a row to open the building inspection panel.</p>
+
+<h2>Profit and loss (business level)</h2>
+<div class="panel">
+  <div class="panel-header">Riverside Sawmill <span class="sub"><span class="swatch"></span>House of Mills</span> <span class="btn small">X</span></div>
+  <div class="tabs"><span class="tab">Overview</span><span class="tab">Supply</span><span class="tab">Sales</span><span class="tab">Workers</span><span class="tab active">Finances</span></div>
+  <div class="panel-body">
+    <div class="row">Period: <span class="field select">Month</span></div>
+    <div class="label">Revenue</div>
+    <table>
+      <tr><td>Timber sales (120 units)</td><td class="num">1,130<span class="coin"></span></td></tr>
+      <tr><td>Delivery fees from customers</td><td class="num">110<span class="coin"></span></td></tr>
+    </table>
+    <div class="label">Expenses</div>
+    <table>
+      <tr><td>Logs</td><td class="num">530<span class="coin"></span></td></tr>
+      <tr><td>Delivery fees paid for logs</td><td class="num">105<span class="coin"></span></td></tr>
+      <tr><td>Wages (8 workers)</td><td class="num">240<span class="coin"></span></td></tr>
+      <tr><td>Land tax</td><td class="num">35<span class="coin"></span></td></tr>
+      <tr class="total"><td>Profit</td><td class="num pos">+330<span class="coin"></span></td></tr>
+    </table>
+    <div class="label">Profit, last 12 months</div>
+    <div class="chart">
+      <div style="height:20%"></div><div style="height:35%"></div><div class="neg" style="height:10%"></div><div style="height:40%"></div>
+      <div style="height:50%"></div><div style="height:45%"></div><div style="height:60%"></div><div style="height:55%"></div>
+      <div style="height:70%"></div><div style="height:65%"></div><div style="height:80%"></div><div style="height:75%"></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

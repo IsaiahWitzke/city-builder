@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Economy Math (draft)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<style>
+  :root { --ink: #22252b; --muted: #6b7280; --line: #e5e7eb; --accent: #2563eb; --hl: #fde68a; }
+  body { margin: 0; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 24px 120px; }
+  body.with-panel main { margin-right: 400px; margin-left: max(24px, calc(50vw - 640px)); }
+  h1 { font-size: 30px; margin-bottom: 4px; }
+  h2 { margin-top: 40px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+  h3 { margin-top: 28px; }
+  table { border-collapse: collapse; margin: 12px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; vertical-align: top; }
+  th { background: #f9fafb; }
+  code { background: #f3f4f6; padding: 1px 5px; border-radius: 4px; font-size: 14px; }
+  .katex-display { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
+  [data-sym] { cursor: help; border-radius: 3px; }
+  [data-sym].hl, tr.hl { background: var(--hl); }
+  #tip { position: fixed; z-index: 10; max-width: 420px; padding: 8px 12px; background: #111827; color: #f9fafb;
+         border-radius: 8px; font-size: 14px; line-height: 1.45; pointer-events: none; display: none;
+         box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  #tip .head { font-weight: 600; margin-bottom: 2px; }
+  #tip .shape { color: #9ca3af; }
+  #panel { position: fixed; top: 0; right: 0; width: 370px; height: 100vh; overflow-y: auto; box-sizing: border-box;
+           padding: 16px; border-left: 1px solid var(--line); background: #fcfcfd; font-size: 13px; display: none; }
+  body.with-panel #panel { display: block; }
+  #panel h4 { margin: 0 0 8px; font-size: 14px; }
+  #panel table { font-size: 13px; margin: 0 0 12px; }
+  #panel td, #panel th { padding: 2px 6px; }
+  #toggle { position: fixed; bottom: 16px; right: 16px; z-index: 11; padding: 6px 12px; border: 1px solid var(--line);
+            border-radius: 8px; background: white; cursor: pointer; font-size: 13px; }
+  .hint { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body class="with-panel">
+<main id="doc"></main>
+<aside id="panel"><h4>Symbols</h4></aside>
+<button id="toggle">Symbols panel</button>
+<div id="tip"></div>
+<script>
+const SOURCE = "# Economy Math (draft)\n\n**Status:** Draft for iteration. It is the plan for a Python prototype of the economic simulation.\n**Parent:** [Simulation Core](README.md).\n**Design:** [economy](../../design/economy/README.md), [businesses](../../design/businesses/README.md), [trade](../../design/trade/README.md), [population](../../design/population/README.md).\n\n## V0 baseline (decided)\n\n**Decided:** the rules and parameters of prototype round 5, as run in the `market-town-growth` scenario, are the rough economics for V0. Code: `prototypes/econ-sim` (`params.py`, `rules.py`, `step.py`). Results: `prototypes/econ-sim/report/report.html`, round 5. Over 5 seeds, that town grows from 16 to about 112 people in 360 days, with few people hungry and local prices within about \u00b140% of the reference price.\n\nThe rules (sections 4\u20138 give the details; where they differ, this list is the current state):\n- **Production:** recipes and levels as in section 4. Storage capacity 40 for each good, 8 for furniture.\n- **People:** individual adults. Nourishment and productivity as in section 5. A person leaves after 3 days hungry or without a job, or 30 days below the outside wage (3).\n- **Labor:** the employment matrix $E$ (section 5.3), one fixed daily wage for each business (start 4).\n- **Hiring:** every 10 days, on the 7-day average worker value at the marginal price (the export price if the business exported in the last 7 days). One worker more if the value is more than 10% above the wage and the workers are more than 90% busy; one worker less if the value is more than 10% below the wage.\n- **Wages:** up while a job is open and a worker is worth more than the wage, by 2% a day, up to 10% a day when the worker value is far above the wage. Down by 1% a day only after 21 days of losses.\n- **Arrivals:** newcomers each day = 1 + 4 \u00d7 (best open wage \u00f7 outside wage \u2212 1), at most 5. Only for jobs that pay at least the outside wage, and only when a home is free.\n- **Prices:** section 8.1, reaction rate $\\alpha = 0.05$, target stock 50% of capacity. Floor = merchant buy price (0.5 \u00d7 reference), ceiling = merchant sell price (2 \u00d7 reference). A seller at the floor exports its surplus.\n- **Reference prices:** grain 0.25, flour 3, bread 2, logs 0.25, timber 1.9, furniture 50. Furniture is the export good: the merchant pays 25, and one costs about 21 to make. The town lives from this export.\n- **Trade:** the buyer collects (section 6.6); businesses buy inputs on credit.\n- **Rents:** section 8.3 (every 28 days, \u00b15%). People compare homes every 28 days.\n- **AI families, closing:** a business closes when its value to its family (own profit + savings of sister businesses) is negative for 8 weeks in a row, after it is 60 days old. Demolition costs 25% of the building money.\n- **AI families, building:** section 8.2. Every 7 days, the candidate with the shortest payback, if under 120 days, with a reserve of 100.\n- **Land tax:** 0.5 a day for each business, 0.2 for each house (5 places).\n- **Start town:** 4 families, 2 businesses of each type with mixed owners, 5 houses, 16 people.\n\n**Not yet in the design docs:** buyer collects ([roads-and-transport](../../design/roads-and-transport/README.md) and [trade](../../design/trade/README.md) say the seller delivers), the price rule (trade says cost-plus), the outside wage, closing by family value, and the payback investor. Update those docs when the game design confirms these rules.\n\n## 1. Idea in one paragraph\n\nThe Python prototype runs in discrete steps (one day for now). The game itself simulates continuously; the daily model is an approximation for prototyping and balance, and the game is tuned to match it (section 11). The state is a few matrices: the stock of each good at each agent, the money of each family and person, who works where, and the nourishment of each person. One day applies the same order of operations: decisions, trade, wages, production, and costs. The matrices are only bookkeeping. The interesting part is the **decision rules** (section 8), so the prototype makes those rules easy to change.\n\n## 2. Notation\n\nRows are goods. Columns are agents. A person is an agent, as a business is.\n\n| Symbol | Shape | Meaning |\n|---|---|---|\n| $G$, $A$, $P$, $B$ | numbers | number of goods, agents, people, businesses ($A = B + P$) |\n| $g$ | index | a good |\n| $a$ | index | an agent (a business or a person) |\n| $p$ | index | a person |\n| $b$ | index | a business; in a trade, the buyer |\n| $s$ | index | the seller in a trade |\n| $f$ | index | a family |\n| $S$ | $G \\times A$ | stock: $S[g,a]$ = units of good $g$ at agent $a$ |\n| $R$ | $G \\times A$ | recipes: column $a$ = change of one production cycle (inputs negative, outputs positive) |\n| $x$ | $A$ | production level today: how many cycles each agent runs |\n| $c$ | $B$ | cycles for each full worker each day |\n| $E$ | $P \\times B$ | employment: $E[p,b] = 1$ if person $p$ works for business $b$ |\n| $n$ | $P$ | nourishment of each person, from 0 to 1 |\n| $d$ | number | nourishment lost each day |\n| $k$ | number | nourishment gained for each bread eaten |\n| $\\phi$ | function | productivity curve: $q = \\phi(n)$ |\n| $q$ | $P$ | productivity of each person, from 0 to 1 |\n| $L$ | $B$ | labor that each business gets today (sum of its workers' productivity) |\n| $w$ | $B$ | daily wage of each business (one wage for all its workers) |\n| $T$ | $A \\times A$ for each good | trade today: $T_g[s,b]$ = units of good $g$ from seller $s$ to buyer $b$ |\n| $\\pi$ | $G \\times A$ | posted prices: $\\pi[g,s]$ = price of good $g$ at seller $s$ |\n| $C$ | $G \\times A$ | storage capacity of each good at each agent |\n| $S^*$ | $G \\times A$ | target stock: the buffer a seller wants to keep (for example 50% of $C$) |\n| $U$ | $G \\times A$ | unmet demand today: units that buyers wanted but the seller could not sell |\n| $\\alpha$ | number | how fast prices react to stock and demand (for example 0.1 each day) |\n| $\\Pi$ | $A \\times A$ | payments today: $\\Pi[s,b]$ = coins from buyer $b$ to seller $s$ |\n| $m$ | families + $P$ | money of each family treasury and each person |\n| $O$ | families $\\times B$ | ownership: $O[f,b] = 1$ if family $f$ owns business $b$ |\n| $H$ | $P \\times$ houses | homes: 1 where a person lives |\n| $r$ | houses | daily rent of each house |\n| $\\tau$ | $B$ | daily land tax of each building |\n| $D$ | $A \\times A$ | one-way travel time in hours from each agent to each other agent |\n| $h$ | number | hours in a working day (for example 10) |\n| $\\kappa$ | $P \\times$ crafts | later (section 14): skill of each person in each craft, from 0 to 1 |\n| $\\rho$ | $P$ | later (section 14): rank of each person: apprentice, journeyman, or master |\n| $V$ | $B \\times$ ranks | later (section 14): daily wage of each rank at each business |\n| $\\lambda$ | number | later (section 14): learning rate |\n| $\\mu$ | number | later (section 14): extra learning when a master works at the same business |\n\n| Operator | Meaning |\n|---|---|\n| $X^\\top$ | transpose: the rows of $X$ become columns |\n| $\\circ$ | element-wise multiplication of two vectors or matrices of the same shape |\n| $\\mathrm{diag}(v)$ | a matrix with the vector $v$ on its diagonal and 0 everywhere else |\n| $\\mathbf{1}$ | a vector of ones: $X \\mathbf{1}$ gives row sums, $\\mathbf{1}^\\top X$ gives column sums |\n| $\\mathrm{clamp}(v, 0, 1)$ | $v$, limited to the range 0 to 1 |\n| $\\Delta$ | the change during one day |\n\n## 3. Running example\n\n**Goods** ($G = 6$): grain, flour, bread, logs, timber, furniture.\n\n**Agents:** 4 businesses (Mill, Bakery, Sawmill, Workshop), the external merchant, and 4 people (Ada, Ben, Cy, Di). The merchant has unlimited stock and no recipe (section 7).\n\n**Stock $S$ at the start of the day:**\n\n| | Mill | Bakery | Sawmill | Workshop | Merchant | Ada | Ben | Cy | Di |\n|---|---|---|---|---|---|---|---|---|---|\n| grain | 6 | | | | \u221e | | | | |\n| flour | | 3 | | | | | | | |\n| bread | | 4 | | | | 1 | 0 | 2 | 1 |\n| logs | | | 2 | | \u221e | | | | |\n| timber | | | | 4 | | | | | |\n| furniture | | | | 1 | | | | | |\n\n(Empty = 0.)\n\n## 4. Production\n\n### 4.1 Recipe matrix $R$\n\nOne cycle of each agent:\n\n| | Mill | Bakery | Sawmill | Workshop | Ada | Ben | Cy | Di |\n|---|---|---|---|---|---|---|---|---|\n| grain | \u22121 | | | | | | | |\n| flour | +1 | \u22121 | | | | | | |\n| bread | | +4 | | | \u22121 | \u22121 | \u22121 | \u22121 |\n| logs | | | \u22121 | | | | | |\n| timber | | | +2 | \u22123 | | | | |\n| furniture | | | | +1 | | | | |\n\nA person's recipe is \"eat one bread\". The numbers are illustrative, from [businesses](../../design/businesses/README.md).\n\n### 4.2 Production level $x$\n\nThe stock does not multiply $R$. The stock and the labor only **limit** how many cycles run:\n\n$$\nx_a = \\min\\Big(\\text{labor limit}_a,\\ \\min_{g:\\,R[g,a]<0} \\frac{S[g,a]}{-R[g,a]}\\Big)\n$$\n\nFor a person, the labor limit is 1 (one meal each day).\n\n### 4.3 Update\n\n$$\n\\Delta S_{\\text{production}} = R \\cdot \\mathrm{diag}(x)\n$$\n\nThis multiplies each column of $R$ by that agent's level. Quantities are continuous (0.8 bread is permitted).\n\n## 5. People: nourishment, productivity, labor\n\n### 5.1 Nourishment\n\nEach day, with $\\text{eaten}_p = x_p$ (0 to 1):\n\n$$\nn_p \\leftarrow \\mathrm{clamp}(n_p - d + k \\cdot \\text{eaten}_p,\\ 0,\\ 1)\n$$\n\nStart values: decay $d = 0.3$, gain $k = 0.3$. A fed person stays at 1. One day without bread gives 0.7, and two days give 0.4.\n\n### 5.2 Productivity\n\n$$\nq_p = \\phi(n_p)\n$$\n\nStart with $\\phi(n) = n$. Other curves to try: $\\phi(n) = \\sqrt{n}$ (small loss at first, then a fast drop), or a floor such as $\\phi(n) = 0.2 + 0.8n$.\n\nPeople do not stop going to work. They only produce less.\n\n### 5.3 Labor and the labor limit\n\n$$\nL = E^\\top q \\qquad \\text{labor limit}_b = c_b \\cdot L_b\n$$\n\n**Decided:** labor is not a good. The employment matrix $E$ stores who works where, separate from the stock $S$. Reasons: labor cannot be stored; a job is a lasting relationship, not a daily purchase; the fixed daily wage pays for employment, not for each unit of labor; productivity and skill belong to the person; and a business can divide its own workers between production and collecting goods (section 6.6). **Rejected:** labor types as goods (rows of $S$ and $R$), with wages as trades.\n\n**Example.**\n\n| | Mill | Bakery | Sawmill | Workshop |\n|---|---|---|---|---|\n| Ada | 1 | | | |\n| Ben | | 1 | | |\n| Cy | | | 1 | |\n| Di | | | | 1 |\n\nNourishment: Ada 1.0, Ben 0.4 (two days without bread), Cy 1.0, Di 1.0, so $q = n$. To keep the example short, the input limits use the stock of section 3, before today's trade.\n\n| | Mill | Bakery | Sawmill | Workshop |\n|---|---|---|---|---|\n| $L = E^\\top q$ | 1.0 | 0.4 | 1.0 | 1.0 |\n| $c$ | 4 | 2 | 3 | 0.5 |\n| labor limit | 4 | 0.8 | 3 | 0.5 |\n| input limit (stock \u00f7 input for each cycle) | 6 grain \u00f7 1 = 6 | 3 flour \u00f7 1 = 3 | 2 logs \u00f7 1 = 2 | 4 timber \u00f7 3 = 1.33 |\n| **$x$** | **4** | **0.8** | **2** | **0.5** |\n| limited by | labor | labor (hungry baker) | logs | labor |\n\nThe bakery makes only $0.8 \\times 4 = 3.2$ bread because Ben is hungry. Less bread then makes more people hungry: this is the first feedback loop.\n\n## 6. Money\n\n### 6.1 Who holds money\n\nA family has one treasury ([families](../../design/families/README.md)), so businesses do not hold money. Each business has a **ledger** of its own income and costs, for its profit. The money goes to its owner:\n\n$$\n\\Delta m_{\\text{families}} = O \\cdot \\Delta\\text{ledger}_{\\text{businesses}}\n$$\n\nPeople hold their own money.\n\n### 6.2 Wages\n\n$$\n\\text{person income} = E\\, w \\qquad \\text{business wage cost} = w \\circ (E^\\top \\mathbf{1})\n$$\n\n$E w$ gives each person the wage of their employer. $E^\\top \\mathbf{1}$ counts the workers of each business.\n\n**Decided for the prototype:** a fixed daily wage. A hungry worker gets the full wage and produces less, so the business carries the cost of hunger. Historical alternatives: piece wages (the worker carries the loss) and wages with board (the employer feeds its workers).\n\n**Example:** $w$ = Mill 4, Bakery 4, Sawmill 4, Workshop 6. Then Ada, Ben, and Cy get 4, Di gets 6, and each business pays its wage once (it has one worker).\n\n### 6.3 Trade\n\nFor each good $g$:\n\n$$\n\\Delta S_{\\text{trade}}[g,:] = \\underbrace{\\mathbf{1}^\\top T_g}_{\\text{in}} - \\underbrace{(T_g \\mathbf{1})^\\top}_{\\text{out}}\n$$\n\nPayments: the payment matrix $\\Pi$ ($A \\times A$) is\n\n$$\n\\Pi[s,b] = \\sum_g \\pi[g,s]\\, T_g[s,b]\n$$\n\nThe seller gets $\\Pi \\mathbf{1}$, and the buyer pays $\\Pi^\\top \\mathbf{1}$. There is no delivery fee: the buyer collects the goods with its own workers (section 6.6).\n\nIn code, $T$ is a **list of transactions**, not a dense tensor: almost all of its entries are 0.\n\n**Example transactions:**\n\n| good | seller | buyer | units | price | collected by |\n|---|---|---|---|---|---|\n| grain | Merchant | Mill | 4 | 2 | a Mill worker, at the spawn point |\n| logs | Merchant | Sawmill | 3 | 2 | a Sawmill worker, at the spawn point |\n| bread | Bakery | Ben | 2 | 1.5 | Ben, on foot |\n| furniture | Workshop | Merchant | 1 | 10 | the merchant's own cart |\n\nBread row of $\\Delta S_{\\text{trade}}$: Bakery \u22122, Ben +2. Ben can now eat today.\n\n### 6.4 Rent and land tax\n\n- **Rent** has the same form as wages. $H$ ($P \\times$ houses) says where each person lives, and $r$ is the daily rent of each house. Each person pays $H r$, and each house gets $r \\circ (H^\\top \\mathbf{1})$.\n- **Land tax** for each building, each day: $\\tau_b$ (by building type and footprint, see [businesses](../../design/businesses/README.md)). The money goes to the lord, and leaves the simulation.\n\n### 6.5 Where money enters and leaves\n\n| Enters the city | Leaves the city |\n|---|---|\n| Exports: the merchant buys surplus at 50% of the reference price | Imports: the merchant sells at 200% of the reference price |\n| Start money of families and people | Land tax to the lord |\n| (Maybe) savings that newcomers bring | (Maybe) savings that leavers take |\n\nIf more money leaves than enters, the city slowly runs out of money. The prototype must show this balance on a chart.\n\n### 6.6 Collection and travel cost\n\n**Decided for the prototype:** the **buyer collects**. A worker of the buying business goes to the seller with a cart and brings the goods back. There is no delivery fee. People already collect their own goods ([population](../../design/population/README.md)), so businesses and people now use the same rule.\n\n**Conflict with the design:** [roads-and-transport](../../design/roads-and-transport/README.md) and [trade](../../design/trade/README.md) say that the seller delivers (Decided), with a delivery fee (Proposed). If the prototype confirms this rule, update them.\n\n**Travel time** $D$:\n- **Prototype:** each agent has a position on a simple 2D map. $D[a, a'] = \\text{distance}(a, a') / \\text{speed}$, with one speed for all trips. The external merchant is at the spawn point at the edge of the map.\n- **Game:** pathfinding on roads, tracks, and open ground, with their different speeds.\n\n**Collection labor:** each trip uses the time of a worker of the buyer.\n\n$$\n\\text{travel hours}_b = \\sum_{\\text{purchases of } b \\text{ today}} 2\\, D[s, b] \\qquad \\text{production labor}_b = L_b - \\frac{\\text{travel hours}_b}{h}\n$$\n\nProduction (section 4.2) uses the production labor instead of $L_b$. So a business with far suppliers produces less.\n\n**Travel cost:** to compare sellers, a buyer adds the wage of the trip to the price. For one cart load:\n\n$$\n\\text{cost for each unit}[s, b] = \\pi[g, s] + \\frac{2\\, D[s, b] \\cdot w_b / h}{\\text{units}}\n$$\n\n$2D$ is the round trip, and $w_b / h$ is the buyer's own wage for each hour. The buyer does not pay this money to anyone: it is the value of its worker's time. The price that the buyer sees still grows with distance.\n\n**Special cases:**\n- **People** walk, with the same rule: $\\pi[g, s] + 2\\, D[p, s] \\cdot w / h$, where $w$ is the person's own wage.\n- **Imports:** the buyer collects at the spawn point. This is a long trip, so imports cost much labor.\n- **Exports:** the merchant collects from the seller with its own carts. They use no local labor.\n- **Long trips:** if $D[s, b] > h$, the goods arrive the next day.\n- **Hunger does not slow carriers.** Productivity affects production only.\n\n## 7. The external merchant\n\n- Unlimited stock and unlimited demand.\n- Sells at $2 \\times$ reference price. The buyer collects at the spawn point (section 6.6).\n- Buys at $0.5 \\times$ reference price. The merchant collects with its own carts.\n- It is a price floor and a price ceiling for the local economy ([trade](../../design/trade/README.md)).\n\n## 8. Decision rules (the part to iterate on)\n\nStart with the rules from the design docs. Each rule is one function, so we can swap it.\n\n| Decision | Who | When | First rule (from the docs) |\n|---|---|---|---|\n| Sales price | business | daily | continuous rule of section 8.1: the price follows stock and unmet demand |\n| Order an input | business | daily | when stock < 50% of storage, order one cart load (10 units) |\n| Choose a supplier | business | every 5 days | lowest effective cost = (price + travel cost, section 6.6) \u00d7 (1 \u2212 preference); switch only if \u2265 5% better |\n| Buy bread | person | daily | when bread < 1, buy 2 from the seller with the lowest price + walking time |\n| Buy furniture | person | daily | when savings > price |\n| Wage | business | daily | up when jobs stay open, down when many people apply |\n| Choose a job | person | every 5 days | best wage \u2212 commute cost; change only if \u2265 10% better |\n| Choose a home | person | every 5 days | best rent + walking time to work; same threshold |\n| Rent | house | every 28 days | section 8.3 |\n| Build a house or a business | family (AI) | every 7 days | section 8.2 |\n\n**Note:** the prototype changed several of these rules in rounds 1\u20133 (hiring and wages by worker value, outside wage, closing by family value). The prototype report lists them. This table is not updated yet.\n\n### 8.1 Sales price\n\nEach seller has a posted price for each good. Once each day, the price moves with the seller's stock and the demand that it could not meet:\n\n$$\n\\pi[g,s] \\leftarrow \\pi[g,s] \\cdot \\exp\\!\\Big(\\alpha \\cdot \\frac{U[g,s] - (S[g,s] - S^*[g,s])}{C[g,s]}\\Big)\n$$\n\n- **Stock above the target:** the price goes down. **Stock below the target:** the price goes up.\n- **Unmet demand** $U$ makes the price go up faster. Without it, a seller with 0 stock raises its price at the same speed for a small shortage and for a large one.\n- **Stable point:** the price stops moving when the seller sells as fast as it produces, its stock stays at the target, and no buyer leaves with nothing.\n- **Multiplicative:** a cheap good and an expensive good change by the same percentage.\n- **No cost tracking** is necessary. An average unit cost can still be computed, but only to show profit.\n\n**Example** with $C = 20$, $S^* = 10$, $\\alpha = 0.1$, and no unmet demand:\n\n| stock | 20 (full) | 15 | 10 (target) | 5 | 0 (sold out) |\n|---|---|---|---|---|---|\n| price change each day (about) | \u22125% | \u22122.5% | 0% | +2.5% | +5% |\n\nWith 0 stock and 20 units of unmet demand: $\\exp(0.1 \\times 30/20) = \\exp(0.15)$, so about +16% each day.\n\n**Limits:**\n- **Floor:** the player can set a minimum price (proposed in [trade](../../design/trade/README.md)).\n- **No ceiling rule:** the external merchant sells at 2 \u00d7 the reference price. When a local price is higher, buyers go to the merchant, local sales stop, stock grows, and the price falls again.\n\n**Historical basis:** a craftsman set a price, saw whether the goods sold, and changed it. Towns also regulated staples: in England, the Assize of Bread and Ale fixed the price of a loaf and changed its weight with the grain price. A regulated bread price is an idea for later, with politics.\n\n**Note:** the trade design ([trade](../../design/trade/README.md)) still says cost-plus (unit cost + margin). This rule replaces it in the prototype. If the prototype confirms it, update the trade design.\n\n### 8.2 Investor (AI families)\n\n**Rule in rounds 1\u20133 (replaced).** Every 7 days, each family whose treasury is above the building cost plus a reserve (100):\n1. **House:** builds one when the population has reached the number of homes \u2212 1 (homes under construction included), or when a newcomer found no home last week. It does not look at rents.\n2. **Business:** only when no job is open in town. For each business type that is not already under construction, it computes the margin of one worker:\n\n$$\n\\text{margin} = \\frac{c \\cdot (\\text{output value} - \\text{input cost}) - \\text{average wage}}{\\text{average wage}}\n$$\n\n   A type is a candidate if its sellers sold out last week (or nobody sells it), using the average local price; or if exporting its output pays, using the merchant's buy price. The family builds the candidate with the highest margin, if the margin is at least 30%.\n\n**Problems with that rule:**\n- Houses are built blindly, when people arrive, even when rents are too low to pay for the house.\n- The business margin ignores the building cost and how much the town can buy, so families overbuild and later close businesses.\n\n**Rule since round 4: return on investment.** A family invests when it expects to get its money back fast enough, based on today's prices. Every 7 days, each family with money above its reserve compares all candidates (a house, and each business type that is not already under construction):\n\n$$\n\\text{payback days} = \\frac{\\text{building money} + \\text{building timber} \\times \\text{timber price}}{\\text{expected daily profit}}\n$$\n\nIt builds the candidate with the shortest payback, if that payback is shorter than a limit (for example 120 days). If no candidate pays back in time, it builds nothing and keeps the money.\n\n**Expected daily profit of a house:**\n\n$$\n\\text{rent} \\times \\text{expected tenants} - \\text{house land tax}\n$$\n\nRent is today's average rent. A new house only gets the people who cannot find a home today: expected tenants = newcomers who found no home last week \u2212 free places in town, between 0 and the capacity. (A first version used the average occupancy of the town; it built 45 houses for 114 people, because a house looks very profitable when you assume that it fills up.)\n\n**Expected daily profit of a business:**\n\n$$\n\\text{workers} \\times (\\text{worker value} - \\text{average wage}) - \\text{land tax}\n$$\n\n- **Worker value** at the price that the new business expects: the average local price for a local good, the merchant's buy price for an export.\n- **Workers:** as many as the business can sell for, up to its jobs. For an export that pays, there is no limit. For a local good, the new business only gets the demand that nobody meets today, minus what the open jobs at existing businesses of the same type could still add:\n\n$$\n\\text{workers} = \\mathrm{clamp}\\Big(\\frac{\\text{unmet demand and imports per day} - \\text{open capacity}}{c \\times \\text{output units per cycle}},\\ 0,\\ \\text{jobs}\\Big)\n$$\n\n- **When jobs are open in town** (a labor shortage), only local shortages count, not exports.\n\n**What this changes:**\n- Families build houses only when rents pay. While rents are low, nobody builds houses, the town fills up, newcomers find no home, and rents rise (with a rent rule that follows occupancy). Then houses pay again. This needs the rent fix (rents follow occupancy, not only blocked newcomers).\n- A new business is sized to the real shortage, so fewer businesses are built and then closed.\n- The payback limit is a personality: a patient family accepts a long payback, a cautious one only a short one.\n\n**Known problem (round 4):** the rule does not see the labor limit of the whole town. Families create more jobs than the town has people (about 110 jobs for 85 people in the market town), so new bakeries stay understaffed and bread runs short.\n\n### 8.3 Rent (sticky)\n\nRents change slowly, as the families that own the houses see occupancy over several weeks.\n- Each house reviews its rent once every 28 days, with the occupancy of the last 28 days ($\\text{now}$) and of the 28 days before ($\\text{before}$).\n- **Up 5%** if the house was full for the whole period ($\\text{now} \\ge 0.95$).\n- **Down 5%** only when occupancy falls ($\\text{now} < \\text{before} - 0.02$) or is below half. Never below the floor (0.1).\n- Otherwise the rent stays.\n- A new house starts at the average rent of the town.\n- **People move slowly too:** each person compares homes once every 28 days, and moves only if rent + commute is at least 10% cheaper elsewhere.\n\n## 9. One day (step order)\n\n1. **Decisions** (section 8): prices, wages, orders, suppliers, jobs, homes.\n2. **Trade:** fill orders and purchases. Apply $\\Delta S_{\\text{trade}}$ and the payments. Each collection uses labor of the buyer (section 6.6).\n3. **Productivity:** $q = \\phi(n)$ from yesterday's nourishment.\n4. **Production:** compute $x$ with the labor that is left after collections, then $S \\mathrel{+}= R \\cdot \\mathrm{diag}(x)$. People eat here.\n5. **Nourishment:** update $n$ from what each person ate.\n6. **Money:** wages, rent, land tax.\n7. **End of day:** people who were hungry or without a job for too long leave; new people arrive when homes and jobs are free.\n\n## 10. Checks (tests)\n\n- **Goods:** each change of $S$ comes from $R \\cdot \\mathrm{diag}(x)$, trade, or the merchant. The sum over agents of each good changes only through production and the merchant.\n- **Money:** the total money changes only through the merchant, the lord, start money, and arrivals and departures.\n- **Limits:** no stock and no person's money below 0. A family treasury can go below 0 ([families](../../design/families/README.md)).\n\n## 11. The game is continuous; this model is an approximation\n\nThe daily steps exist only in the Python prototype. The game simulates production, trade, and eating as processes in continuous time. We use the daily model to find rules and numbers that are fun, and then tune the continuous game so that its daily totals match the daily model.\n\n**Production in the game:**\n1. A cycle starts when the inputs and a worker are available. The inputs leave the stock at the start of the cycle.\n2. During the cycle, the work is a work-in-progress state of the business. The player does not see it.\n3. After the cycle time (some hours, longer when the workers are less productive), the outputs go into the output stock.\n\nIn the daily model, $x_a$ is the number of cycles in one day. In the game, the cycle time is the length of the working day divided by that number.\n\n**Trade in the game:** a worker of the buyer goes with a cart to the seller, pays and loads the goods there, and brings them back. The goods arrive after the round trip.\n\n**People in the game:** nourishment goes down continuously, and a person eats at meal times.\n\n**Money in the game:** wages, rent, and land tax are paid at fixed times (for example each day or each month).\n\n**Where the two models differ:**\n- **Delays.** In the game, inputs leave the stock at the start of a cycle, and goods spend time in work in progress and in transit. The daily model ignores these delays, so the game has more goods \"on the way\" and less in stock. If this matters, the prototype can add a delay of a fraction of a day for each trade.\n- **Order inside a day.** The daily model applies its steps in a fixed order (section 9). In the game, they happen at the same time.\n\n**Calibration test:** run the same scenario in both models and compare daily totals: goods made, goods eaten, money of each family, and prices. The totals must agree within a tolerance.\n\n## 12. Python prototype plan\n\n- **Location:** `prototypes/econ-sim/` (Python, numpy, matplotlib).\n- **Structure:**\n  - `state.py`: the matrices of section 2.\n  - `step.py`: one day (section 9).\n  - `rules.py`: the decision rules (section 8), each a replaceable function.\n  - `scenarios.py`: start states.\n  - `run.py`: runs N days and draws charts.\n- **Charts:** prices of each good at each seller; stock; money of each family and the total money in the city; nourishment and productivity; employment; production of each business.\n- **First experiments:**\n  1. **Baseline:** one business of each type, 4\u201310 people. Does it reach a stable state?\n  2. **Two bakeries:** two families compete in bread. Is there a price war? Who wins, and why?\n  3. **Supply shock:** the merchant has no grain for 5 days. How does hunger spread through the city?\n  4. **Hunger curve:** compare $\\phi(n)$ curves. Does hunger make a crisis spiral, or does the city recover?\n  5. **Money balance:** do the exports pay for the imports and the land tax?\n\n## 13. Open questions\n\n- **Steps:** one step each day, or several?\n- **People:** individual adults (this draft) or households ([population](../../design/population/README.md), open question).\n- **Continuous goods:** keep fractions (this draft), or whole units?\n- **Start values:** start money, land tax rates, reference prices.\n- **Price rule values:** the reaction rate $\\alpha$ and the target stock $S^*$. Too large an $\\alpha$ makes prices swing up and down.\n- **Travel values:** the travel speed and the map size of the prototype.\n\n## 14. Later extension: ranks and skills\n\n**Status:** not in V0, and not in the first Python prototype. V0 and the prototype use one wage for each business (section 6.2). If we add this extension, we add all of it: ranks and skills for each person. A simple skill premium on one wage is rejected.\n\n**Design:** [guilds](../../design/guilds/README.md) (workers gain skills by practice; apprentices learn faster with a master at the same business).\n\n### 14.1 State of each person\n\n- **Skill** $\\kappa[p, \\text{craft}]$ from 0 to 1, one value for each craft (milling, baking, sawing, carpentry).\n- **Rank** $\\rho_p$: apprentice, journeyman, or master, in the craft of the person's job.\n- Each business has one craft: $\\text{craft}(b)$. A bakery is baking.\n\n### 14.2 Learning\n\nEach day that person $p$ works at business $b$:\n\n$$\n\\kappa[p, \\text{craft}(b)] \\leftarrow \\kappa + \\lambda\\,(1 - \\kappa)\\,(1 + \\mu \\cdot \\text{master at } b)\n$$\n\n- Learning is fast at first and slow near 1.\n- \"master at $b$\" is 1 when a master works at the same business, else 0.\n- **Promotion** (first proposal): apprentice \u2192 journeyman at $\\kappa \\ge 0.5$, journeyman \u2192 master at $\\kappa \\ge 0.9$. Later, a guild can approve the promotion to master.\n\n### 14.3 Labor\n\nSkill multiplies productivity:\n\n$$\nL_b = \\sum_p E[p,b]\\; q_p\\; \\kappa[p, \\text{craft}(b)]\n$$\n\nTwo ways to use the ranks in production (open):\n- **Fixed mix:** a business produces only if it has at least one journeyman or master. Historically, a workshop needed a master.\n- **Free mix:** only $L_b$ counts. Many apprentices can replace one master.\n\n### 14.4 Wages\n\n$V[b, \\rho]$ is the daily wage of rank $\\rho$ at business $b$.\n\n$$\n\\text{person income}_p = \\sum_b E[p,b]\\; V[b, \\rho_p] \\qquad \\text{business wage cost}_b = \\sum_p E[p,b]\\; V[b, \\rho_p]\n$$\n\n- **Apprentices:** a low wage, historically board and lodging instead of money.\n- **Journeymen:** a day wage. Later, guilds can set a guild rate ([guilds](../../design/guilds/README.md)).\n- **Masters:** the highest wage. In the game, families own the businesses, so a master is a senior employee, not the owner.\n\n### 14.5 What it adds to the game\n\n- **Training:** a family pays apprentices while they learn. The investment pays later.\n- **Poaching:** a rival with a better journeyman wage can hire away the people that you trained, because people choose their own jobs.\n- **Team mix:** a few expensive masters, or many cheap apprentices.\n- **Guilds:** guild relations decide how easily a family hires skilled people.\n\n### 14.6 Open questions\n\n- Fixed mix or free mix (section 14.3)?\n- Does skill decay when a person does not practice a craft?\n- Can a person hold skill in several crafts, and change craft?\n- Do apprentices get board (food from the employer) instead of money?\n- Promotion: automatic thresholds, or a guild decision?\n";
+
+function matchBrace(s, open) {
+  let depth = 0;
+  for (let i = open; i < s.length; i++) {
+    if (s[i] === '{') depth++;
+    else if (s[i] === '}' && --depth === 0) return i;
+  }
+  return s.length - 1;
+}
+
+function keyOf(tex) {
+  if (/\\top/.test(tex)) return 'top';
+  if (/\\mathbf\{1\}/.test(tex)) return 'one';
+  let m = tex.match(/^\s*\\mathrm\{(\w+)\}/);
+  if (m) return 'm-' + m[1];
+  m = tex.match(/^\s*\\([A-Za-z]+)/);
+  if (m) return 'c-' + m[1];
+  m = tex.match(/^\s*([A-Za-z])\^\*/);
+  if (m) return m[1] + '*';
+  m = tex.match(/^\s*([A-Za-z])(?![A-Za-z])/);
+  return m ? m[1] : null;
+}
+
+function notationRows(md) {
+  const lines = md.split('\n');
+  const start = lines.findIndex(l => /^##\s.*Notation/.test(l));
+  const rows = [];
+  if (start < 0) return rows;
+  for (let i = start + 1; i < lines.length && !/^##\s/.test(lines[i]); i++) {
+    const line = lines[i];
+    const separator = l => /^\|\s*-/.test(l || '');
+    if (!/^\|/.test(line) || separator(line) || separator(lines[i + 1])) continue;
+    const first = line.split('|')[1] || '';
+    const keys = [...first.matchAll(/\$([^$]+)\$/g)].map(m => keyOf(m[1])).filter(Boolean);
+    rows.push(keys);
+  }
+  return rows;
+}
+
+const ROWS = notationRows(SOURCE);
+const KEYS = new Set(ROWS.flat());
+
+function tag(key, body) { return `{\\htmlData{sym=${key}}{${body}}}`; }
+
+function wrapSymbols(tex) {
+  let out = '', i = 0;
+  while (i < tex.length) {
+    const ch = tex[i];
+    if (ch === '\\') {
+      let j = i + 1;
+      while (j < tex.length && /[A-Za-z]/.test(tex[j])) j++;
+      if (j === i + 1) { out += tex.slice(i, i + 2); i += 2; continue; }
+      const name = tex.slice(i + 1, j);
+      if (['text', 'mathrm', 'mathbf', 'operatorname'].includes(name) && tex[j] === '{') {
+        const end = matchBrace(tex, j);
+        const arg = tex.slice(j + 1, end);
+        const piece = tex.slice(i, end + 1);
+        const key = name === 'mathbf' && arg === '1' ? 'one' : name === 'mathrm' ? 'm-' + arg : null;
+        out += key && KEYS.has(key) ? tag(key, piece) : piece;
+        i = end + 1;
+        continue;
+      }
+      const key = name === 'top' ? 'top' : 'c-' + name;
+      out += KEYS.has(key) ? tag(key, '\\' + name) : '\\' + name;
+      i = j;
+      continue;
+    }
+    if (/[A-Za-z]/.test(ch)) {
+      let j = i;
+      while (j < tex.length && /[A-Za-z]/.test(tex[j])) j++;
+      const run = tex.slice(i, j);
+      if (run.length === 1 && tex.slice(j, j + 2) === '^*' && KEYS.has(run + '*')) {
+        out += tag(run + '*', run + '^*');
+        i = j + 2;
+        continue;
+      }
+      out += run.length === 1 && KEYS.has(run) ? tag(run, run) : run;
+      i = j;
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+  return out;
+}
+
+function render() {
+  const maths = [];
+  let src = SOURCE.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => {
+    maths.push([tex, true]);
+    return `\n<div class="math" data-i="${maths.length - 1}"></div>\n`;
+  });
+  src = src.replace(/\$([^$\n]+?)\$/g, (_, tex) => {
+    maths.push([tex, false]);
+    return `<span class="math" data-i="${maths.length - 1}"></span>`;
+  });
+  const doc = document.getElementById('doc');
+  doc.innerHTML = marked.parse(src);
+  const options = { throwOnError: false, strict: false, trust: ctx => ctx.command === '\\htmlData' };
+  doc.querySelectorAll('.math').forEach(el => {
+    const [tex, display] = maths[+el.dataset.i];
+    el.innerHTML = katex.renderToString(wrapSymbols(tex), { ...options, displayMode: display });
+  });
+  const h1 = doc.querySelector('h1');
+  if (h1) h1.insertAdjacentHTML('afterend', '<p class="hint">Hover over a symbol to see what it means. The panel on the right lists all symbols.</p>');
+}
+
+function notationTrs() {
+  const heading = [...document.querySelectorAll('#doc h2')].find(h => /Notation/.test(h.textContent));
+  const trs = [];
+  for (let el = heading && heading.nextElementSibling; el && el.tagName !== 'H2'; el = el.nextElementSibling) {
+    if (el.tagName === 'TABLE') trs.push(...el.querySelectorAll('tbody tr'));
+  }
+  return trs;
+}
+
+render();
+
+const ROW_OF = {};
+const trs = notationTrs();
+trs.forEach((tr, n) => (ROWS[n] || []).forEach(key => { ROW_OF[key] ??= tr; tr.dataset.rowKeys = (tr.dataset.rowKeys || '') + ' ' + key; }));
+
+const panel = document.getElementById('panel');
+const heading = [...document.querySelectorAll('#doc h2')].find(h => /Notation/.test(h.textContent));
+for (let el = heading && heading.nextElementSibling; el && el.tagName !== 'H2'; el = el.nextElementSibling) {
+  if (el.tagName === 'TABLE') panel.appendChild(el.cloneNode(true));
+}
+
+const tip = document.getElementById('tip');
+function highlight(key, on) {
+  document.querySelectorAll(`[data-sym="${key}"]`).forEach(e => e.classList.toggle('hl', on));
+  document.querySelectorAll('tr[data-row-keys]').forEach(tr => {
+    if (tr.dataset.rowKeys.split(' ').includes(key)) tr.classList.toggle('hl', on);
+  });
+}
+let current = null;
+document.addEventListener('mouseover', e => {
+  const el = e.target.closest('[data-sym]');
+  const key = el && el.dataset.sym;
+  if (key === current) return;
+  if (current) highlight(current, false);
+  current = key;
+  if (!key || !ROW_OF[key]) { tip.style.display = 'none'; return; }
+  highlight(key, true);
+  const cells = [...ROW_OF[key].children].map(td => td.innerHTML);
+  tip.innerHTML = cells.length === 3
+    ? `<div class="head">${cells[0]} <span class="shape">· ${cells[1]}</span></div>${cells[2]}`
+    : `<div class="head">${cells[0]}</div>${cells.slice(1).join(' · ')}`;
+  tip.style.display = 'block';
+});
+document.addEventListener('mousemove', e => {
+  if (tip.style.display !== 'block') return;
+  const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+  const y = e.clientY + 18 + tip.offsetHeight > window.innerHeight ? e.clientY - tip.offsetHeight - 12 : e.clientY + 18;
+  tip.style.left = x + 'px';
+  tip.style.top = y + 'px';
+});
+document.getElementById('toggle').onclick = () => document.body.classList.toggle('with-panel');
+</script>
+</body>
+</html>

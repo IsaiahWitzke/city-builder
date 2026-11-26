@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UI art direction: building panel options</title>
+<style>
+  :root {
+    --page: #f4efe6;
+    --card: #fffaf0;
+    --edge: #c9b38f;
+    --ink: #3b2f22;
+    --muted: #8a7a63;
+    --family: #2f7d7a;
+    --produce: #5b7f6e;
+    --out: #d99a3d;
+    --back: #ecc98f;
+    --load: #b8a27a;
+    --warn: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 32px 80px; background: var(--page); color: var(--ink); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  .meta { color: var(--muted); margin: 0 0 16px; }
+  nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; position: sticky; top: 0; background: var(--page); padding: 8px 0; z-index: 10; }
+  nav button { border: 1px solid var(--edge); background: var(--card); color: var(--ink); padding: 6px 12px; border-radius: 999px; font: inherit; cursor: pointer; }
+  nav button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  section { display: none; }
+  section.on { display: block; }
+  section h2 { margin: 0 0 4px; font-size: 18px; }
+  section .tagline { color: var(--muted); margin: 0 0 16px; }
+  .split { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+  .notes { max-width: 360px; }
+  .notes h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 4px; }
+  .notes ul { margin: 0 0 14px; padding-left: 18px; }
+
+  .ic { width: 24px; height: 24px; vertical-align: middle; }
+  .ic.sm { width: 18px; height: 18px; }
+  .ic.lg { width: 48px; height: 48px; }
+  .meeple { color: var(--family); }
+
+  .card { width: 520px; background: var(--card); border: 2px solid var(--edge); border-radius: 14px; box-shadow: 0 6px 18px rgba(80,60,30,.15); overflow: hidden; }
+  .card.wide { width: 760px; }
+  .card-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #eadfca; }
+  .card-head .name { font-weight: 700; font-size: 16px; }
+  .card-head .fam { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .card-head .fam i { width: 12px; height: 12px; border-radius: 3px; background: var(--family); display: inline-block; }
+  .card-head .grow { flex: 1; }
+  .icon-btn { border: 1px solid var(--edge); background: #fff; border-radius: 8px; padding: 3px 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font: inherit; color: var(--ink); }
+  .card-body { padding: 14px; }
+  .card-foot { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid #eadfca; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; background: #e3efe9; color: #2d5a47; font-weight: 600; font-size: 12px; }
+  .chip.warn { background: #f8e0dc; color: var(--warn); }
+  .profit { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+  .up { color: #2e7d32; }
+  .btn { border: 1px solid var(--edge); background: #fff; border-radius: 8px; padding: 4px 10px; font: inherit; color: var(--ink); }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+
+  .bar { height: 8px; background: #eadfca; border-radius: 999px; overflow: hidden; }
+  .bar > div { height: 100%; background: #8b5a2b; border-radius: 999px; }
+  .bar.planks > div { background: #d9a066; }
+  .bar.empty > div { background: var(--warn); }
+
+  /* ledger flip */
+  .card.flipped .face { display: none; }
+  .card:not(.flipped) .ledger { display: none; }
+  .ledger { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ledger td, .ledger th { padding: 4px 6px; border-bottom: 1px solid #eadfca; text-align: left; }
+  .ledger th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding-top: 10px; }
+  .ledger .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* A: recipe strip */
+  .strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 14px; }
+  .node { text-align: center; width: 120px; }
+  .node .count { font-weight: 700; margin: 4px 0; }
+  .arrow { flex: 1; height: 4px; background: repeating-linear-gradient(90deg, var(--ink) 0 8px, transparent 8px 14px); background-size: 14px 4px; animation: flow 0.8s linear infinite; opacity: .6; }
+  .arrow.stopped { animation: none; background: repeating-linear-gradient(90deg, var(--warn) 0 8px, transparent 8px 14px); }
+  @keyframes flow { to { background-position: 14px 0; } }
+  .saw-spin { animation: spin 2.5s linear infinite; transform-origin: 50% 50%; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .badge { position: relative; display: inline-block; }
+  .badge b { position: absolute; top: -6px; right: -8px; background: var(--warn); color: #fff; border-radius: 999px; font-size: 11px; padding: 0 6px; }
+  .mini-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+  .mini-row .bar { flex: 1; }
+
+  /* B: board-game card */
+  .art { height: 120px; background: linear-gradient(180deg, #cfe3f0, #e9f0d8); display: flex; align-items: center; justify-content: center; color: var(--muted); border-bottom: 1px solid #eadfca; }
+  .recipe { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; font-size: 16px; margin-bottom: 12px; }
+  .slots { display: grid; grid-template-columns: 90px 1fr; gap: 8px 10px; align-items: center; }
+  .slots .lbl { color: var(--muted); font-weight: 600; }
+  .tokens { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  .tokens .meeple { width: 26px; height: 26px; }
+  .tokens .deliv { display: inline-flex; flex-direction: column; align-items: center; font-size: 11px; color: var(--muted); }
+  .tokens .deliv .meeple { color: var(--out); }
+  .empty-slot { width: 24px; height: 24px; border: 2px dashed var(--edge); border-radius: 50%; display: inline-block; }
+  .pips { display: flex; gap: 2px; }
+  .pips .ic { width: 20px; height: 20px; }
+  .pips .ic.off { opacity: .2; }
+
+  /* C1: timeline */
+  .tl { display: grid; grid-template-columns: 150px 1fr; gap: 6px 10px; align-items: center; }
+  .tl .who { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .tl .who .meeple { width: 18px; height: 18px; }
+  .track { position: relative; height: 22px; background: #efe6d6; border-radius: 6px; }
+  .seg { position: absolute; top: 2px; bottom: 2px; border-radius: 4px; font-size: 10px; color: #fff; white-space: nowrap; overflow: hidden; padding: 0 4px; line-height: 18px; }
+  .seg.produce { background: var(--produce); }
+  .seg.load { background: repeating-linear-gradient(45deg, var(--load) 0 4px, #cbb895 4px 8px); }
+  .seg.out { background: var(--out); }
+  .seg.back { background: var(--back); color: var(--ink); }
+  .seg.future { opacity: .4; outline: 1px dashed var(--ink); outline-offset: -1px; }
+  .now { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--warn); }
+  .axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -2px; background: var(--c); }
+
+  /* C2: live routes */
+  .route { display: grid; grid-template-columns: 150px 1fr 110px; gap: 10px; align-items: center; margin: 12px 0; }
+  .road { position: relative; height: 34px; }
+  .road::before { content: ""; position: absolute; left: 18px; right: 18px; top: 16px; height: 4px; background: repeating-linear-gradient(90deg, #b9a27e 0 10px, transparent 10px 16px); }
+  .road .end { position: absolute; top: 4px; }
+  .road .end.l { left: 0; }
+  .road .end.r { right: 0; }
+  .road .lane { position: absolute; left: 30px; right: 30px; top: 0; bottom: 0; }
+  .road .token { position: absolute; top: 2px; transform: translateX(-50%); display: flex; align-items: center; animation: drive 24s linear infinite; }
+  .road .token.rev { animation-name: drive-back; }
+  .road .token .meeple { width: 20px; height: 20px; color: var(--out); }
+  @keyframes drive { from { left: 0%; } to { left: 100%; } }
+  @keyframes drive-back { from { left: 100%; } to { left: 0%; } }
+  .workbench { display: flex; align-items: center; gap: 10px; padding: 10px; background: #f3ead9; border-radius: 10px; }
+  .workbench .tokens .meeple { color: var(--produce); }
+
+  /* D: world */
+  .scene { position: relative; width: 760px; height: 420px; border-radius: 14px; overflow: hidden; border: 2px solid var(--edge); box-shadow: 0 6px 18px rgba(80,60,30,.15); }
+  .float-card { position: absolute; right: 16px; top: 16px; width: 260px; background: var(--card); border: 2px solid var(--edge); border-radius: 12px; box-shadow: 0 6px 18px rgba(80,60,30,.2); }
+  .float-card .card-body { padding: 10px 12px; }
+
+  /* E: combined */
+  .expander { margin-top: 12px; border-top: 1px dashed var(--edge); padding-top: 12px; }
+
+  /* F: factory floor */
+  .scenarios { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .scenarios button { border: 1px solid var(--edge); background: #fff; border-radius: 999px; padding: 3px 10px; font: inherit; cursor: pointer; }
+  .scenarios button.on { background: var(--ink); color: #fff; }
+  .why { background: #f3ead9; border-radius: 8px; padding: 6px 10px; margin-bottom: 10px; font-size: 13px; }
+  .floor { position: relative; width: 730px; height: 300px; background: #efe6d6; border-radius: 10px; }
+  .zone { position: absolute; border: 2px dashed var(--edge); border-radius: 10px; background: rgba(255,250,240,.75); }
+  .zone .zl { position: absolute; top: 4px; left: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .zone .stock { position: absolute; left: 10px; right: 10px; top: 28px; display: flex; flex-wrap: wrap; gap: 2px; }
+  .zone .stock .ic { width: 26px; height: 26px; }
+  .zone .foot { position: absolute; left: 10px; right: 10px; bottom: 8px; font-size: 12px; }
+  .bench { position: absolute; width: 180px; height: 48px; background: #fff; border: 1px solid var(--edge); border-radius: 8px; }
+  .bench .ic { position: absolute; left: 46px; top: 12px; }
+  .bench .prog { position: absolute; left: 80px; right: 10px; top: 20px; height: 8px; background: #eadfca; border-radius: 99px; overflow: hidden; }
+  .bench .prog > div { height: 100%; width: 0; background: #d9a066; animation: fill 4s linear infinite; }
+  .bench.idle .prog > div { animation: none; }
+  .bench.idle .ic { opacity: .3; }
+  @keyframes fill { from { width: 0; } to { width: 100%; } }
+  .worker { position: absolute; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 12px; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: left .6s, top .6s, background .3s; cursor: default; }
+  .worker.produce { background: var(--produce); }
+  .worker.deliver { background: var(--out); }
+  .worker .lock { position: absolute; right: -7px; top: -7px; font-size: 9px; background: var(--ink); color: #fff; border-radius: 99px; padding: 0 4px; line-height: 14px; }
+  .incoming { position: absolute; left: 60px; animation: arrive 9s linear infinite; }
+  @keyframes arrive { 0% { top: -30px; opacity: 0; } 10% { opacity: 1; } 70% { top: 230px; opacity: 1; } 80%, 100% { top: 230px; opacity: 0; } }
+  .roads .route { grid-template-columns: 170px 1fr 120px; margin: 8px 0; }
+  .roads .road .token { animation-direction: alternate; }
+  .roster { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+  .roster td, .roster th { padding: 4px 6px; border-bottom: 1px solid #eadfca; text-align: left; }
+  .roster th { font-size: 12px; color: var(--muted); }
+  .roster select { font: inherit; border: 1px solid var(--edge); border-radius: 6px; background: #fff; padding: 1px 4px; }
+  .stars { color: #c98b2e; letter-spacing: 1px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logs" viewBox="0 0 24 24"><g fill="#8b5a2b" stroke="#5a3a1a"><circle cx="7" cy="16" r="4.5"/><circle cx="17" cy="16" r="4.5"/><circle cx="12" cy="8" r="4.5"/></g><g fill="none" stroke="#d9b38c"><circle cx="7" cy="16" r="2"/><circle cx="17" cy="16" r="2"/><circle cx="12" cy="8" r="2"/></g></symbol>
+  <symbol id="i-planks" viewBox="0 0 24 24"><g fill="#d9a066" stroke="#8b5a2b"><rect x="2" y="4" width="20" height="4.5" rx="1"/><rect x="2" y="10" width="20" height="4.5" rx="1"/><rect x="2" y="16" width="20" height="4.5" rx="1"/></g></symbol>
+  <symbol id="i-saw" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#6b7280" stroke-width="2.5" stroke-dasharray="2 2"/><circle cx="12" cy="12" r="8" fill="#c9ced4" stroke="#6b7280"/><circle cx="12" cy="12" r="2" fill="#6b7280"/></symbol>
+  <symbol id="i-meeple" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5a3.2 3.2 0 1 1 0 6.4a3.2 3.2 0 1 1 0-6.4zM6 9.5h12c1.5 0 3.5 1.2 3.5 3 0 1-1 1.6-2.4 1.6H17l1.8 6.4c.2.8-.3 1.5-1.1 1.5h-3.4L12 17.5 9.7 22H6.3c-.8 0-1.3-.7-1.1-1.5L7 14.1H4.9c-1.4 0-2.4-.6-2.4-1.6 0-1.8 2-3 3.5-3z"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><rect x="3" y="7" width="15" height="8" rx="1" fill="#a47148" stroke="#5a3a1a"/><line x1="18" y1="11" x2="23" y2="11" stroke="#5a3a1a" stroke-width="1.5"/><circle cx="7" cy="17" r="3" fill="#fff" stroke="#5a3a1a" stroke-width="1.5"/><circle cx="15" cy="17" r="3" fill="#fff" stroke="#5a3a1a" stroke-width="1.5"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#e8b923" stroke="#a07c10"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#a07c10"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z" fill="#f5ecd7" stroke="#6b4f2a"/><line x1="12" y1="6" x2="12" y2="20" stroke="#6b4f2a"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3z" fill="#e7d3b0" stroke="#6b4f2a"/><rect x="10" y="14" width="4" height="6" fill="#8b5a2b"/></symbol>
+  <symbol id="i-mill" viewBox="0 0 24 24"><path d="M2 12 12 5l10 7v8H2z" fill="#cfa877" stroke="#6b4f2a"/><circle cx="17" cy="16" r="3.5" fill="#c9ced4" stroke="#6b7280"/></symbol>
+</svg>
+
+<template id="ledger-tpl">
+  <table class="ledger">
+    <tr><th colspan="3">Inputs</th></tr>
+    <tr><td>Logs</td><td class="num">14 / 40</td><td>External merchant, automatic</td></tr>
+    <tr><th colspan="3">Outputs</th></tr>
+    <tr><td>Timber</td><td class="num">22 / 60</td><td>9.00 / unit, automatic (cost 7.83 + 15%)</td></tr>
+    <tr><th colspan="3">Workers</th></tr>
+    <tr><td>Jobs</td><td class="num">8 / 10</td><td>wage 6.00 / day, automatic</td></tr>
+    <tr><td>Today</td><td class="num">6 / 2</td><td>production / deliveries</td></tr>
+    <tr><th colspan="3">This month</th></tr>
+    <tr><td>Revenue</td><td class="num">1,240</td><td>incl. delivery fees 110</td></tr>
+    <tr><td>Expenses</td><td class="num">910</td><td>logs 530, fees 105, wages 240, land tax 35</td></tr>
+    <tr><td>Profit</td><td class="num">+330</td><td></td></tr>
+  </table>
+</template>
+
+<h1>UI art direction: the building panel</h1>
+<p class="meta">Status: options for discussion. Same building (Riverside Sawmill) and same numbers in every option. The icons and colors are placeholders, not the final art. Every card has a <b>Ledger</b> button that flips it to the detailed table. <a href="README.md">Design doc</a></p>
+
+<nav>
+  <button data-show="a" class="on">A. Recipe strip</button>
+  <button data-show="b">B. Board-game card</button>
+  <button data-show="c1">C1. Day timeline</button>
+  <button data-show="c2">C2. Live routes</button>
+  <button data-show="d">D. In the world</button>
+  <button data-show="e">E. Combined</button>
+  <button data-show="f">F. Factory floor</button>
+  <button data-show="all">Show all</button>
+</nav>
+
+<!-- A -->
+<section id="a" class="on">
+  <h2>A. Recipe strip</h2>
+  <p class="tagline">Inputs, work, and outputs as one chain of large icons. Inspiration: Anno, Against the Storm, Factorio.</p>
+  <div class="split">
+    <div style="display:flex; flex-direction:column; gap:20px">
+      <div class="card">
+        <div class="card-head"><span class="name">Riverside Sawmill</span><span class="fam"><i></i>House of Mills</span><span class="grow"></span><span class="chip">Working</span><button class="icon-btn ledger-btn"><svg class="ic sm"><use href="#i-book"/></svg>Ledger</button></div>
+        <div class="card-body">
+          <div class="face">
+            <div class="strip">
+              <div class="node"><svg class="ic lg"><use href="#i-logs"/></svg><div class="count">14 / 40</div><div class="bar"><div style="width:35%"></div></div></div>
+              <div class="arrow"></div>
+              <div class="node"><svg class="ic lg saw-spin"><use href="#i-saw"/></svg><div class="count">6 <svg class="ic sm meeple"><use href="#i-meeple"/></svg> working</div><div class="small muted">2 on deliveries</div></div>
+              <div class="arrow"></div>
+              <div class="node"><svg class="ic lg"><use href="#i-planks"/></svg><div class="count">22 / 60</div><div class="bar planks"><div style="width:37%"></div></div></div>
+            </div>
+            <div class="mini-row"><svg class="ic"><use href="#i-cart"/></svg><span class="small">10 logs coming</span><div class="bar"><div style="width:70%"></div></div></div>
+            <div class="mini-row"><svg class="ic"><use href="#i-cart"/></svg><span class="small">2 delivery workers out</span></div>
+          </div>
+        </div>
+        <div class="card-foot"><span class="profit"><svg class="ic sm"><use href="#i-coin"/></svg>+330 this month <span class="up">&#9650;</span></span><span class="grow" style="flex:1"></span><button class="btn">Sell</button><button class="btn">More&hellip;</button></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="name">Riverside Sawmill</span><span class="fam"><i></i>House of Mills</span><span class="grow"></span><span class="chip warn">Stopped</span><button class="icon-btn ledger-btn"><svg class="ic sm"><use href="#i-book"/></svg>Ledger</button></div>
+        <div class="card-body">
+          <div class="face">
+            <div class="strip">
+              <div class="node"><span class="badge"><svg class="ic lg"><use href="#i-logs"/></svg><b>!</b></span><div class="count" style="color:var(--warn)">0 / 40</div><div class="bar empty"><div style="width:4%"></div></div></div>
+              <div class="arrow stopped"></div>
+              <div class="node"><svg class="ic lg"><use href="#i-saw"/></svg><div class="count">0 working</div><div class="small muted">waiting for logs</div></div>
+              <div class="arrow stopped"></div>
+              <div class="node"><svg class="ic lg"><use href="#i-planks"/></svg><div class="count">3 / 60</div><div class="bar planks"><div style="width:5%"></div></div></div>
+            </div>
+            <div class="small" style="color:var(--warn)">No logs: the supplier is sold out. Click the logs to choose another supplier.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>What you see</h3>
+      <ul><li>The production at one glance: what goes in, what comes out, and if it moves.</li><li>The arrows move while the sawmill works, and stop when it does not.</li><li>A problem shows on the icon that causes it (second card).</li></ul>
+      <h3>Strengths</h3>
+      <ul><li>Very clear, and a proven pattern.</li><li>Works for every production type with the same layout.</li></ul>
+      <h3>Weaknesses</h3>
+      <ul><li>The workers and the deliveries are only a number.</li><li>Can look generic.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- B -->
+<section id="b">
+  <h2>B. Board-game card with meeples</h2>
+  <p class="tagline">The building is a card. Workers are wooden tokens in slots. Inspiration: Wingspan, Root, Terraforming Mars.</p>
+  <div class="split">
+    <div class="card">
+      <div class="card-head"><span class="name">Riverside Sawmill</span><span class="fam"><i></i>House of Mills</span><span class="grow"></span><button class="icon-btn ledger-btn"><svg class="ic sm"><use href="#i-book"/></svg>Ledger</button></div>
+      <div class="face">
+        <div class="art">[ rendered picture of the building ]</div>
+        <div class="card-body">
+          <div class="recipe">1 <svg class="ic"><use href="#i-logs"/></svg> &rarr; 2 <svg class="ic"><use href="#i-planks"/></svg></div>
+          <div class="slots">
+            <div class="lbl">Logs</div>
+            <div class="pips"><svg class="ic"><use href="#i-logs"/></svg><svg class="ic"><use href="#i-logs"/></svg><svg class="ic"><use href="#i-logs"/></svg><svg class="ic off"><use href="#i-logs"/></svg><svg class="ic off"><use href="#i-logs"/></svg><svg class="ic off"><use href="#i-logs"/></svg><svg class="ic off"><use href="#i-logs"/></svg><svg class="ic off"><use href="#i-logs"/></svg></div>
+            <div class="lbl">Timber</div>
+            <div class="pips"><svg class="ic"><use href="#i-planks"/></svg><svg class="ic"><use href="#i-planks"/></svg><svg class="ic"><use href="#i-planks"/></svg><svg class="ic"><use href="#i-planks"/></svg><svg class="ic off"><use href="#i-planks"/></svg><svg class="ic off"><use href="#i-planks"/></svg><svg class="ic off"><use href="#i-planks"/></svg><svg class="ic off"><use href="#i-planks"/></svg></div>
+            <div class="lbl">Produce</div>
+            <div class="tokens"><svg class="ic meeple"><use href="#i-meeple"/></svg><svg class="ic meeple"><use href="#i-meeple"/></svg><svg class="ic meeple"><use href="#i-meeple"/></svg><svg class="ic meeple"><use href="#i-meeple"/></svg><svg class="ic meeple"><use href="#i-meeple"/></svg><svg class="ic meeple"><use href="#i-meeple"/></svg></div>
+            <div class="lbl">Deliver</div>
+            <div class="tokens"><span class="deliv"><svg class="ic meeple"><use href="#i-meeple"/></svg>&larr; Gate</span><span class="deliv"><svg class="ic meeple"><use href="#i-meeple"/></svg>&rarr; Oak</span></div>
+            <div class="lbl">Open jobs</div>
+            <div class="tokens"><span class="empty-slot"></span><span class="empty-slot"></span><span class="muted small">wage 6 <svg class="ic sm"><use href="#i-coin"/></svg> / day</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body ledger-slot"></div>
+      <div class="card-foot"><span class="profit"><svg class="ic sm"><use href="#i-coin"/></svg>+330 this month <span class="up">&#9650;</span></span><span style="flex:1"></span><button class="btn">Sell</button><button class="btn">More&hellip;</button></div>
+    </div>
+    <div class="notes">
+      <h3>What you see</h3>
+      <ul><li>Stock as tokens: each log or plank icon is 5 units.</li><li>Each worker is a meeple. Meeples move from "Produce" to "Deliver" when customers are far away.</li><li>Empty dashed slots are open jobs.</li></ul>
+      <h3>Strengths</h3>
+      <ul><li>Very "gamey", and it matches the wooden toy figures of the art style.</li><li>The delivery mechanic is visible without numbers.</li><li>Easy to read on a phone.</li></ul>
+      <h3>Weaknesses</h3>
+      <ul><li>Needs a picture of each building type (a render of the 3D model can do it).</li><li>Does not show how far the delivery workers are.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- C1 -->
+<section id="c1">
+  <h2>C1. Day timeline (Gantt chart)</h2>
+  <p class="tagline">One lane for each worker, from the start bell to the end bell. The red line is now. Faded blocks are the plan for the rest of the day.</p>
+  <div class="split">
+    <div class="card wide">
+      <div class="card-head"><span class="name">Riverside Sawmill</span><span class="fam"><i></i>House of Mills</span><span class="grow"></span><span class="muted">Today</span><button class="icon-btn ledger-btn"><svg class="ic sm"><use href="#i-book"/></svg>Ledger</button></div>
+      <div class="card-body">
+        <div class="face">
+          <div class="tl" id="tl-c1"></div>
+          <div class="tl" style="margin-top:4px"><div></div><div class="axis"><span>start bell</span><span>midday</span><span>end bell</span></div></div>
+          <div class="legend"><span style="--c:var(--produce)">produce (one block = one batch of timber)</span><span style="--c:var(--load)">load / unload</span><span style="--c:var(--out)">drive out</span><span style="--c:var(--back)">drive back</span></div>
+          <p class="small" style="margin:10px 0 0">One trip to Oak Furniture takes as long as about 2.5 trips to Gate Furniture. Worker 8 is on the road for most of the day and produces only at the end.</p>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>What you see</h3>
+      <ul><li>What every worker does all day, and where the time goes.</li><li>Far customers appear as long orange blocks.</li></ul>
+      <h3>Strengths</h3>
+      <ul><li>Explains the core transport mechanic better than any number.</li><li>Fun to watch: the red line moves through the day.</li></ul>
+      <h3>Weaknesses</h3>
+      <ul><li>Wide: hard on a phone.</li><li>Production lanes are all the same, so they waste space. They could merge into one lane ("6 workers").</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- C2 -->
+<section id="c2">
+  <h2>C2. Live routes</h2>
+  <p class="tagline">Each delivery worker is a token on the road to its customer. You see how far each one is, live.</p>
+  <div class="split">
+    <div class="card wide">
+      <div class="card-head"><span class="name">Riverside Sawmill</span><span class="fam"><i></i>House of Mills</span><span class="grow"></span><button class="icon-btn ledger-btn"><svg class="ic sm"><use href="#i-book"/></svg>Ledger</button></div>
+      <div class="card-body">
+        <div class="face">
+          <div class="workbench">
+            <svg class="ic lg saw-spin"><use href="#i-saw"/></svg>
+            <div>
+              <div><b>At the sawmill</b> <span class="muted small">6 workers produce</span></div>
+              <div class="tokens"><svg class="ic meeple"><use href="#i-meeple"/></svg><svg class="ic meeple"><use href="#i-meeple"/></svg><svg class="ic meeple"><use href="#i-meeple"/></svg><svg class="ic meeple"><use href="#i-meeple"/></svg><svg class="ic meeple"><use href="#i-meeple"/></svg><svg class="ic meeple"><use href="#i-meeple"/></svg><span class="empty-slot"></span><span class="empty-slot"></span></div>
+            </div>
+            <span style="flex:1"></span>
+            <div style="width:160px"><div class="small muted">next batch of timber</div><div class="bar planks"><div style="width:65%"></div></div></div>
+          </div>
+
+          <div class="route">
+            <div class="small"><b>Worker 7</b><br>empty, back from Gate Furniture</div>
+            <div class="road" style="width:33%"><svg class="ic end l"><use href="#i-mill"/></svg><div class="lane"><div class="token rev" style="animation-duration:10s; animation-delay:-1.7s"><svg class="ic sm"><use href="#i-cart"/></svg><svg class="ic meeple"><use href="#i-meeple"/></svg></div></div><svg class="ic end r"><use href="#i-shop"/></svg></div>
+            <div class="small muted">back in 0:42</div>
+          </div>
+          <div class="route">
+            <div class="small"><b>Worker 8</b><br>10 <svg class="ic sm"><use href="#i-planks"/></svg> to Oak Furniture</div>
+            <div class="road" style="width:87%"><svg class="ic end l"><use href="#i-mill"/></svg><div class="lane"><div class="token" style="animation-duration:26s; animation-delay:-13s"><svg class="ic meeple"><use href="#i-meeple"/></svg><svg class="ic sm"><use href="#i-cart"/></svg></div></div><svg class="ic end r"><use href="#i-shop"/></svg></div>
+            <div class="small muted">arrives in 1:05</div>
+          </div>
+          <div class="route">
+            <div class="small"><b>Incoming</b><br>10 <svg class="ic sm"><use href="#i-logs"/></svg> from the merchant</div>
+            <div class="road" style="width:100%"><svg class="ic end l"><use href="#i-mill"/></svg><div class="lane"><div class="token rev" style="animation-duration:30s; animation-delay:-21s"><svg class="ic sm"><use href="#i-cart"/></svg></div></div><svg class="ic end r"><use href="#i-coin"/></svg></div>
+            <div class="small muted">arrives in 0:45</div>
+          </div>
+          <p class="small muted" style="margin:6px 0 0">The road lengths match the real travel times. A long road is a far customer.</p>
+        </div>
+      </div>
+      <div class="card-foot"><span class="profit"><svg class="ic sm"><use href="#i-coin"/></svg>+330 this month <span class="up">&#9650;</span></span><span style="flex:1"></span><button class="btn">Sell</button><button class="btn">More&hellip;</button></div>
+    </div>
+    <div class="notes">
+      <h3>What you see</h3>
+      <ul><li>Where every delivery worker is now, and when it comes back.</li><li>Production workers stand at the workbench.</li><li>Incoming goods use the same road view.</li></ul>
+      <h3>Strengths</h3>
+      <ul><li>Live and easy to understand: "my worker is half-way to Gate Furniture".</li><li>Shows distance directly as road length.</li></ul>
+      <h3>Weaknesses</h3>
+      <ul><li>Shows only now, not the whole day (C1 shows the whole day).</li><li>The same information is also in the 3D world, on the real roads.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- D -->
+<section id="d">
+  <h2>D. In the world</h2>
+  <p class="tagline">Minimal UI. The information is in the scene: piles of goods, carts on the roads, and icons above buildings. Inspiration: Settlers, Banished, Tiny Glade.</p>
+  <div class="split">
+    <div class="scene">
+      <svg width="760" height="420" viewBox="0 0 760 420">
+        <rect width="760" height="420" fill="#dfe8c8"/>
+        <path d="M-10 300 C 150 270, 300 280, 420 240 S 650 140, 780 120" fill="none" stroke="#d8c3a0" stroke-width="26"/>
+        <path d="M300 280 C 320 340, 300 380, 290 430" fill="none" stroke="#d8c3a0" stroke-width="18"/>
+        <polygon points="150,250 270,240 280,170 160,168" fill="#cfa877" stroke="#6b4f2a" stroke-width="2"/>
+        <polygon points="150,168 215,130 280,170" fill="#a34a3a" stroke="#6b4f2a" stroke-width="2"/>
+        <text x="168" y="215" fill="#3b2f22" font-size="14" font-weight="700">Riverside Sawmill</text>
+        <g>
+          <circle cx="110" cy="250" r="9" fill="#8b5a2b" stroke="#5a3a1a"/><circle cx="128" cy="250" r="9" fill="#8b5a2b" stroke="#5a3a1a"/><circle cx="119" cy="235" r="9" fill="#8b5a2b" stroke="#5a3a1a"/>
+          <text x="92" y="276" font-size="11" fill="#3b2f22">logs: small pile</text>
+        </g>
+        <g>
+          <rect x="290" y="200" width="44" height="8" rx="2" fill="#d9a066" stroke="#8b5a2b"/><rect x="290" y="190" width="44" height="8" rx="2" fill="#d9a066" stroke="#8b5a2b"/><rect x="290" y="180" width="44" height="8" rx="2" fill="#d9a066" stroke="#8b5a2b"/><rect x="290" y="170" width="44" height="8" rx="2" fill="#d9a066" stroke="#8b5a2b"/>
+          <text x="282" y="226" font-size="11" fill="#3b2f22">timber stack</text>
+        </g>
+        <polygon points="560,170 640,160 646,100 566,104" fill="#e7d3b0" stroke="#6b4f2a" stroke-width="2"/>
+        <text x="566" y="190" font-size="12" fill="#3b2f22">Gate Furniture</text>
+        <use href="#i-cart" x="440" y="200" width="34" height="34"/>
+        <use href="#i-meeple" x="470" y="202" width="22" height="22" style="color:#d99a3d"/>
+        <rect x="430" y="176" width="70" height="20" rx="10" fill="#fffaf0" stroke="#c9b38f"/><use href="#i-planks" x="436" y="179" width="14" height="14"/><text x="454" y="190" font-size="11" fill="#3b2f22">&rarr; Gate</text>
+        <use href="#i-cart" x="292" y="330" width="30" height="30"/>
+        <rect x="320" y="334" width="64" height="20" rx="10" fill="#fffaf0" stroke="#c9b38f"/><use href="#i-logs" x="326" y="337" width="14" height="14"/><text x="344" y="348" font-size="11" fill="#3b2f22">incoming</text>
+        <polygon points="40,110 120,104 124,50 44,52" fill="#e7d3b0" stroke="#6b4f2a" stroke-width="2"/>
+        <text x="42" y="128" font-size="12" fill="#3b2f22">Old Gate Bakery</text>
+        <g><path d="M70 20 h44 a8 8 0 0 1 8 8 v18 a8 8 0 0 1 -8 8 h-14 l-8 8 v-8 h-22 a8 8 0 0 1 -8 -8 v-18 a8 8 0 0 1 8 -8z" fill="#fffaf0" stroke="#c0392b" stroke-width="2"/><text x="78" y="44" font-size="12" fill="#c0392b" font-weight="700">! flour</text></g>
+      </svg>
+      <div class="float-card card" style="width:270px">
+        <div class="card-head"><span class="name" style="font-size:14px">Riverside Sawmill</span><span class="grow" style="flex:1"></span><button class="icon-btn ledger-btn"><svg class="ic sm"><use href="#i-book"/></svg></button></div>
+        <div class="card-body">
+          <div class="face">
+            <div class="mini-row"><span class="chip">Working</span><span class="profit"><svg class="ic sm"><use href="#i-coin"/></svg>+330 <span class="up">&#9650;</span></span></div>
+            <div class="mini-row"><svg class="ic"><use href="#i-logs"/></svg><div class="bar"><div style="width:35%"></div></div></div>
+            <div class="mini-row"><svg class="ic"><use href="#i-planks"/></svg><div class="bar planks"><div style="width:37%"></div></div></div>
+            <div class="mini-row small"><svg class="ic sm meeple"><use href="#i-meeple"/></svg>6 working, 2 delivering</div>
+            <div class="mini-row"><button class="btn">Details</button><button class="btn">Sell</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>What you see</h3>
+      <ul><li>The log pile and the timber stack grow and shrink with the stock.</li><li>Carts on the roads carry a small label with their cargo and destination.</li><li>A speech bubble shows a problem on another building ("! flour").</li><li>The card is small, with one status and two bars.</li></ul>
+      <h3>Strengths</h3>
+      <ul><li>The calmest and most beautiful option. The city itself is the UI.</li><li>Fits the "watch the city live" pillar.</li></ul>
+      <h3>Weaknesses</h3>
+      <ul><li>Not enough alone: prices, wages, and preferences need a real panel.</li><li>Depends on art and 3D work.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- E -->
+<section id="e">
+  <h2>E. Combined proposal</h2>
+  <p class="tagline">The board-game card (B) for the glance. A click on the delivery meeples opens the day timeline (C1). The Ledger button gives all the numbers. The world (D) shows the piles and carts.</p>
+  <div class="split">
+    <div class="card wide">
+      <div class="card-head"><span class="name">Riverside Sawmill</span><span class="fam"><i></i>House of Mills</span><span class="grow"></span><button class="icon-btn ledger-btn"><svg class="ic sm"><use href="#i-book"/></svg>Ledger</button></div>
+      <div class="card-body">
+        <div class="face">
+          <div style="display:flex; gap:20px; align-items:flex-start">
+            <div style="width:220px; height:150px" class="art">[ building picture ]</div>
+            <div style="flex:1">
+              <div class="recipe" style="justify-content:flex-start">1 <svg class="ic"><use href="#i-logs"/></svg> &rarr; 2 <svg class="ic"><use href="#i-planks"/></svg> <span class="chip" style="margin-left:8px">Working</span></div>
+              <div class="mini-row"><svg class="ic"><use href="#i-logs"/></svg><div class="bar"><div style="width:35%"></div></div><span class="small muted">cart coming</span></div>
+              <div class="mini-row"><svg class="ic"><use href="#i-planks"/></svg><div class="bar planks"><div style="width:37%"></div></div><span class="small muted">9 <svg class="ic sm"><use href="#i-coin"/></svg></span></div>
+              <div class="slots" style="margin-top:8px">
+                <div class="lbl">Produce</div>
+                <div class="tokens"><svg class="ic meeple"><use href="#i-meeple"/></svg><svg class="ic meeple"><use href="#i-meeple"/></svg><svg class="ic meeple"><use href="#i-meeple"/></svg><svg class="ic meeple"><use href="#i-meeple"/></svg><svg class="ic meeple"><use href="#i-meeple"/></svg><svg class="ic meeple"><use href="#i-meeple"/></svg></div>
+                <div class="lbl">Deliver &#9662;</div>
+                <div class="tokens"><span class="deliv"><svg class="ic meeple"><use href="#i-meeple"/></svg>&larr; Gate</span><span class="deliv"><svg class="ic meeple"><use href="#i-meeple"/></svg>&rarr; Oak</span><span class="empty-slot"></span><span class="empty-slot"></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="expander">
+            <div class="small muted" style="margin-bottom:6px">Opened from "Deliver": today's timeline</div>
+            <div class="tl" id="tl-e"></div>
+            <div class="tl" style="margin-top:4px"><div></div><div class="axis"><span>start bell</span><span>midday</span><span>end bell</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-foot"><span class="profit"><svg class="ic sm"><use href="#i-coin"/></svg>+330 this month <span class="up">&#9650;</span></span><span style="flex:1"></span><button class="btn">Sell</button><button class="btn">More&hellip;</button></div>
+    </div>
+    <div class="notes">
+      <h3>What you see</h3>
+      <ul><li>Top: the card at a glance (recipe, stock, meeples).</li><li>Bottom: the timeline, only when you open it. The six production workers share one lane.</li><li>The Ledger button flips the card to the full numbers.</li></ul>
+      <h3>Why this mix</h3>
+      <ul><li>Gamey by default, detailed on demand.</li><li>The timeline explains distance, which is the core mechanic.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- F -->
+<section id="f">
+  <h2>F. Factory floor</h2>
+  <p class="tagline">A floor plan of the sawmill. Every worker is a named circle at its station. The sawmill assigns roles automatically, and the player can lock a worker into a role.</p>
+  <div class="split">
+    <div class="card wide" style="width:770px">
+      <div class="card-head"><span class="name">Riverside Sawmill</span><span class="fam"><i></i>House of Mills</span><span class="grow"></span><button class="icon-btn ledger-btn"><svg class="ic sm"><use href="#i-book"/></svg>Ledger</button></div>
+      <div class="card-body">
+        <div class="face">
+          <div class="scenarios">
+            <span class="small muted" style="align-self:center">Try a situation:</span>
+            <button data-scn="normal" class="on">Normal</button>
+            <button data-scn="logs">Logs pile up</button>
+            <button data-scn="orders">Orders pile up</button>
+          </div>
+          <div class="why" id="f-why"></div>
+          <div class="floor" id="f-floor">
+            <div class="zone" style="left:10px; top:10px; width:150px; height:280px"><span class="zl">Log yard (input)</span><div class="stock" id="f-logs"></div><div class="foot" id="f-logs-n"></div></div>
+            <div class="incoming"><svg class="ic" style="width:34px;height:34px"><use href="#i-cart"/></svg></div>
+            <div class="zone" style="left:170px; top:10px; width:400px; height:280px"><span class="zl">Saw floor</span></div>
+            <div class="zone" style="left:580px; top:10px; width:140px; height:280px"><span class="zl">Timber yard (output)</span><div class="stock" id="f-timber"></div><div class="foot" id="f-timber-n"></div></div>
+          </div>
+          <div class="label" style="font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:14px 0 0">On the road</div>
+          <div class="roads" id="f-roads"></div>
+          <table class="roster" id="f-roster"></table>
+          <div class="legend"><span style="--c:var(--produce)">saws timber</span><span style="--c:var(--out)">delivers</span><span style="--c:var(--ink)">&#128274; locked by the player</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>What you see</h3>
+      <ul><li>Every worker by name, at the station where it works now.</li><li>Logs arrive in the log yard. Saws fill a bar for each batch of timber. Delivery workers drive to customers and back.</li><li>Select a situation at the top: the sawmill moves workers between sawing and deliveries.</li><li>Lock a worker in the table, and the others adjust around the lock.</li></ul>
+      <h3>Skills (illustrative)</h3>
+      <ul><li>Stars show skill in sawing and in carting. Practice increases a skill.</li><li>Automatic assignment prefers the most skilled free workers for each role.</li><li>Tom is locked as a sawyer and is a master. Jeff is locked as a delivery worker.</li></ul>
+      <h3>Strengths</h3>
+      <ul><li>The simulation is visible and personal: "Tom saws, Jeff delivers".</li><li>Shows why the sawmill moves people between roles.</li></ul>
+      <h3>Weaknesses</h3>
+      <ul><li>Large. On a phone it must be a separate screen.</li><li>Each production type needs its own floor plan (stations and yards).</li></ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  const NOW = 55;
+  const batches = (from, to) => { const s = []; for (let x = from; x + 7 <= to; x += 8) s.push([x, x + 7, 'produce', '']); return s; };
+  // One-way travel times: Mill Lane 0:20, Gate Furniture 0:50, Oak Furniture 2:10 (about 2.6 times Gate).
+  function trips(start, n, travel, dest, label = dest) {
+    const s = [];
+    let t = start;
+    for (let i = 0; i < n; i++) {
+      s.push([t, t + 2, 'load', 'load']); t += 2;
+      s.push([t, t + travel, 'out', '→ ' + label]); t += travel;
+      s.push([t, t + 1, 'load', '']); t += 1;
+      s.push([t, t + travel, 'back', '← ' + label]); t += travel;
+    }
+    return { segs: s, end: t };
+  }
+  const w7 = trips(0, 4, 6, 'Gate');
+  const w8a = trips(0, 5, 3, 'Mill Ln', 'Mill Ln');
+  const w8b = trips(w8a.end, 1, 16, 'Oak Furniture');
+  const workerRows = [
+    ...[1, 2, 3, 4, 5, 6].map(n => ({ who: 'Worker ' + n, segs: batches(0, 100) })),
+    { who: 'Worker 7', segs: [...w7.segs, ...batches(w7.end + 1, 100)] },
+    { who: 'Worker 8', segs: [...w8a.segs, ...w8b.segs, ...batches(w8b.end + 1, 100)] },
+  ];
+  const combinedRows = [
+    { who: '6 workers', segs: batches(0, 100) },
+    workerRows[6], workerRows[7],
+  ];
+  function renderTimeline(el, rows) {
+    for (const r of rows) {
+      const who = document.createElement('div');
+      who.className = 'who';
+      who.innerHTML = '<svg class="ic meeple"><use href="#i-meeple"/></svg>' + r.who;
+      const track = document.createElement('div');
+      track.className = 'track';
+      for (const [a, b, type, label] of r.segs) {
+        const s = document.createElement('div');
+        s.className = 'seg ' + type + (a >= NOW ? ' future' : '');
+        s.style.left = a + '%';
+        s.style.width = (b - a) + '%';
+        s.textContent = label;
+        s.title = label || type;
+        track.appendChild(s);
+      }
+      const now = document.createElement('div');
+      now.className = 'now';
+      now.style.left = NOW + '%';
+      track.appendChild(now);
+      el.append(who, track);
+    }
+  }
+  renderTimeline(document.getElementById('tl-c1'), workerRows);
+  renderTimeline(document.getElementById('tl-e'), combinedRows);
+
+  document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+    const id = b.dataset.show;
+    document.querySelectorAll('section').forEach(s => s.classList.toggle('on', id === 'all' || s.id === id));
+  }));
+
+  // F: factory floor
+  const fWorkers = [
+    { name: 'Tom', saw: 3, cart: 1, lock: 'saw' },
+    { name: 'Jeff', saw: 1, cart: 2, lock: 'deliver' },
+    { name: 'Anna', saw: 2, cart: 1, lock: 'auto' },
+    { name: 'Will', saw: 1, cart: 1, lock: 'auto' },
+    { name: 'Mary', saw: 1, cart: 3, lock: 'auto' },
+    { name: 'Hugh', saw: 2, cart: 1, lock: 'auto' },
+    { name: 'Ella', saw: 1, cart: 2, lock: 'auto' },
+    { name: 'Rob', saw: 2, cart: 1, lock: 'auto' },
+  ];
+  const fScenarios = {
+    normal: { logs: 14, timber: 22, deliver: 2, why: '3 orders wait, and the timber yard has stock. The sawmill puts 2 workers on deliveries.' },
+    logs: { logs: 38, timber: 8, deliver: 1, why: 'Logs pile up and only 1 order waits. The sawmill puts almost everyone on the saws.' },
+    orders: { logs: 9, timber: 48, deliver: 3, why: 'Timber and orders pile up. The sawmill puts 3 workers on deliveries.' },
+  };
+  const fRoutes = [
+    { dest: 'Gate Furniture', width: 33, dur: 10, delay: -3 },
+    { dest: 'Oak Furniture', width: 87, dur: 26, delay: -13 },
+    { dest: 'Mill Lane site', width: 15, dur: 5, delay: -1 },
+  ];
+  const benches = [];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) benches.push({ x: 185 + c * 195, y: 40 + r * 62 });
+  let fScn = 'normal';
+  const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+  const rank = n => ['', 'apprentice', 'journeyman', 'master'][n];
+
+  function fAssign() {
+    const need = fScenarios[fScn].deliver;
+    fWorkers.forEach(w => { w.role = w.lock === 'auto' ? null : w.lock; });
+    let delivering = fWorkers.filter(w => w.role === 'deliver').length;
+    const free = fWorkers.filter(w => !w.role).sort((a, b) => (b.cart - b.saw) - (a.cart - a.saw));
+    for (const w of free) {
+      if (delivering < need) { w.role = 'deliver'; delivering++; } else { w.role = 'saw'; }
+    }
+  }
+
+  function fRender() {
+    fAssign();
+    const s = fScenarios[fScn];
+    document.getElementById('f-why').textContent = s.why;
+    const pile = (id, icon, n, cap) => {
+      const el = document.getElementById(id);
+      el.innerHTML = '';
+      for (let i = 0; i < Math.ceil(n / 5); i++) el.insertAdjacentHTML('beforeend', `<svg class="ic"><use href="#${icon}"/></svg>`);
+      document.getElementById(id + '-n').textContent = `${n} / ${cap}`;
+    };
+    pile('f-logs', 'i-logs', s.logs, 40);
+    pile('f-timber', 'i-planks', s.timber, 60);
+
+    const floor = document.getElementById('f-floor');
+    floor.querySelectorAll('.bench').forEach(b => b.remove());
+    const sawyers = fWorkers.filter(w => w.role === 'saw');
+    benches.forEach((b, i) => {
+      const el = document.createElement('div');
+      el.className = 'bench' + (i < sawyers.length ? '' : ' idle');
+      el.style.left = b.x + 'px';
+      el.style.top = b.y + 'px';
+      el.innerHTML = `<svg class="ic"><use href="#i-saw"/></svg><div class="prog"><div style="animation-delay:-${(i * 1.3) % 4}s"></div></div>`;
+      floor.appendChild(el);
+    });
+
+    fWorkers.forEach(w => {
+      let el = floor.querySelector(`.worker[data-name="${w.name}"]`);
+      if (!el) {
+        el = document.createElement('div');
+        el.dataset.name = w.name;
+        floor.appendChild(el);
+      }
+      el.className = 'worker ' + (w.role === 'saw' ? 'produce' : 'deliver');
+      el.innerHTML = w.name[0] + (w.lock !== 'auto' ? '<span class="lock">&#128274;</span>' : '');
+      el.title = `${w.name}: ${w.role === 'saw' ? 'sawing' : 'delivering'}${w.lock !== 'auto' ? ' (locked)' : ''}`;
+      if (w.role === 'saw') {
+        const b = benches[sawyers.indexOf(w)];
+        el.style.left = (b.x + 8) + 'px';
+        el.style.top = (b.y + 8) + 'px';
+        el.style.opacity = 1;
+      } else {
+        el.style.left = '690px';
+        el.style.top = '250px';
+        el.style.opacity = 0;
+      }
+    });
+
+    const roads = document.getElementById('f-roads');
+    roads.innerHTML = '';
+    fWorkers.filter(w => w.role === 'deliver').forEach((w, i) => {
+      const r = fRoutes[i % fRoutes.length];
+      roads.insertAdjacentHTML('beforeend', `
+        <div class="route">
+          <div class="small"><span class="dot" style="background:var(--out)"></span><b>${w.name}</b>${w.lock !== 'auto' ? ' &#128274;' : ''}<br>10 timber to ${r.dest}</div>
+          <div class="road" style="width:${r.width}%"><svg class="ic end l"><use href="#i-mill"/></svg><div class="lane"><div class="token" style="animation-duration:${r.dur}s; animation-delay:${r.delay}s"><svg class="ic meeple"><use href="#i-meeple"/></svg><svg class="ic sm"><use href="#i-cart"/></svg></div></div><svg class="ic end r"><use href="#i-shop"/></svg></div>
+          <div class="small muted">out and back</div>
+        </div>`);
+    });
+
+    const roster = document.getElementById('f-roster');
+    roster.innerHTML = '<tr><th>Worker</th><th>Now</th><th>Sawing</th><th>Carting</th><th>Role</th></tr>' +
+      fWorkers.map((w, i) => `<tr>
+        <td><span class="dot" style="background:${w.role === 'saw' ? 'var(--produce)' : 'var(--out)'}"></span>${w.name}</td>
+        <td>${w.role === 'saw' ? 'sawing' : 'delivering'}</td>
+        <td><span class="stars">${stars(w.saw)}</span> <span class="small muted">${rank(w.saw)}</span></td>
+        <td><span class="stars">${stars(w.cart)}</span> <span class="small muted">${rank(w.cart)}</span></td>
+        <td><select data-i="${i}">
+          <option value="auto" ${w.lock === 'auto' ? 'selected' : ''}>Automatic</option>
+          <option value="saw" ${w.lock === 'saw' ? 'selected' : ''}>&#128274; Saw only</option>
+          <option value="deliver" ${w.lock === 'deliver' ? 'selected' : ''}>&#128274; Deliver only</option>
+        </select></td></tr>`).join('');
+    roster.querySelectorAll('select').forEach(sel => sel.addEventListener('change', () => {
+      fWorkers[sel.dataset.i].lock = sel.value;
+      fRender();
+    }));
+  }
+  document.querySelectorAll('.scenarios button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.scenarios button').forEach(x => x.classList.toggle('on', x === b));
+    fScn = b.dataset.scn;
+    fRender();
+  }));
+  fRender();
+
+  const tpl = document.getElementById('ledger-tpl');
+  document.querySelectorAll('.ledger-btn').forEach(btn => btn.addEventListener('click', () => {
+    const card = btn.closest('.card');
+    if (!card.querySelector('.ledger')) {
+      const target = card.querySelector('.ledger-slot') || card.querySelector('.face').parentElement;
+      target.appendChild(tpl.content.cloneNode(true));
+    }
+    card.classList.toggle('flipped');
+  }));
+</script>
+</body>
+</html>

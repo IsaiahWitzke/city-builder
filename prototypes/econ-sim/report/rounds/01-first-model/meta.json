@@ -1,0 +1,21 @@
+{
+ "title": "Round 1 first working model",
+ "intro": "Charts not kept: the code of this round no longer exists. Observations as written at the time.\nWhat had to change to keep the town alive:\n- Export base. In a closed town, the families together can only earn exports − imports − land tax. Furniture became the export good (reference price 50, the merchant pays 25, it costs about 21 to make).\n- Price floor = merchant buy price, ceiling = merchant sell price.\n- Hiring and wages by worker value. Outside wage 3. Capacity for each good. Credit for input purchases.\nFindings:\n- Cycles of 80–100 days in prices, staff, and population (a cobweb cycle).\n- Boom and bust in the growth scenario: 10 → 48 people, then overbuilt mills and bakeries, low wages, and an exodus.\n- Rents stay at the floor.",
+ "scenarios": [
+  {
+   "name": "baseline",
+   "description": "One business of each type, two families, 10 jobs and 10 homes.",
+   "days": 240,
+   "notes": "- Stable after day 100, wages near 3, money grows. Prices swing in waves of about 100 days.",
+   "images": false
+  },
+  {
+   "name": "growth",
+   "description": "Baseline with the first investor.",
+   "days": 360,
+   "notes": "- Grows to about 48 people, then crashes at day 330–360: too many mills, falling prices, wages below the outside wage, bread production stops.",
+   "images": false
+  }
+ ],
+ "overrides": {}
+}

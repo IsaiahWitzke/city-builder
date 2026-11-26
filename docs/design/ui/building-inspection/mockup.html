@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: Building Inspection</title>
+<link rel="stylesheet" href="../mockups.css">
+</head>
+<body>
+<h1>Building Inspection</h1>
+<p class="meta">Status: Proposed. Low-fidelity wireframe, desktop. All numbers are illustrative. <a href="README.md">Design doc</a></p>
+
+<h2>1. Production business, own (sawmill): Overview tab</h2>
+<div class="screen" style="height:720px">
+  <div class="bar"><span class="muted">[ HUD top bar ]</span></div>
+  <div class="city">
+    [ city view, building selected ]
+    <div class="overlay-right">
+      <div class="panel">
+        <div class="panel-header">Riverside Sawmill <span class="sub"><span class="swatch"></span>House of Mills</span> <span class="btn small">X</span></div>
+        <div class="tabs">
+          <span class="tab active">Overview</span>
+          <span class="tab">Supply</span>
+          <span class="tab">Sales</span>
+          <span class="tab">Workers</span>
+          <span class="tab">Finances</span>
+        </div>
+        <div class="panel-body">
+          <div class="row"><span>Status: <b>Producing</b></span><span class="spacer"></span><span>Production: <b>60%</b> of capacity (6 of 10 jobs produce)</span></div>
+
+          <div class="label">Inputs</div>
+          <table>
+            <tr><td>Logs</td><td class="num">14 / 40</td><td>from External merchant</td><td class="muted">Automatic</td></tr>
+            <tr><td colspan="4" class="muted">1 cart on the way: 10 logs, arrives in about 40 s</td></tr>
+          </table>
+
+          <div class="label">Outputs</div>
+          <table>
+            <tr><td>Timber</td><td class="num">22 / 60</td><td>9.00<span class="coin"></span> / unit (automatic: cost + 15%)</td><td><span class="btn small">Edit</span></td></tr>
+          </table>
+
+          <div class="label">Workers</div>
+          <div class="row"><span>8 / 10</span><span class="muted">2 open jobs</span><span>wage 6<span class="coin"></span> / day (automatic)</span><span class="spacer"></span><span class="btn small">Edit</span></div>
+          <div class="row">
+            <div class="meter"><div style="width:60%"></div><div class="alt" style="width:20%"></div></div>
+          </div>
+          <div class="legend"><span><span class="key" style="background:#999"></span>6 in production</span><span><span class="key" style="background:#ddd"></span>2 on deliveries</span><span>2 jobs open</span></div>
+
+          <div class="label">Deliveries on the road</div>
+          <table>
+            <tr><td>10 timber</td><td>to Gate Furniture (Medici)</td><td class="muted">on the way</td></tr>
+            <tr><td>10 timber</td><td>to your construction site, Mill Lane</td><td class="muted">returning</td></tr>
+          </table>
+
+          <div class="label">This month</div>
+          <div class="row"><span>Revenue 1,240<span class="coin"></span> <span class="muted">(incl. delivery fees 110<span class="coin"></span>)</span></span><span>Expenses 910<span class="coin"></span></span><span>Profit <b class="pos">+330<span class="coin"></span></b></span></div>
+        </div>
+        <div class="panel-footer"><span class="btn">Automation</span><span class="btn">Sell business</span><span class="spacer"></span><span class="btn">Demolish</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="bar bottom"><span class="muted">[ HUD toolbar ]</span></div>
+</div>
+<ul class="caption">
+  <li>The worker bar shows the automatic division between production and deliveries.</li>
+  <li>Grain mill: the same layout. It buys grain from the external merchant and delivers flour to bakeries.</li>
+  <li>Bakery and furniture workshop: the same layout, but their customers are people, who walk in and carry the goods home. These businesses have no deliveries on the road, so all workers produce. The Sales section shows people served today instead.</li>
+</ul>
+
+<h2>1. Production business, own (sawmill): Supply tab</h2>
+<div class="layout">
+  <div class="panel wide">
+    <div class="panel-header">Riverside Sawmill <span class="sub"><span class="swatch"></span>House of Mills</span> <span class="btn small">X</span></div>
+    <div class="tabs"><span class="tab">Overview</span><span class="tab active">Supply</span><span class="tab">Sales</span><span class="tab">Workers</span><span class="tab">Finances</span></div>
+    <div class="panel-body">
+      <div class="row"><b>Input: Logs</b><span class="muted">14 / 40, reorder below 20</span><span class="spacer"></span><span class="radio on">Automatic</span><span class="radio">Manual</span></div>
+      <div class="hint">Next supplier review in 3 days (every 5 days).</div>
+      <table style="margin-top:8px">
+        <tr><th>Supplier</th><th>Family</th><th class="num">Price</th><th class="num">Travel time</th><th class="num">Delivery fee / unit</th><th class="num">Preference</th><th class="num">Effective</th></tr>
+        <tr class="selected"><td>&#10003; External merchant</td><td>External (AI)</td><td class="num">3.00<span class="coin"></span></td><td class="num">2:30</td><td class="num">0.60<span class="coin"></span></td><td class="num">&ndash;</td><td class="num">3.60<span class="coin"></span></td></tr>
+      </table>
+      <div class="hint">In V0, the external merchant is the only seller of logs. Later, woodcutters on the map also appear here.</div>
+      <div class="label">Orders on the way</div>
+      <table>
+        <tr><td>10 logs</td><td>from External merchant</td><td class="muted">arrives in about 40 s</td></tr>
+      </table>
+    </div>
+    <div class="panel-footer"><span class="btn">Override family policy for this business</span></div>
+  </div>
+</div>
+
+<p class="caption"><b>Example with several suppliers:</b> the Supply tab of your furniture workshop, Elm Furniture, for timber.</p>
+<div class="panel wide">
+  <div class="panel-header">Elm Furniture <span class="sub"><span class="swatch"></span>House of Mills</span> <span class="btn small">X</span></div>
+  <div class="tabs"><span class="tab">Overview</span><span class="tab active">Supply</span><span class="tab">Sales</span><span class="tab">Workers</span><span class="tab">Finances</span></div>
+  <div class="panel-body">
+    <div class="row"><b>Input: Timber</b><span class="muted">18 / 45, reorder below 22</span><span class="spacer"></span><span class="radio on">Automatic</span><span class="radio">Manual</span></div>
+    <div class="hint">Next supplier review in 3 days (every 5 days).</div>
+    <table style="margin-top:8px">
+      <tr><th>Supplier</th><th>Family</th><th class="num">Price</th><th class="num">Travel time</th><th class="num">Delivery fee / unit</th><th class="num">Preference</th><th class="num">Effective</th></tr>
+      <tr class="selected"><td>&#10003; Hill Sawmill</td><td>Medici</td><td class="num">9.60<span class="coin"></span></td><td class="num">1:30</td><td class="num">0.90<span class="coin"></span></td><td class="num">+20%</td><td class="num">8.40<span class="coin"></span></td></tr>
+      <tr><td>Brook Sawmill</td><td>Vane (AI)</td><td class="num">9.80<span class="coin"></span></td><td class="num">0:40</td><td class="num">0.40<span class="coin"></span></td><td class="num">&ndash;</td><td class="num">10.20<span class="coin"></span></td></tr>
+      <tr><td>East Bank</td><td>Albizzi (AI)</td><td class="num">9.00<span class="coin"></span></td><td class="num">0:40</td><td class="num">0.40<span class="coin"></span></td><td class="num">&minus;50%</td><td class="num">14.10<span class="coin"></span></td></tr>
+      <tr><td>External merchant</td><td>External (AI)</td><td class="num">14.00<span class="coin"></span></td><td class="num">2:00</td><td class="num">1.20<span class="coin"></span></td><td class="num">&ndash;</td><td class="num">15.20<span class="coin"></span></td></tr>
+    </table>
+    <div class="hint">Effective = (price + delivery fee) &times; (1 &minus; preference). Travel time is one way, in real time at slow speed.</div>
+    <div class="hint">Why Hill Sawmill: lowest effective cost after your preferences. Without preferences, East Bank is cheapest (9.40<span class="coin"></span>).</div>
+  </div>
+  <div class="panel-footer"><span class="btn">Override family policy for this business</span></div>
+</div>
+
+<h2>1. Production business, own (sawmill): Sales tab</h2>
+<div class="panel wide">
+  <div class="panel-header">Riverside Sawmill <span class="sub"><span class="swatch"></span>House of Mills</span> <span class="btn small">X</span></div>
+  <div class="tabs"><span class="tab">Overview</span><span class="tab">Supply</span><span class="tab active">Sales</span><span class="tab">Workers</span><span class="tab">Finances</span></div>
+  <div class="panel-body">
+    <div class="row"><b>Output: Timber</b><span class="muted">22 / 60</span><span class="spacer"></span><span class="radio on">Automatic</span><span class="radio">Fixed</span><span class="radio">Minimum</span></div>
+    <div class="row"><span>Price: production cost 7.83<span class="coin"></span> + margin <span class="field">15%</span> = <b>9.00<span class="coin"></span> / unit</b></span></div>
+    <div class="hint">The margin decreases when unsold stock grows, and increases when the sawmill sells out.</div>
+
+    <div class="label">Price for each family</div>
+    <div class="row"><span>Family policy: Medici +0<span class="coin"></span>, Albizzi +100<span class="coin"></span>, all others +2<span class="coin"></span> for each unit</span><span class="spacer"></span><span class="btn small">Override for this business</span></div>
+
+    <div class="label">Customers this month</div>
+    <table>
+      <tr><th>Customer</th><th>Family</th><th class="num">Units</th><th class="num">Price / unit</th><th class="num">Travel time</th><th class="num">Orders</th><th class="num">Delivery fees</th></tr>
+      <tr><td>Gate Furniture</td><td>Medici</td><td class="num">55</td><td class="num">9.00<span class="coin"></span></td><td class="num">0:50</td><td class="num">6</td><td class="num">42<span class="coin"></span></td></tr>
+      <tr><td>Construction site, Mill Lane</td><td>yours</td><td class="num">40</td><td class="num">9.00<span class="coin"></span></td><td class="num">0:20</td><td class="num">4</td><td class="num">14<span class="coin"></span></td></tr>
+      <tr><td>Oak Furniture</td><td>Vane (AI)</td><td class="num">25</td><td class="num">11.00<span class="coin"></span></td><td class="num">2:10</td><td class="num">3</td><td class="num">54<span class="coin"></span></td></tr>
+      <tr class="total"><td>Total</td><td></td><td class="num">120</td><td class="num">1,130<span class="coin"></span></td><td></td><td class="num">13</td><td class="num">110<span class="coin"></span></td></tr>
+    </table>
+    <div class="hint">House of Albizzi buys timber elsewhere: your price for them is 109.00<span class="coin"></span>.</div>
+    <div class="hint">Oak Furniture is far away: its 3 orders used as much delivery time as about 8 orders to Gate Furniture.</div>
+  </div>
+</div>
+
+<h2>1. Production business, own (sawmill): Workers tab</h2>
+<div class="panel wide">
+  <div class="panel-header">Riverside Sawmill <span class="sub"><span class="swatch"></span>House of Mills</span> <span class="btn small">X</span></div>
+  <div class="tabs"><span class="tab">Overview</span><span class="tab">Supply</span><span class="tab">Sales</span><span class="tab active">Workers</span><span class="tab">Finances</span></div>
+  <div class="panel-body">
+    <div class="row"><span>Jobs: <b>8 / 10</b> filled</span><span class="muted">2 open for 3 days</span></div>
+    <div class="row"><span>Wage</span><span class="radio on">Automatic</span><span class="radio">Manual</span><span class="field">6.00<span class="coin"></span></span><span class="muted">/ day, rising because jobs stay open</span></div>
+    <div class="row muted">Wages nearby: Old Gate Bakery 6.50<span class="coin"></span>, Hill Sawmill 5.80<span class="coin"></span>, Gate Furniture 6.20<span class="coin"></span></div>
+
+    <div class="label">Today</div>
+    <div class="row">
+      <div class="meter"><div style="width:60%"></div><div class="alt" style="width:20%"></div></div>
+    </div>
+    <div class="legend"><span><span class="key" style="background:#999"></span>6 in production</span><span><span class="key" style="background:#ddd"></span>2 on deliveries</span><span>2 jobs open</span></div>
+    <div class="row">Delivery trips today: 3 of 5 done. Average round trip: 1 min 40 s.</div>
+    <div class="hint">The sawmill divides its workers automatically. Far customers need more delivery time, so fewer workers produce.</div>
+
+    <div class="label">Workers</div>
+    <table>
+      <tr><th>Worker</th><th>Lives at</th><th class="num">Walk to work</th><th>Job satisfaction</th><th>Task now</th></tr>
+      <tr><td>Person 1</td><td>Mill Lane 2 (yours)</td><td class="num">0:30</td><td>Good</td><td>Production</td></tr>
+      <tr><td>Person 2</td><td>Brook Row 2 (Vane)</td><td class="num">1:10</td><td>Medium</td><td>Delivery to Gate Furniture</td></tr>
+      <tr><td>Person 3</td><td>Wool Street 4 (yours)</td><td class="num">0:20</td><td>Good</td><td>Production</td></tr>
+      <tr><td>Person 4</td><td>Old Row 7 (Albizzi)</td><td class="num">2:20</td><td class="muted">Low: long walk</td><td>Delivery, returning</td></tr>
+      <tr><td colspan="5" class="muted">+ 4 more</td></tr>
+    </table>
+    <div class="hint">The walk to work does not change production. A long walk makes the worker less satisfied, and the worker may change jobs.</div>
+  </div>
+</div>
+
+<h2>1. Production business, own (sawmill): Finances tab</h2>
+<div class="panel">
+  <div class="panel-header">Riverside Sawmill <span class="sub"><span class="swatch"></span>House of Mills</span> <span class="btn small">X</span></div>
+  <div class="tabs"><span class="tab">Overview</span><span class="tab">Supply</span><span class="tab">Sales</span><span class="tab">Workers</span><span class="tab active">Finances</span></div>
+  <div class="panel-body">
+    <div class="row">Period: <span class="field select">Month</span></div>
+    <div class="label">Revenue</div>
+    <table>
+      <tr><td>Timber sales (120 units)</td><td class="num">1,130<span class="coin"></span></td></tr>
+      <tr><td>Delivery fees from customers</td><td class="num">110<span class="coin"></span></td></tr>
+      <tr class="total"><td>Total revenue</td><td class="num">1,240<span class="coin"></span></td></tr>
+    </table>
+    <div class="label">Expenses</div>
+    <table>
+      <tr><td>Logs</td><td class="num">530<span class="coin"></span></td></tr>
+      <tr><td>Delivery fees paid for logs</td><td class="num">105<span class="coin"></span></td></tr>
+      <tr><td>Wages (8 workers)</td><td class="num">240<span class="coin"></span></td></tr>
+      <tr><td>Land tax</td><td class="num">35<span class="coin"></span></td></tr>
+      <tr class="total"><td>Total expenses</td><td class="num">910<span class="coin"></span></td></tr>
+    </table>
+    <div class="row" style="margin-top:8px"><b>Profit: <span class="pos">+330<span class="coin"></span></span></b></div>
+    <div class="label">Profit, last 12 months</div>
+    <div class="chart">
+      <div style="height:20%"></div><div style="height:35%"></div><div class="neg" style="height:10%"></div><div style="height:40%"></div>
+      <div style="height:50%"></div><div style="height:45%"></div><div style="height:60%"></div><div style="height:55%"></div>
+      <div style="height:70%"></div><div style="height:65%"></div><div style="height:80%"></div><div style="height:75%"></div>
+    </div>
+  </div>
+</div>
+
+<h2>2. Production business, rival</h2>
+<div class="layout">
+  <div class="panel narrow">
+    <div class="panel-header">Old Gate Bakery <span class="sub"><span class="swatch"></span>House of Medici</span> <span class="btn small">X</span></div>
+    <div class="panel-body">
+      <div class="row">Status: <b>Producing</b></div>
+      <div class="label">Public</div>
+      <table>
+        <tr><td>Sells</td><td>Bread, 1.20<span class="coin"></span> / unit</td></tr>
+        <tr><td>Wage</td><td>6.50<span class="coin"></span> / day</td></tr>
+        <tr><td>Open jobs</td><td>1</td></tr>
+      </table>
+      <div class="label">Your trade with this business this month</div>
+      <div class="row">North Mill sold it 120 flour for 1,080<span class="coin"></span></div>
+    </div>
+    <div class="panel-footer"><span class="btn primary">Offer to buy</span><span class="btn">Trade policy</span></div>
+  </div>
+  <p class="caption">Only public data is visible: owner, status, prices, wage, and open jobs. Profit, stock, and suppliers are private.</p>
+</div>
+
+<h2>3. House, own (landlord view)</h2>
+<div class="layout">
+  <div class="panel">
+    <div class="panel-header">Mill Lane 2 <span class="sub"><span class="swatch"></span>House of Mills</span> <span class="btn small">X</span></div>
+    <div class="tabs"><span class="tab active">Overview</span><span class="tab">Finances</span></div>
+    <div class="panel-body">
+      <div class="row"><span>Residents: <b>2 / 2</b></span><span class="spacer"></span><span class="muted">3 people look for a home nearby</span></div>
+      <div class="row"><span>Rent: 10<span class="coin"></span> / month for each person (automatic, rising)</span><span class="spacer"></span><span class="btn small">Edit</span></div>
+      <div class="label">Tenants</div>
+      <table>
+        <tr><th>Tenant</th><th>Works at</th><th class="num">Walk to work</th><th>Job satisfaction</th></tr>
+        <tr><td>Person 1</td><td>Riverside Sawmill (yours)</td><td class="num">30 s</td><td>Good</td></tr>
+        <tr><td>Person 2</td><td>Old Gate Bakery (Medici)</td><td class="num">1 min 40 s</td><td class="muted">Low: long walk</td></tr>
+      </table>
+      <div class="label">This month</div>
+      <div class="row"><span>Rent 20<span class="coin"></span></span><span>Land tax 5<span class="coin"></span></span><span>Profit <b class="pos">+15<span class="coin"></span></b></span></div>
+    </div>
+    <div class="panel-footer"><span class="btn">Sell house</span><span class="spacer"></span><span class="btn">Demolish</span></div>
+  </div>
+  <ul class="caption">
+    <li>The landlord only collects rent. The tenants choose their own jobs.</li>
+    <li>"Look for a home nearby" shows demand, so the player sees why the automatic rent rises.</li>
+    <li>Low job satisfaction warns that a tenant may move closer to its work.</li>
+  </ul>
+</div>
+
+<h2>4. House, rival</h2>
+<div class="layout">
+  <div class="panel narrow">
+    <div class="panel-header">Brook Row 2 <span class="sub"><span class="swatch"></span>House of Vane (AI)</span> <span class="btn small">X</span></div>
+    <div class="panel-body">
+      <div class="label">Public</div>
+      <table>
+        <tr><td>Residents</td><td>1 / 2</td></tr>
+        <tr><td>Rent</td><td>9<span class="coin"></span> / month</td></tr>
+      </table>
+      <div class="label">Your workers who live here</div>
+      <div class="row">1 (works at Riverside Sawmill)</div>
+    </div>
+    <div class="panel-footer"><span class="btn primary">Offer to buy</span></div>
+  </div>
+  <p class="caption">Rent and empty places are public, because people compare homes.</p>
+</div>
+
+<h2>5. Construction site</h2>
+<div class="layout">
+  <div class="panel">
+    <div class="panel-header">Construction site: Furniture workshop <span class="sub"><span class="swatch"></span>House of Mills</span> <span class="btn small">X</span></div>
+    <div class="panel-body">
+      <div class="row"><span>Stage 2 of 4</span><div class="meter"><div style="width:50%"></div></div></div>
+      <div class="label">Goods</div>
+      <table>
+        <tr><th>Good</th><th class="num">Delivered</th><th>Supplier</th><th></th></tr>
+        <tr><td>Timber</td><td class="num">20 / 40</td><td>Riverside Sawmill (yours)</td><td class="muted">Automatic</td></tr>
+        <tr><td colspan="4" class="muted">1 cart on the way: 10 timber</td></tr>
+      </table>
+      <div class="label">Cost</div>
+      <div class="row"><span>Labor 400<span class="coin"></span> (paid)</span><span>Timber 360<span class="coin"></span> + delivery fees 30<span class="coin"></span> so far</span></div>
+      <div class="hint">The building is complete when all goods have arrived.</div>
+    </div>
+    <div class="panel-footer"><span class="btn">Change supplier</span><span class="spacer"></span><span class="btn">Cancel construction</span></div>
+  </div>
+  <p class="caption">A construction site works like a temporary business that buys goods. A rival's construction site shows only the building type, the owner, and the stage.</p>
+</div>
+
+<h2>6. Landmarks</h2>
+<div class="layout">
+  <div class="panel narrow">
+    <div class="panel-header">Lord's house <span class="sub">Landmark</span> <span class="btn small">X</span></div>
+    <div class="panel-body">
+      <div class="row">The lord collects the land tax for every building.</div>
+      <div class="row">Your land tax this month: <b>85<span class="coin"></span></b> (6 buildings)</div>
+      <div class="hint">The lord has no other role in V0.</div>
+    </div>
+  </div>
+  <div class="panel narrow">
+    <div class="panel-header">Town council house <span class="sub">Landmark</span> <span class="btn small">X</span></div>
+    <div class="panel-body">
+      <div class="row">The town council meets here.</div>
+      <div class="hint">The council has no role in V0. Politics comes later.</div>
+    </div>
+  </div>
+</div>
+
+<h2>7. External merchant marker (spawn point)</h2>
+<div class="layout">
+  <div class="panel">
+    <div class="panel-header">External merchant <span class="sub">Map edge</span> <span class="btn small">X</span></div>
+    <div class="panel-body">
+      <div class="row">Goods from other towns enter and leave here. Prices are worse than in a working local economy.</div>
+      <table style="margin-top:8px">
+        <tr><th>Good</th><th class="num">Sells at</th><th class="num">Buys at</th></tr>
+        <tr><td>Grain</td><td class="num">4.00<span class="coin"></span></td><td class="num">1.00<span class="coin"></span></td></tr>
+        <tr><td>Logs</td><td class="num">3.00<span class="coin"></span></td><td class="num">0.75<span class="coin"></span></td></tr>
+        <tr><td>Flour</td><td class="num">6.00<span class="coin"></span></td><td class="num">1.50<span class="coin"></span></td></tr>
+        <tr><td>Timber</td><td class="num">12.00<span class="coin"></span></td><td class="num">3.00<span class="coin"></span></td></tr>
+        <tr><td>Bread</td><td class="num">2.40<span class="coin"></span></td><td class="num">0.60<span class="coin"></span></td></tr>
+        <tr><td>Furniture</td><td class="num">80.00<span class="coin"></span></td><td class="num">20.00<span class="coin"></span></td></tr>
+      </table>
+      <div class="hint">Plus a delivery fee from this point. When you sell to the merchant, you deliver to this point.</div>
+      <div class="label">Your trade this month</div>
+      <div class="row">Bought 80 logs for 240<span class="coin"></span> + delivery fees 60<span class="coin"></span></div>
+    </div>
+    <div class="panel-footer"><span class="btn">Trade policy</span></div>
+  </div>
+  <p class="caption">The external merchant is not a building. The player selects a marker at the end of the dirt road.</p>
+</div>
+</body>
+</html>

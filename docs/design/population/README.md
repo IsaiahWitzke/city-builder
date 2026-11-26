@@ -1,0 +1,205 @@
+# Population
+
+**Status:** Decided for housing, jobs, wages, purchases, arrival and departure, simulated people, and the direction for worker skills (not in V0). People instead of households, house capacity, houses that merge, height upgrades, rent, choice rules, needs, arrival rate, schedule, and skill levels are Proposed.
+**Parent:** [Game Design](../README.md).
+**Source:** [design-exploration.md](../design-exploration.md), section 8.3.
+**Technology:** [pathfinding-and-agents](../../tech/pathfinding-and-agents/README.md).
+**Visual:** [people-and-carts](../visual/people-and-carts/README.md).
+
+## Purpose
+
+Define the people of the city: where they live, where they work, what they buy, and how they move through the city.
+
+## Decisions
+
+The decisions below use "person" for the unit that rents, works, and buys. Earlier versions used "household". See the proposal [People, not households](#people-not-households).
+
+### Growth
+
+- The city grows in response to economic activity: workers need housing, people need food and goods, businesses need workers, and roads become more important.
+- This creates a feedback loop between economic growth and urban growth.
+
+### Housing is a business
+
+- Any family can build and own houses. People rent a place in a house from it.
+- A person chooses a home by rent, quality, and distance to work.
+- Housing grows with no special system: families, including AI families, build housing when rents are high.
+- A family can specialize in housing. Its investments help some industries more than others, because the location of housing affects where workers are available.
+
+### People choose their own jobs
+
+- Landlords only collect rent. They do not control where their tenants work.
+- A person chooses an employer by wage and commute distance. Later, skilled people also consider the employer's guild relationship (see [guilds](../guilds/README.md)).
+- Housing near a business helps that business get workers, but rivals can still hire those tenants.
+- **Rejected:** houses that produce labor as a good and sell it to businesses. A family with most of the housing could then stop its rivals from getting workers. Historically, landlords also did not control where tenants worked.
+
+### Wages
+
+- Each business sets its own wage.
+- By default, the wage adjusts automatically: it increases when the business cannot fill its jobs, and decreases when many people apply.
+- Players can set a wage manually.
+
+### Purchases
+
+- People earn wages, pay rent to their landlord, and buy goods with the rest.
+- A person buys goods, for example bread and furniture, directly from the businesses that make them.
+- A person chooses where to buy with the same evaluation that businesses use (see [trade](../trade/README.md)).
+- The landlord does not buy goods for its tenants.
+- **V1:** shops and market stalls become a business type. A retail business buys from producers and sells to nearby people.
+
+### Arrival and departure
+
+- New people arrive when the city has empty places in houses and open jobs.
+- A person leaves after some time without a job, a home, or enough food.
+- People arrive and leave on the dirt road at the spawn point (see [initial-map](../initial-map/README.md)), so players see newcomers walk in.
+- Population classes are not in V0.
+
+### Simulated people
+
+- People are simulated agents. They do for themselves what carts do for businesses: a person carries bread from the bakery to the home, as a cart carries timber from the sawmill to the furniture workshop.
+- People collect goods themselves. Businesses do not deliver to people.
+- Each person follows a daily schedule.
+- People use the same pathfinding as carts, and their traffic also forms desire paths (see [roads-and-transport](../roads-and-transport/README.md)).
+- Walking time counts in a person's choice of home, job, and seller.
+- **A commute does not change production.** Every worker produces the same amount during the working day. A long commute only makes the worker less satisfied with the job, so the person looks for a closer job or home when one is available (see [time-and-pace](../time-and-pace/README.md)).
+- People pay no money for walking.
+- Players can watch the daily flows: people go to work and to the bakery in the morning, carts move between businesses during the day, and people go home in the evening.
+- **Each person has a name.** The player can follow individuals, for example in the building panel: "Tom bakes, Jeff delivers".
+- **At work, each person has a role** (for example baking or delivering). See [businesses](../businesses/README.md).
+
+### Worker skills (not in V0)
+
+The direction is decided. Skills come after V0.
+- **Skills grow by practice.** A person who works in a role becomes better at it.
+- **The skill belongs to the person.** It stays with the person when the person changes jobs.
+- **Effects of skill:**
+  - A production skill makes production faster.
+  - A carting skill makes trips faster or loads larger.
+- **Effects on the person's choices:**
+  - A skilled person wants a higher wage for the skill, and compares employers by the wage for that skill.
+  - A skilled person prefers a job that uses the skill.
+  - A skilled person wants a better home. This needs house quality, which comes with later house types. Families then have a reason to build good housing for their skilled workers.
+- **Training:** a master can teach apprentices at the same business, so apprentices learn faster.
+- **Locks train specialists:** a person that the player locks into a role practices only that role (see [businesses](../businesses/README.md)).
+- **Guilds:** later, guilds control access to people with a high skill (see [guilds](../guilds/README.md)).
+
+## Proposals
+
+### People, not households
+
+**Proposed.**
+- There is no household unit (no families of parents and children). The game simulates individual people.
+- Each person has one home (a place in a house) and at most one job. Each person is one agent on the streets.
+- A house has a capacity: a number of people.
+- The game and the docs say "people" or "person". They do not say "adults".
+
+**Reasons:** simpler to simulate and to understand. The number of agents equals the number of people, so performance and readability stay under control.
+
+**Replaces:** the earlier proposal "one worker for each household", and the household as the unit that rents, works, and buys.
+
+**Alternatives:** households with one or more workers (more realistic, more rules).
+
+### Houses that merge
+
+**Proposed.**
+- A house is small: a free-placed footprint of about 1 × 1 storey unit. There is no grid (see [city-and-placement](../city-and-placement/README.md)).
+- When houses of the same family snap to each other, they merge automatically into one building. The owner can keep a house separate.
+- Houses of different families never merge. A rival's house splits a row into separate buildings.
+- Each house keeps its own footprint. A merged building is a group of houses.
+- The houses of one merged building can have different heights.
+- A merged building pays less land tax for each house than separate houses (see [businesses](../businesses/README.md)), and it can get more rent.
+- Demolition and sale: the whole building, or one house at an end of it. The building then splits.
+- A merged building looks like one building (see [building-generation](../visual/building-generation/README.md)).
+
+**Reasons:** merging gives economies of scale to a family that builds its houses together. Families then build housing districts, not single houses all over the city. A rival can split a district with its own houses.
+
+**Alternatives:** visual merging only, with each house as a separate unit (as row houses in Cities: Skylines II, or burgage plots in Manor Lords); a merge as a player action with a construction cost.
+
+**Replaces:** the earlier proposal of one 2 × 2 house type with space for 2 households.
+
+### Height upgrades
+
+**Proposed.**
+- The owner can add a storey to a house. The maximum number of storeys is in [building-generation](../visual/building-generation/README.md).
+- An upgrade has a large up-front cost: mostly timber, plus money for labor.
+- Early in the game, land is free and plentiful. A new small house then costs less for each new resident than an extra storey, so families sprawl.
+- Later, land near jobs and roads becomes scarce, and walking time counts in the choice of home. The land tax depends on the footprint (see [businesses](../businesses/README.md)), so an extra storey adds residents with no extra land tax. Then upgrades pay.
+
+**Reasons:** the change from sprawl to density comes from existing rules (land tax by footprint, walking time), not from a special mechanic.
+
+### Homes next to workplaces
+
+**Proposed.**
+- Houses and businesses stay separate buildings, and the owner manages them separately.
+- A house can join a business, for example a bakery (see [building-generation](../visual/building-generation/README.md)). The player then sees the baker's home and the bakery as one group.
+- No special rule connects them. Walking time already counts in the choice of job and home, so a house next to a bakery is attractive for the bakery's workers. A family learns to build homes next to its businesses.
+
+**Reasons:** in medieval towns, most craftsmen lived above or behind their workshop, and millers lived next to the mill. Commutes were almost zero. The game gets the same result from the existing rules.
+
+**Ideas to make it fun (not decided):**
+- **Rent premium near jobs:** homes next to busy workplaces fill first, so their landlords can ask for more rent. A map mode can show rents.
+- **Visible commutes:** short commutes make quiet streets; long commutes make crowded roads and desire paths. The player sees the cost of housing far from work.
+- **Workers' quarters as a strategy:** a family builds houses next to its own workshops. Its workers can still work for rivals (see "Households choose their own jobs"), but the location helps the family's businesses to find workers.
+- **Visual identity:** a house joined to a business uses the same materials and roof as the business, so a family's workshop and homes look like one compound.
+
+### Rent
+
+**Proposed.** Rent is for each person. It works like sales pricing (see [trade](../trade/README.md)):
+- **Automatic (default):** the rent increases when the house is full and people look for homes, and decreases when places stay empty.
+- **Manual:** the landlord sets a fixed rent.
+
+### Choice rules
+
+**Proposed.**
+- A new person arrives only when both an empty place in a house and an open job exist.
+- The person chooses a job by wage and commute, and then a home by rent and walking time to that job.
+- **Job satisfaction** decreases with a lower wage and a longer commute.
+- Every 5 in-game days, each person reviews the job and the home. The person changes only when the new choice is clearly better (at least 10%).
+
+**Reasons:** the threshold prevents people from moving back and forth.
+
+### Needs and budget
+
+**Proposed.**
+- Each person eats one bread each day, and buys one or two days of bread at a time.
+- Rent is paid monthly. The rest of the wage becomes savings.
+- When savings are larger than the price of furniture, the person buys furniture (see [economy](../economy/README.md)).
+
+### Departure rules
+
+**Proposed.** A person leaves the city after 3 in-game days without a job or without bread. If the person loses the home (for example by demolition), the person looks for another home and leaves if there is none within 1 day.
+
+### Arrival rate
+
+**Proposed.** At most one new person arrives every 15 real seconds (at the slowest speed) while both an empty place in a house and an open job exist.
+
+**Reasons:** a gradual arrival is visible on the road and does not fill the city in one moment.
+
+### Skill levels
+
+**Proposed (not in V0).**
+- Three visible levels for each skill: apprentice, journeyman, master.
+- A person can have a different level in each skill, for example a master sawyer who is an apprentice carter.
+- The level rises with time spent in the role. A master at the same business makes the rise faster.
+
+**Reasons:** three historical levels are easy to read as stars in the UI, and they match the guild terms.
+
+### Daily schedule
+
+**Proposed.**
+- **Morning:** home → bakery (if bread is low) → work.
+- **Work time:** at work, inside the building.
+- **Evening:** work → home, via the bakery if that is shorter or necessary.
+- **Night:** at home, for a few seconds only.
+- Unemployed people stay at home and review job offers each day.
+- Day phases: see [time-and-pace](../time-and-pace/README.md).
+
+## Open questions
+
+- Does the population only arrive from outside, or does it also grow inside the city?
+- How many people does a house hold for each storey? Decide after playtests.
+- How does a merged building get more rent: higher quality for larger buildings, or another rule?
+- Population classes and different needs for each class (later).
+- Does a skill decrease when a person does not use it?
+- How does a skilled person judge the quality of a home before house quality exists?
+- Do people go inside buildings, or disappear at the door? See [people-and-carts](../visual/people-and-carts/README.md).

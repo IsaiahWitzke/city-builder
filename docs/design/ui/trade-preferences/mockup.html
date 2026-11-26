@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: Trade Preferences</title>
+<link rel="stylesheet" href="../mockups.css">
+</head>
+<body>
+<h1>Trade Preferences, Supply, and Sales</h1>
+<p class="meta">Status: Proposed. Low-fidelity wireframe, desktop. <a href="README.md">Design doc</a></p>
+
+<h2>Family trade policies</h2>
+<div class="layout">
+  <div class="panel">
+    <div class="panel-header">Trade policies <span class="sub">House of Mills</span> <span class="btn small">X</span></div>
+    <div class="tabs"><span class="tab active">Selling</span><span class="tab">Buying</span><span class="tab">Blocked</span></div>
+    <div class="panel-body">
+      <div class="label">Price modifier when you sell to a family</div>
+      <table>
+        <tr><th>Family</th><th class="num">Modifier</th><th></th></tr>
+        <tr><td><i>Default (all other families)</i></td><td class="num">+2<span class="coin"></span> / unit</td><td><span class="btn small">Edit</span></td></tr>
+        <tr><td><span class="swatch"></span>House of Medici</td><td class="num">+0<span class="coin"></span> / unit</td><td><span class="btn small">Edit</span></td></tr>
+        <tr><td><span class="swatch"></span>House of Albizzi</td><td class="num">+100<span class="coin"></span> / unit</td><td><span class="btn small">Edit</span></td></tr>
+      </table>
+      <div class="row" style="margin-top:8px"><span class="btn small">+ Add family</span></div>
+      <div class="hint">Prices for each family are Proposed in the <a href="../../trade/README.md">trade</a> design doc.</div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-header">Trade policies <span class="sub">House of Mills</span> <span class="btn small">X</span></div>
+    <div class="tabs"><span class="tab">Selling</span><span class="tab active">Buying</span><span class="tab">Blocked</span></div>
+    <div class="panel-body">
+      <div class="label">Preference when you buy from a family</div>
+      <table>
+        <tr><th>Family</th><th class="num">Preference</th><th></th></tr>
+        <tr><td><span class="swatch"></span>House of Medici</td><td class="num">Favor +20%</td><td><span class="btn small">Edit</span></td></tr>
+        <tr><td><span class="swatch"></span>House of Albizzi</td><td class="num">Avoid &minus;50%</td><td><span class="btn small">Edit</span></td></tr>
+      </table>
+      <div class="hint">+20% means: your businesses treat this family's offers as 20% cheaper.</div>
+    </div>
+  </div>
+</div>
+
+<h2>Supply tab (business level)</h2>
+<div class="panel wide">
+  <div class="panel-header">Elm Furniture <span class="sub"><span class="swatch"></span>House of Mills</span> <span class="btn small">X</span></div>
+  <div class="tabs"><span class="tab">Overview</span><span class="tab active">Supply</span><span class="tab">Sales</span><span class="tab">Workers</span><span class="tab">Finances</span></div>
+  <div class="panel-body">
+    <div class="row"><b>Input: Timber</b><span class="spacer"></span><span class="radio on">Automatic</span><span class="radio">Manual</span></div>
+    <div class="hint">Next supplier review in 3 days (every 5 days).</div>
+    <table style="margin-top:8px">
+      <tr><th>Supplier</th><th>Family</th><th class="num">Price</th><th class="num">Travel time</th><th class="num">Delivery fee / unit</th><th class="num">Preference</th><th class="num">Effective</th></tr>
+      <tr class="selected"><td>&#10003; Hill Sawmill</td><td>Medici</td><td class="num">9.60<span class="coin"></span></td><td class="num">1:30</td><td class="num">0.90<span class="coin"></span></td><td class="num">+20%</td><td class="num">8.40<span class="coin"></span></td></tr>
+      <tr><td>Brook Sawmill</td><td>Vane (AI)</td><td class="num">9.80<span class="coin"></span></td><td class="num">0:40</td><td class="num">0.40<span class="coin"></span></td><td class="num">&ndash;</td><td class="num">10.20<span class="coin"></span></td></tr>
+      <tr><td>East Bank</td><td>Albizzi (AI)</td><td class="num">9.00<span class="coin"></span></td><td class="num">0:40</td><td class="num">0.40<span class="coin"></span></td><td class="num">&minus;50%</td><td class="num">14.10<span class="coin"></span></td></tr>
+      <tr><td>External merchant</td><td>External (AI)</td><td class="num">14.00<span class="coin"></span></td><td class="num">2:00</td><td class="num">1.20<span class="coin"></span></td><td class="num">&ndash;</td><td class="num">15.20<span class="coin"></span></td></tr>
+    </table>
+    <div class="hint">The seller delivers and charges a delivery fee that grows with the travel time (see <a href="../../roads-and-transport/README.md">roads-and-transport</a>). Effective = (price + delivery fee) &times; (1 &minus; preference).</div>
+    <div class="hint">Why Hill Sawmill: lowest effective cost after your preferences. Without preferences, East Bank is cheapest (9.40<span class="coin"></span>).</div>
+  </div>
+  <div class="panel-footer"><span class="btn">Override family policy for this business</span></div>
+</div>
+
+<h2>Sales tab (business level)</h2>
+<div class="panel wide">
+  <div class="panel-header">Riverside Sawmill <span class="sub"><span class="swatch"></span>House of Mills</span> <span class="btn small">X</span></div>
+  <div class="tabs"><span class="tab">Overview</span><span class="tab">Supply</span><span class="tab active">Sales</span><span class="tab">Workers</span><span class="tab">Finances</span></div>
+  <div class="panel-body">
+    <div class="row"><b>Output: Timber</b><span class="spacer"></span><span class="radio">Fixed</span><span class="radio on">Minimum</span><span class="field">9.00<span class="coin"></span></span><span class="muted">/ unit</span></div>
+    <div class="label">Customers this month</div>
+    <table>
+      <tr><th>Customer</th><th>Family</th><th class="num">Units</th><th class="num">Price</th><th>Modifier</th></tr>
+      <tr><td>Gate Furniture</td><td>Medici</td><td class="num">55</td><td class="num">9.00<span class="coin"></span></td><td>+0<span class="coin"></span> (Medici)</td></tr>
+      <tr><td>Oak Furniture</td><td>Vane (AI)</td><td class="num">25</td><td class="num">11.00<span class="coin"></span></td><td>+2<span class="coin"></span> (default)</td></tr>
+    </table>
+    <div class="hint">House of Albizzi buys timber elsewhere: your price for them is 109.00<span class="coin"></span>.</div>
+  </div>
+</div>
+</body>
+</html>

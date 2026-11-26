@@ -1,0 +1,28 @@
+{
+ "title": "Round 3 family value, market town",
+ "intro": "Charts not kept: the code of this round no longer exists. Observations as written at the time.\nChanges: closures by value to the family (own profit + what sister businesses saved by buying from it). Market town scenarios: 4 families, 2 businesses of each type with mixed owners.\nFindings: scale and competition make the town resilient; the market town with the investor grows from 16 to 94 people with nobody hungry; without an investor, a bakery monopoly appears.",
+ "scenarios": [
+  {
+   "name": "market-town",
+   "description": "Four families, two of each business, no investor.",
+   "days": 240,
+   "notes": "- One bakery closes; the other gets a monopoly and raises the bread price to the ceiling from day 170.",
+   "images": false
+  },
+  {
+   "name": "market-town-shock",
+   "description": "Market town, no grain from day 80 to 95.",
+   "days": 240,
+   "notes": "- Gets through the shock with almost no hunger; about 11 people.",
+   "images": false
+  },
+  {
+   "name": "market-town-growth",
+   "description": "Market town with the investor.",
+   "days": 360,
+   "notes": "- 16 → 94 people, nobody hungry at any time, prices within ±40% of reference. The best result of rounds 1–3.",
+   "images": false
+  }
+ ],
+ "overrides": {}
+}

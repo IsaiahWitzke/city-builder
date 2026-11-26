@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: HUD</title>
+<link rel="stylesheet" href="mockups.css">
+</head>
+<body>
+<h1>HUD</h1>
+<p class="meta">Status: Proposed. Low-fidelity wireframe, desktop. <a href="README.md">Design doc</a></p>
+
+<h2>City view with HUD</h2>
+<div class="screen">
+  <div class="bar">
+    <span class="icon-btn" title="Menu">&#9776;</span>
+    <span><span class="swatch"></span><b>House of Mills</b></span>
+    <span class="sep"></span>
+    <span>12,450<span class="coin"></span> <span class="pos">+446<span class="coin"></span>/mo</span></span>
+    <span class="sep"></span>
+    <span>Day 12, Spring, Year 3</span>
+    <span class="spacer"></span>
+    <span class="group">
+      <span class="btn">||</span>
+      <span class="btn active">&gt;</span>
+      <span class="btn">&gt;&gt;</span>
+      <span class="btn">&gt;&gt;&gt;</span>
+    </span>
+  </div>
+  <div class="city">
+    [ city view ]
+    <div class="notifications">
+      <div class="notification">(!) Riverside Sawmill: no logs for 3 days</div>
+      <div class="notification">(i) House of Medici bought Old Gate Bakery</div>
+    </div>
+  </div>
+  <div class="bar bottom">
+    <span class="btn">Build</span>
+    <span class="btn">Roads</span>
+    <span class="btn">Businesses</span>
+    <span class="btn">Families</span>
+    <span class="btn">Market</span>
+    <span class="spacer"></span>
+    <span class="group">
+      <span class="icon-btn" title="Family control">&#9873;</span>
+      <span class="icon-btn" title="Traffic">&#8644;</span>
+      <span class="icon-btn" title="Supply chains">&#8611;</span>
+      <span class="icon-btn" title="Business profit"><span class="coin"></span></span>
+      <span class="icon-btn" title="Housing">&#8962;</span>
+    </span>
+  </div>
+</div>
+<ul class="caption">
+  <li>Top left: menu icon (save, load, settings, quit).</li>
+  <li>Top bar: family name and color, treasury, monthly net income, date, game speed.</li>
+  <li>Notifications: click one to go to the building.</li>
+  <li>Toolbar: opens the main panels.</li>
+  <li>Bottom right: map mode icons. From left: family control, traffic, supply chains, business profit, housing. Click the active icon again to go back to the normal view. See <a href="../visual/map-modes/README.md">map-modes</a>.</li>
+</ul>
+
+<h2>Multiplayer pause</h2>
+<div class="screen">
+  <div class="bar">
+    <span class="icon-btn" title="Menu">&#9776;</span>
+    <span><span class="swatch"></span><b>House of Mills</b></span>
+    <span class="sep"></span>
+    <span>12,450<span class="coin"></span> <span class="pos">+446<span class="coin"></span>/mo</span></span>
+    <span class="sep"></span>
+    <span>Day 12, Spring, Year 3</span>
+    <span class="spacer"></span>
+    <span class="group">
+      <span class="btn active">||</span>
+      <span class="btn">&gt;</span>
+      <span class="btn">&gt;&gt;</span>
+      <span class="btn">&gt;&gt;&gt;</span>
+    </span>
+  </div>
+  <div class="city">
+    [ city view, paused ]
+    <div class="banner">PAUSED by House of Medici (Anna) <span class="btn primary">Resume</span></div>
+  </div>
+  <div class="bar bottom">
+    <span class="btn">Build</span>
+    <span class="btn">Roads</span>
+    <span class="btn">Businesses</span>
+    <span class="btn">Families</span>
+    <span class="btn">Market</span>
+    <span class="spacer"></span>
+    <span class="group">
+      <span class="icon-btn" title="Family control">&#9873;</span>
+      <span class="icon-btn" title="Traffic">&#8644;</span>
+      <span class="icon-btn" title="Supply chains">&#8611;</span>
+      <span class="icon-btn" title="Business profit"><span class="coin"></span></span>
+      <span class="icon-btn" title="Housing">&#8962;</span>
+    </span>
+  </div>
+</div>
+<p class="caption">Any player can pause. The banner shows who paused.</p>
+
+<h2>AI takeover notification</h2>
+<div class="notification" style="display:inline-block">(i) Ben left the game. The AI now controls House of Pazzi.</div>
+<p class="caption">All players see this notification when a player leaves.</p>
+</body>
+</html>
