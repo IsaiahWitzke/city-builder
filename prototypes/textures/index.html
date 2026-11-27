@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prototype 7: textures</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside>
+  <h1>Textures</h1>
+  <section id="global"></section>
+  <nav id="tabs"></nav>
+  <h2 id="title"></h2>
+  <section id="params"></section>
+  <section class="buttons">
+    <button id="save-png">Save PNG</button>
+    <button id="save-compact">Save compact</button>
+    <button id="save-all">Save all textures</button>
+    <button id="save-settings">Save settings</button>
+    <button id="load-settings">Load settings</button>
+    <button id="reset">Reset this texture</button>
+    <input id="settings-file" type="file" accept="application/json" hidden>
+  </section>
+</aside>
+<main>
+  <div class="views">
+    <figure><canvas id="single" width="440" height="440"></canvas><figcaption>Texture</figcaption></figure>
+    <figure><canvas id="tiled" width="440" height="440"></canvas><figcaption>Tiled 3 × 3</figcaption></figure>
+  </div>
+  <p id="info"></p>
+  <div id="palette"></div>
+  <figure><canvas id="house" width="900" height="420"></canvas><figcaption>House fronts</figcaption></figure>
+</main>
+<script src="src/core.js"></script>
+<script src="src/generators.js"></script>
+<script src="src/presets.js"></script>
+<script src="src/house.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>

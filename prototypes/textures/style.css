@@ -1,0 +1,29 @@
+* { box-sizing: border-box; }
+body { margin: 0; display: flex; min-height: 100vh; background: #f6f4ef; color: #23262d; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+aside { width: 320px; flex: none; padding: 14px 16px 24px; background: #fff; border-right: 1px solid #e2ded5; overflow-y: auto; max-height: 100vh; position: sticky; top: 0; }
+h1 { font-size: 18px; margin: 0 0 10px; }
+h2 { font-size: 15px; margin: 14px 0 6px; }
+.field { display: grid; grid-template-columns: 120px 1fr 38px; align-items: center; gap: 6px; margin: 3px 0; }
+.field input[type=range] { width: 100%; }
+.field input[type=color] { width: 44px; height: 22px; padding: 0; border: 1px solid #ccc; }
+.field select { grid-column: span 2; }
+output { font-variant-numeric: tabular-nums; color: #666; text-align: right; }
+#global { padding-bottom: 10px; border-bottom: 1px solid #eee; }
+#tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+#tabs button { padding: 4px 8px; border: 1px solid #d6d1c6; background: #faf8f4; border-radius: 4px; cursor: pointer; }
+#tabs button.active { background: #2f3540; color: #fff; border-color: #2f3540; }
+.buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; }
+.buttons button { padding: 6px; border: 1px solid #cfc9bd; background: #fff; border-radius: 4px; cursor: pointer; }
+main { padding: 16px 20px; }
+.views { display: flex; gap: 16px; flex-wrap: wrap; }
+figure { margin: 0 0 12px; }
+canvas { display: block; background: #eee; border: 1px solid #ddd8ce; image-rendering: pixelated; }
+figcaption { color: #6b6f78; margin-top: 4px; }
+#info { margin: 4px 0 6px; color: #444; }
+#palette { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 14px; }
+.swatch { width: 18px; height: 18px; border: 1px solid rgba(0,0,0,.2); border-radius: 3px; }
+.swatch.clear { background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0 / 8px 8px; }
+.shot aside, .shot figcaption { display: none; }
+.shot main { padding: 10px; }
+.shot-house .views, .shot-house #info, .shot-house #palette { display: none; }
+.shot-texture #house { display: none; }

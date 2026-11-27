@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prototype 7: textures, results</title>
+<style>
+  :root { --ink: #22262e; --muted: #5d6573; --line: #dfe3ea; --accent: #b5453a; --bg: #fbfaf7; --card: #ffffff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 48px 28px 96px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 24px; margin: 56px 0 12px; padding-top: 18px; border-top: 1px solid var(--line); }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p, li { max-width: 760px; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  code { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; background: #f0eee8; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #22262e; color: #e9ecf2; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font: 13px/1.5 ui-monospace, Menlo, monospace; }
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 24px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card b { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 4px; }
+  figure { margin: 22px 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  figure img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+  figcaption { padding: 10px 14px 12px; color: var(--muted); font-size: 14px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .pair figure { margin: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; background: var(--card); font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #f3f1ec; }
+  .ok { color: #2f7d3a; font-weight: 600; }
+  .warn { color: var(--accent); font-weight: 600; }
+  .idea { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: center; }
+  @media (max-width: 820px) { .pair, .idea { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Prototype 7: textures</h1>
+<p class="sub">Squished pixel textures for brick, roof tiles, plaster, timber framing, windows, and doors. <code>prototypes/textures</code>, 27 November 2026. A web page, no Rust.</p>
+
+<div class="summary">
+  <div class="card"><b>Question</b>Can the simple Townscaper texture method (large color pixels with thin dark pixels between them) give a good art style for our walls and roofs?</div>
+  <div class="card"><b>Answer</b>Yes. Six generators make all six materials from the same grid model. The thin dark pixels read as joints and outlines, and the textures tile without seams.</div>
+  <div class="card"><b>Checks</b><span class="ok">All Node checks pass</span>: sizes, palette indices, the same result for the same settings, and at least 1 pixel for each logical pixel at 32, 128, and 512 texels per meter, for all 3 presets.</div>
+  <div class="card"><b>Main weakness</b>The textures are not on the 3D buildings yet. The compact form for mesh UVs is ready, but the game does not use it.</div>
+</div>
+
+<figure>
+  <img src="images/house-warm.png" alt="Two house fronts with the warm preset">
+  <figcaption>The warm preset: brick and roof tiles on the left house, plaster on the right house, with windows, shutters, and doors on the wall panels.</figcaption>
+</figure>
+
+<h2>1. The idea</h2>
+<div class="idea">
+  <svg viewBox="0 0 210 210" width="210" height="210">
+    <rect x="0" y="0" width="210" height="210" fill="#5a2614"/>
+    <rect x="0" y="0" width="100" height="100" fill="#d9773a"/>
+    <rect x="110" y="0" width="100" height="100" fill="#e88e4f"/>
+    <rect x="0" y="110" width="100" height="100" fill="#c6602b"/>
+    <rect x="110" y="110" width="100" height="100" fill="#de7f42"/>
+  </svg>
+  <div>
+    <p>In his talk, Oskar Stålberg describes a very simple texture: a 3 × 3 grid of pixels with uneven sizes. The columns and rows are [large, thin, large]:</p>
+    <ul>
+      <li>The 4 corners are large squares. Each gets a different shade from a palette (here, 4 shades of orange).</li>
+      <li>The 4 edge middles are thin strips, and the center is a very small square. They get a dark shade, so they look like outlines.</li>
+    </ul>
+  </div>
+</div>
+<p><code>src/core.js</code> makes this general. A texture is a list of column widths, a list of row heights (in cm), and a palette index for each cell. Each generator makes the columns, the rows, and a paint rule. Each texture has two forms:</p>
+<ul>
+  <li><b>Baked:</b> a normal PNG at a selected number of texels per meter. Every logical pixel gets at least 1 pixel, so a thin line never disappears.</li>
+  <li><b>Compact:</b> a tiny PNG with 1 texel for each logical pixel, plus a JSON file with the sizes. In the game, the mesh UVs can put the thin texels on panel edges. Then the outlines stay thin at all sizes and distances.</li>
+</ul>
+
+<h2>2. The textures</h2>
+<p>Each screenshot shows the texture with the logical pixel grid (blue lines), the texture tiled 3 × 3, and its palette.</p>
+<div class="pair">
+  <figure><img src="images/tex-brick.png" alt="Brick"><figcaption><b>Brick.</b> Running bond, dark joints, and a light top edge on each brick. 16 × 24 logical pixels.</figcaption></figure>
+  <figure><img src="images/tex-roof.png" alt="Roof tiles"><figcaption><b>Roof tiles.</b> Each tile has a light left side and a dark right side, so it looks curved. A dark overlap shadow at the top and a light lower lip give depth.</figcaption></figure>
+  <figure><img src="images/tex-plaster.png" alt="Plaster"><figcaption><b>Plaster.</b> Large blocks with a small color change, and a thin outline at the panel edge. Only 4 × 5 logical pixels.</figcaption></figure>
+  <figure><img src="images/tex-timber.png" alt="Timber framing"><figcaption><b>Timber framing.</b> Posts, rails, and plates around plaster infill, with a thin dark outline between beam and plaster.</figcaption></figure>
+  <figure><img src="images/tex-window.png" alt="Window"><figcaption><b>Window.</b> Frame, 2 × 3 panes, bars, a glass highlight, a sill, and shutters. The wall around it is transparent.</figcaption></figure>
+  <figure><img src="images/tex-door.png" alt="Door"><figcaption><b>Door.</b> Frame, planks, a brass knob, and a step. The wall around it is also transparent.</figcaption></figure>
+</div>
+
+<h3>Resolution</h3>
+<div class="pair">
+  <figure><img src="images/tex-brick-tpm32.png" alt="Brick at 32 texels per meter"><figcaption><b>32 texels per meter</b>: the brick texture is only 54 × 42 px. The joints and the light top edges are 1 px each, but they are all still there.</figcaption></figure>
+  <figure><img src="images/tex-brick.png" alt="Brick at 128 texels per meter"><figcaption><b>128 texels per meter</b>: 218 × 169 px. The thin lines stay thin, and only the large bricks grow.</figcaption></figure>
+</div>
+
+<h2>3. Palettes</h2>
+<p>A preset changes the colors of all six textures. The left house shows its long side with the roof. The right house shows its gable end.</p>
+<figure><img src="images/house-pastel.png" alt="Pastel preset"><figcaption><b>Pastel:</b> pink plaster, blue shutters and doors, white frames, and timber framing on the right.</figcaption></figure>
+<figure><img src="images/house-slate.png" alt="Slate preset"><figcaption><b>Slate:</b> grey slate roofs, dark timber framing on the left, dark red brick on the right, and red shutters.</figcaption></figure>
+<div class="pair">
+  <figure><img src="images/tex-roof-slate.png" alt="Slate roof tiles"><figcaption><b>Slate roof tiles.</b> The same generator as the orange tiles, with grey colors and a darker shadow.</figcaption></figure>
+  <figure><img src="images/page.png" alt="The full page"><figcaption><b>The full page</b> with the controls on the left.</figcaption></figure>
+</div>
+
+<h2>4. Checks</h2>
+<table>
+  <tr><th>Check (<code>node check.js</code>, for each texture in each preset)</th><th>Result</th></tr>
+  <tr><td>The column widths and row heights add up to the expected texture size</td><td class="ok">pass</td></tr>
+  <tr><td>Every cell has a palette index, and there is one cell for each column and row</td><td class="ok">pass</td></tr>
+  <tr><td>No column or row is empty</td><td class="ok">pass</td></tr>
+  <tr><td>The same settings give the same texture, and a different seed gives different colors</td><td class="ok">pass</td></tr>
+  <tr><td>Every logical pixel gets at least 1 pixel at 32, 128, and 512 texels per meter</td><td class="ok">pass</td></tr>
+  <tr><td>The 3 × 3 tile from the talk: the thin middle row and column get the outline color</td><td class="ok">pass</td></tr>
+</table>
+
+<h2>5. What I saw</h2>
+<ul>
+  <li><span class="ok">The method is very flexible.</span> One small grid model makes all six materials. Each generator is about 30 lines.</li>
+  <li><span class="ok">Thin dark lines give the style.</span> The joints and outlines make the textures read clearly from far away, as in Townscaper.</li>
+  <li><span class="ok">Squished pixels survive low resolutions.</span> At 32 texels per meter, every line is still there.</li>
+  <li><span class="ok">Transparent panels work well.</span> One window texture goes on brick, plaster, or timber framing without changes.</li>
+  <li><span class="ok">Simple shading tricks work.</span> A light and a dark side make the roof tiles look curved, and a light top edge makes the bricks look raised.</li>
+  <li><span class="warn">Color variation can look like a patchwork.</span> On plaster, the blocks show when the two plaster colors are too different. Small variation looks best.</li>
+  <li><span class="warn">Many colors.</span> Variation makes a new color for each shade, so the roof texture has about 100 colors. A fixed palette for each material would keep this small, if the game needs it.</li>
+  <li><span class="warn">No diagonals.</span> A grid of rectangles cannot show diagonal timber braces or round arches.</li>
+  <li><span class="warn">Flat view only.</span> The house view is a front view. The real test is on the 3D buildings with light and shadow.</li>
+</ul>
+
+<h2>6. Next steps</h2>
+<ol>
+  <li><b>Prototype 8: pieces that fit exactly.</b> Walls stop at the bottom of the roof, the roof is a closed shell, and shared vertices are joined. Then put the textures on the pieces, with UVs from the compact form, so the thin texels land on panel edges.</li>
+  <li><b>Prototype 9: the soft 2-deep rule with alleys.</b></li>
+  <li><b>More materials later:</b> stone, painted wood siding, shop fronts, and chimneys.</li>
+</ol>
+
+<h2>7. Run it</h2>
+<pre>cd prototypes/textures
+open -a "Google Chrome" index.html   # no build step and no server
+node check.js</pre>
+<p>Change the settings on the left. Use <b>Save PNG</b>, <b>Save compact</b>, or <b>Save all textures</b> to get the files. The settings stay in the browser, and <b>Save settings</b> writes them to a JSON file.</p>
+
+</main>
+</body>
+</html>
