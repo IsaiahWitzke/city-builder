@@ -1,6 +1,6 @@
 # Businesses
 
-**Status:** Decided for ownership, construction, land tax, the business market as a core mechanic, and worker roles with locks. Land tax amount, production model, roles for each type, automatic role assignment, construction goods, demolition, market rules, visibility, and automation are Proposed.
+**Status:** Decided for ownership, construction, land tax, the business market as a core mechanic, and automatic worker roles. Land tax amount, production model, roles for each type, automatic role assignment, role targets instead of locks, construction goods, demolition, market rules, visibility, automation, and businesses that merge are Proposed.
 **Parent:** [Game Design](../README.md).
 **Source:** [design-exploration.md](../design-exploration.md), sections 5, 8.2, 13, and 14 (Multiplayer, Logistics).
 **UI:** [building-inspection](../ui/building-inspection/README.md), [finances](../ui/finances/README.md), [business-market](../ui/business-market/README.md), [build-and-roads](../ui/build-and-roads/README.md).
@@ -64,11 +64,9 @@ Define what a business is, how families construct, operate, buy, sell, and demol
 - **Automatic by default:** the business puts each worker on the role that it needs most. Examples:
   - Logs pile up in the sawmill's input: more workers saw.
   - Timber piles up in the output and orders wait: more workers deliver.
-- **Locks:** the player can lock a worker into one role. A locked worker keeps that role. The automatic assignment works around the locked workers.
-- Most players leave the assignment automatic. Locks are optional.
+- The player does not assign individual workers (see "People are simulated, not managed" in [population](../population/README.md)). For control at the business level, see the proposal "Role targets instead of locks".
 - Delivering is one of the roles (see [roads-and-transport](../roads-and-transport/README.md)).
 - The building panel shows every worker by name and with the current role (see [art-direction](../ui/art-direction/README.md)).
-- Later, practice in a role increases a worker's skill, and a lock is a way to train a specialist (see [population](../population/README.md)).
 
 ## Proposals
 
@@ -107,6 +105,19 @@ In V0, the bakery and the furniture workshop sell only to people, who collect th
 - Later, with skills, the assignment prefers the most skilled free worker for each role.
 
 **Reasons:** the player sees the business react to its situation, and it needs no micromanagement.
+
+### Role targets instead of locks
+
+**Proposed.**
+- The player cannot lock an individual worker into a role.
+- The player can set a minimum number of workers for a role in a business, for example "at least 2 delivering". The automatic assignment fills the minimum first, and then works as usual.
+- Most players leave all roles automatic.
+
+**Reasons:** a lock is a decision about one person. A role target gives the same control at the level of the business. Without individual training (see worker skills in [population](../population/README.md)), a lock has no other purpose.
+
+**Replaces:** the earlier decision for V0: the player can lock individual workers into a role.
+
+**Alternatives:** keep locks as an optional tool; no player control of roles.
 
 ### Land tax amount
 
@@ -165,8 +176,30 @@ In V0, the bakery and the furniture workshop sell only to people, who collect th
 **Proposed.**
 - Three automatic defaults for each business: procurement (see [trade](../trade/README.md)), sales pricing (see [trade](../trade/README.md)), and wage (see [population](../population/README.md)).
 - The player can override each one for each business, and set family-wide defaults.
-- Worker roles are automatic by default. The player can lock individual workers into a role (see "Roles inside a business").
+- Worker roles are automatic by default. The player can set role targets (see "Role targets instead of locks").
 - Purchase budgets and inventory targets come later.
+
+### Businesses that merge
+
+**Proposed.**
+- When two businesses of the same type and the same family touch, they merge automatically into one business in one building. For example, two bakeries of one family side by side become one larger bakery.
+- Businesses of different types or of different families never merge. A party wall stays between them. A rival's bakery next to a family's bakery stays a separate building.
+- A merged business has one owner, one group of workers, one stock, one set of trade preferences, and one set of finances.
+- A merged business gets economies of scale. The scale rule is open (see below).
+- A merged business looks like one building, with joined roofs and walls. The player can see the size of a business from above.
+- This extends "Houses that merge" (see [population](../population/README.md)) to all business types.
+
+**Reasons:** a family that builds an industry in one place gets an advantage. To expand a business, the family builds next to it. The size of each business is visible in the city, which supports the design pillar "The economy is visible".
+
+**Effect on other proposals:** the proposal "Footprint and capacity" (see [city-and-placement](../city-and-placement/README.md)) says that the footprint does not change capacity. If this proposal is accepted, the capacity of a merged business grows with its size.
+
+**Open:**
+- The scale rule: shared fixed costs, more output for each worker, more production lines, less land tax for each added part (as for merged houses), or a combination.
+- Limits on the advantage, so that one family does not take over an industry: smaller returns above a size, longer delivery trips from one site, the supply of workers nearby, land tax. See "How do we prevent one family from becoming too powerful?" in [Game Design](../README.md).
+- Sale and demolition of one part of a merged business.
+- Can the owner keep a business separate, as for houses?
+
+**Alternatives:** separate buildings with a party wall and no economic effect; a merge as a player action with a cost; a visual merge only.
 
 ### Reorder level
 

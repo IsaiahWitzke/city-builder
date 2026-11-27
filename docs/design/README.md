@@ -27,8 +27,8 @@ The game combines:
 
 ## 2. Terminology
 
-- **Family:** a playable entity. A family owns businesses, buildings, roads, and a shared treasury. A human player or the AI controls it. The family's own home and its members are not simulated.
-- **Person:** a simulated individual who lives in a house, works for a business, buys goods, and walks through the city. A house has a capacity in people. **Proposed:** people replace households, see [population](population/README.md).
+- **Family:** a playable entity. A family owns businesses, buildings, roads, and a shared treasury. A human player or the AI controls it. In V0, the family's own home and its members are not simulated (later: family members, see [families](families/README.md)).
+- **Person:** a simulated individual who lives in a house, works for a business, buys goods, and walks through the city. A house has a capacity in people. People replace households. People do not age, have children, or die (see [population](population/README.md)).
 - **Business:** an economic entity in a building, owned by one family. A house is also a business.
 - **Cart:** a simulated agent that moves goods between businesses.
 - **Desire path, track, road:** lines that people and carts travel on. Desire paths and tracks form from traffic. Families build roads.
@@ -44,7 +44,7 @@ The game combines:
 2. **The economy is visible.** Goods move on carts and people walk to work. The player sees the result of each business decision.
 3. **The city is the result of player decisions.** It is not a backdrop.
 4. **Families depend on each other and compete.** A family can depend on a rival's timber and compete with it in furniture at the same time.
-5. **Detail without micromanagement.** Automation is the default, and it does not hide the simulation.
+5. **Detail without micromanagement.** Automation is the default, and it does not hide the simulation. The player manages businesses and the family, not individual people. People are visible, but the player does not manage them (see [population](population/README.md)).
 6. **A calm pace.** The game is real time, but pausing is a normal way to play. Players can pause, talk, plan, place buildings, and change settings before they unpause (see [time-and-pace](time-and-pace/README.md)).
 7. **Historical inspiration, not historical accuracy.** Interesting mechanics come first.
 
@@ -90,7 +90,7 @@ A player should be able to look at the city and say:
 - Two production chains: grain → flour → bread, and logs → timber → furniture. Grain and logs are imported ([economy](economy/README.md)).
 - One external merchant ([trade](trade/README.md)).
 - Business ownership, and purchase and sale of businesses ([businesses](businesses/README.md)).
-- Worker roles inside businesses, with automatic assignment and player locks ([businesses](businesses/README.md)).
+- Worker roles inside businesses, with automatic assignment. **Proposed:** role targets for each business instead of locks on individual workers ([businesses](businesses/README.md)).
 - Construction sites that buy goods and pay for labor, and a monthly land tax ([businesses](businesses/README.md)).
 - Housing as a business. People who choose homes and jobs, earn wages, buy goods, arrive, and leave ([population](population/README.md)).
 - Simulated people with a daily schedule ([population](population/README.md)).
@@ -114,11 +114,13 @@ A player should be able to look at the city and say:
 - Hostile actions between families, for example raids ([politics-and-rivalry](politics-and-rivalry/README.md)).
 - Trade agreements between families, and full external trade ([trade](trade/README.md)).
 - Family reputation or relations ([families](families/README.md)).
+- Family members: a head of the family, heirs, and succession ([families](families/README.md)).
 - Merging families or coalitions ([families](families/README.md)).
 - Woodcutters and forest use ([economy](economy/README.md)).
 - Warehouses and abandoned buildings ([businesses](businesses/README.md)).
 - Congestion ([roads-and-transport](roads-and-transport/README.md)).
 - Procedural map generation ([initial-map](initial-map/README.md)).
+- Other cities and polities, and play between cities ([inter-city](inter-city/README.md)).
 
 ## 7. Document tree
 
@@ -134,6 +136,7 @@ Game mechanics:
 - [population](population/README.md): people, housing, jobs, wages, purchases, skills, and simulated agents.
 - [guilds](guilds/README.md): guilds and skilled labor (not in V0).
 - [politics-and-rivalry](politics-and-rivalry/README.md): the lord, the council, influence, and hostile actions (not in V0).
+- [inter-city](inter-city/README.md): a world of AI-run cities and polities, stages, and mercenaries (exploration, not in V0 or V1).
 
 Presentation:
 - [visual](visual/README.md): 2D or 3D, building appearance, roads and terrain, people and carts, camera, map modes, and art style.

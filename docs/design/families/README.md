@@ -16,7 +16,7 @@ Define the family, which is what the player controls, and how human and AI famil
 
 - The family is the playable entity, not an individual character.
 - A family owns businesses, buildings, roads, and one shared treasury.
-- Family members and the family's own home are not simulated.
+- In V0, family members and the family's own home are not simulated. Later: see the proposal "Family members".
 - A family can own any combination of businesses. No rule limits a family to one industry.
 - Specialization emerges from investments. A family can diversify, integrate vertically, or enter an industry that a rival dominates.
 
@@ -95,6 +95,21 @@ Define the family, which is what the player controls, and how human and AI famil
 
 **Reasons:** location already rewards clusters (see [roads-and-transport](../roads-and-transport/README.md)). A bonus can come later if playtests show that specialization is not attractive.
 
+### Family members
+
+**Proposed (not in V0).**
+- A family has a few named members: a head (a patriarch or a matriarch), children, and members who join by marriage or adoption.
+- Members are characters, not workers. They do not work in businesses.
+- Members age and die. When the head dies, an heir becomes the head.
+- Possible roles: a member holds a council seat, leads a guild, manages the family's businesses in another city (see [inter-city](../inter-city/README.md)), or marries into another family to make an alliance.
+- The player does not train members or manage their skills.
+
+**Reasons:** a dynasty needs a few people that the player cares about (the dynasty part of the vision). A small number of members gives that without the micromanagement of a workforce.
+
+**Contrast:** people have no life cycle (see [population](../population/README.md)). Only family members have one.
+
+**Alternatives:** no family members (V0); members as names only, with no effect.
+
 ### Negative treasury
 
 **Proposed for V0.**
@@ -110,3 +125,4 @@ Define the family, which is what the player controls, and how human and AI famil
 - How do we prevent one family from becoming too powerful? Candidate mechanisms that can emerge: land tax for each building, delivery fees and delivery workers when a family spreads out, AI families that prefer smaller suppliers, guild relations ([guilds](../guilds/README.md)), and political counterweights ([politics-and-rivalry](../politics-and-rivalry/README.md)). Decide after playtests.
 - Do AI families have personalities or difficulty levels? See [ai-families](../../tech/ai-families/README.md).
 - A family can place one house between a rival's houses to stop a merge. Is that good rivalry, or griefing that needs a rule?
+- Family members: do they have traits? What happens when a family has no heir?

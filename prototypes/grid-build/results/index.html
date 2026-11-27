@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prototype 4: grid build, round 1, results</title>
+<style>
+  :root { --ink: #22262e; --muted: #5d6573; --line: #dfe3ea; --accent: #b5453a; --bg: #fbfaf7; --card: #ffffff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 48px 28px 96px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 24px; margin: 56px 0 12px; padding-top: 18px; border-top: 1px solid var(--line); }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p, li { max-width: 760px; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  code { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; background: #f0eee8; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #22262e; color: #e9ecf2; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font: 13px/1.5 ui-monospace, Menlo, monospace; }
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 24px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card b { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 4px; }
+  figure { margin: 22px 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 10px 14px 12px; color: var(--muted); font-size: 14px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .pair figure { margin: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; background: var(--card); font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #f3f1ec; }
+  .ok { color: #2f7d3a; font-weight: 600; }
+  .warn { color: var(--accent); font-weight: 600; }
+  .diagram { display: grid; grid-template-columns: 300px 1fr; gap: 22px; align-items: center; }
+  @media (max-width: 760px) { .pair, .diagram { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Prototype 4: grid build, round 1</h1>
+<p class="sub">Marching squares on a square grid, with gable roofs and party walls. <code>prototypes/grid-build</code>, 26 November 2026.</p>
+
+<div class="summary">
+  <div class="card"><b>Question</b>Can a Townscaper-type model (data at grid points, pieces in cells) give good buildings from a small piece set?</div>
+  <div class="card"><b>Answer for round 1</b>Yes. 11 slots give rows, L-shapes, T-shapes, a plus, blocks, a courtyard, and party walls. No pattern needed a special case.</div>
+  <div class="card"><b>Checks</b><span class="ok">8 of 8 tests pass.</span> Build and clippy without warnings. 9 screenshots.</div>
+  <div class="card"><b>Main weakness</b>The placeholder walls. Each half-wall is a scaled Kenney wall, so trim posts repeat every half unit.</div>
+</div>
+
+<h2>1. How it works</h2>
+<p>The player fills <b>points</b> of the grid. Each <b>cell</b> looks at its 4 corner points and selects pieces from a library. Each filled point has a <b>key</b>: a family and a type. Points with the same key join into one building. Different keys get a party wall between them.</p>
+
+<div class="diagram">
+<svg viewBox="-20 -20 340 340" width="300" height="300" role="img" aria-label="The standard cell">
+  <rect x="0" y="0" width="300" height="300" fill="#fff" stroke="#22262e" stroke-width="2"/>
+  <rect x="0" y="150" width="150" height="150" fill="#f6d9d4"/>
+  <line x1="150" y1="300" x2="150" y2="150" stroke="#b5453a" stroke-width="10"/>
+  <line x1="0" y1="300" x2="150" y2="300" stroke="#2b6cb0" stroke-width="4" stroke-dasharray="8 6"/>
+  <line x1="150" y1="0" x2="150" y2="300" stroke="#aab" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="0" y1="150" x2="300" y2="150" stroke="#aab" stroke-width="1" stroke-dasharray="4 4"/>
+  <circle cx="0" cy="300" r="9" fill="#b5453a"/>
+  <circle cx="300" cy="300" r="9" fill="#fff" stroke="#22262e" stroke-width="2"/>
+  <circle cx="300" cy="0" r="9" fill="#fff" stroke="#22262e" stroke-width="2"/>
+  <circle cx="0" cy="0" r="9" fill="#fff" stroke="#22262e" stroke-width="2"/>
+  <text x="-16" y="322" font-size="15">c0</text><text x="292" y="322" font-size="15">c1</text>
+  <text x="292" y="-6" font-size="15">c2</text><text x="-16" y="-6" font-size="15">c3</text>
+  <text x="160" y="250" font-size="13" fill="#b5453a">wall_half</text>
+  <text x="18" y="230" font-size="13" fill="#7a3a33">quarter of c0</text>
+  <text x="20" y="292" font-size="12" fill="#2b6cb0">ridge line c0–c1</text>
+  <text x="250" y="200" font-size="12" fill="#556">+x →</text>
+</svg>
+<div>
+  <p><b>The standard cell</b> (seen from above, +z up in this picture). c0 is filled and c1 is empty, so a wall stands on the middle line x = 0, from the middle of edge c0–c1 to the cell center (red). The roof of this cell has one quarter for each filled corner (pink). Ridges run on the grid lines between points of the same building (blue, dashed).</p>
+  <p>Each slot is drawn once, for one situation. The code turns it in 90° steps and mirrors it for the other situations. Then it deforms the piece into the real cell. On the square grid this is only a move, but the same map works for an irregular grid later.</p>
+</div>
+</div>
+
+<h3>Three layers</h3>
+<ol>
+  <li><b>Walls and corners</b> use only filled or empty. A wall half goes on each cell edge between a filled point and an empty point. The corner piece at the cell center comes from the case: outer (1 filled corner), inner (3), diagonal (2 opposite), or straight (2 side by side).</li>
+  <li><b>Roofs</b> are selected for each quarter of a cell and each building separately. Another building counts as empty, so each building gets its own roof.</li>
+  <li><b>Party walls</b> go on each cell edge between two filled points with different keys.</li>
+</ol>
+
+<h3>Roof rules</h3>
+<table>
+  <tr><th>Rule</th><th>Result</th></tr>
+  <tr><td>A ridge joins two neighbor points of the same building.</td><td>Rows, L-shapes, and blocks get continuous ridges.</td></tr>
+  <tr><td>At the end of a row, the ridge continues to the outer wall.</td><td>A gable at each end of a row.</td></tr>
+  <tr><td>A point with no neighbors gets a ridge along X.</td><td>A single unit has a gable roof.</td></tr>
+  <tr><td>A point with neighbors along both axes does not continue its ridges past itself.</td><td>A hip at the outer corner of an L, T, or plus.</td></tr>
+</table>
+<table>
+  <tr><th>Quarter of a filled corner</th><th>Slot</th></tr>
+  <tr><td>A ridge on one of its lines, and the same building at the far end</td><td><code>roof_slope</code></td></tr>
+  <tr><td>A ridge on one of its lines, and no building at the far end</td><td><code>roof_gable</code></td></tr>
+  <tr><td>No ridge on its lines</td><td><code>roof_hip</code></td></tr>
+  <tr><td>Ridges on both lines, and the opposite corner is not the same building</td><td><code>roof_valley</code></td></tr>
+  <tr><td>Ridges on both lines, and the opposite corner is the same building</td><td><code>roof_flat</code></td></tr>
+</table>
+
+<h2>2. Screenshots</h2>
+
+<figure>
+  <img src="images/catalog.jpg" alt="Catalog overview">
+  <figcaption><b>Catalog.</b> Top row: each slot alone in its standard cell; the red dots are the filled corners of its situation. Below: 10 patterns made from the same 11 slots.</figcaption>
+</figure>
+
+<div class="pair">
+  <figure><img src="images/slots-a.jpg" alt="Corner slots"><figcaption><b>Corner slots.</b> Placeholder Kenney stone pillars at the cell center. <code>joint_straight</code> is empty.</figcaption></figure>
+  <figure><img src="images/slots-b.jpg" alt="Roof slots"><figcaption><b>Roof quarters.</b> Gable, hip, valley, and flat, each in the quarter of c0. They float at y = 1 because the catalog shows them without walls.</figcaption></figure>
+</div>
+
+<figure>
+  <img src="images/l-t.jpg" alt="L and T patterns">
+  <figcaption><b>L and T.</b> The L has gables at both arm ends, a valley on the inside corner, and a hip on the outside corner. The T has a valley on each side of the stem.</figcaption>
+</figure>
+
+<figure>
+  <img src="images/plus-courtyard.jpg" alt="Plus, T, L, and party walls">
+  <figcaption><b>Plus, T, L, and party walls.</b> In the plus, four ridges meet with four valleys. Lower right: two families side by side, with a party wall between their roofs.</figcaption>
+</figure>
+
+<div class="pair">
+  <figure><img src="images/block-diagonal.jpg" alt="2 x 2 block and diagonal"><figcaption><b>2 × 2 block and diagonal.</b> The block gets a hipped roof with a flat top. Two points that touch only diagonally stay two buildings, joined by the diagonal corner piece.</figcaption></figure>
+  <figure><img src="images/party.jpg" alt="Party walls"><figcaption><b>Party walls.</b> Front: a house next to a bakery (another type and family). Back: one family next to another (same type). Each building has its own roof, and a firewall stands between them.</figcaption></figure>
+</div>
+
+<figure>
+  <img src="images/sandbox.jpg" alt="Sandbox demo town">
+  <figcaption><b>Sandbox, demo town</b> (<code>--scene sandbox --demo</code>). Six buildings of different types and families. Click a point to fill it, right click to empty it.</figcaption>
+</figure>
+
+<figure>
+  <img src="images/sandbox-low.jpg" alt="Sandbox at golden hour">
+  <figcaption><b>The same town, low camera, golden-hour lighting</b> (<code>--lighting 2</code>). The roof faces away from the low sun become dark.</figcaption>
+</figure>
+
+<h2>3. The piece library</h2>
+<p>The pieces are in <code>assets/library.ron</code>. The app checks the file twice a second. When you save, all cells are built again. When the file has an error, the old pieces stay and the HUD shows the error. When a model name does not exist, the HUD shows its name.</p>
+<pre>roof_gable: [
+    (model: "roof-high-right", position: (-0.25, 1.0, -0.25), rotation: (0.0, 90.0, 0.0), scale: (0.5, 0.7, 0.5)),
+],</pre>
+<table>
+  <tr><th>Slot</th><th>Standard situation</th><th>Placeholder</th></tr>
+  <tr><td><code>wall_half</code></td><td>c0 filled, c1 empty</td><td>Kenney <code>wall</code>, half length</td></tr>
+  <tr><td><code>corner_outer</code></td><td>only c0</td><td><code>pillar-stone</code></td></tr>
+  <tr><td><code>corner_inner</code></td><td>c0, c1, c3</td><td><code>pillar-stone</code></td></tr>
+  <tr><td><code>corner_diagonal</code></td><td>c0 and c2</td><td><code>pillar-stone</code>, wider</td></tr>
+  <tr><td><code>joint_straight</code></td><td>c0 and c1</td><td>empty</td></tr>
+  <tr><td><code>roof_slope</code>, <code>roof_gable</code>, <code>roof_hip</code>, <code>roof_valley</code>, <code>roof_flat</code></td><td>quarter of c0</td><td><code>roof-high</code>, <code>roof-high-right</code>, <code>roof-high-corner</code>, <code>roof-high-cornerinner</code>, <code>roof-high-flat</code></td></tr>
+  <tr><td><code>party_wall_half</code></td><td>c0 and c1 in different buildings</td><td>Kenney <code>wall</code>, centered, 1.9 high</td></tr>
+</table>
+<p>The full Kenney Fantasy Town kit (167 models) is in <code>assets/town</code>, so any of its models can go into a slot.</p>
+
+<h2>4. Checks</h2>
+<table>
+  <tr><th>Test</th><th>Result</th></tr>
+  <tr><td>The library file parses, and all its models exist</td><td class="ok">pass</td></tr>
+  <tr><td>A turn moves c0 to each corner</td><td class="ok">pass</td></tr>
+  <tr><td>All 16 corner combinations give the correct wall halves, corner piece, and number of roof quarters</td><td class="ok">pass</td></tr>
+  <tr><td>A single unit has a gable roof</td><td class="ok">pass</td></tr>
+  <tr><td>A row has slopes in the middle and gables at the ends</td><td class="ok">pass</td></tr>
+  <tr><td>An L has a valley inside and a hip outside</td><td class="ok">pass</td></tr>
+  <tr><td>A 2 × 2 block has a flat middle</td><td class="ok">pass</td></tr>
+  <tr><td>Different keys get a party wall and separate roofs</td><td class="ok">pass</td></tr>
+</table>
+<p><code>cargo build</code> and <code>cargo clippy --all-targets</code> give no warnings.</p>
+
+<h2>5. What I saw</h2>
+<ul>
+  <li><span class="ok">The method works.</span> Every pattern assembled correctly from the 11 slots, with no special rules for a shape.</li>
+  <li><span class="ok">Gables and hips read well.</span> Rows and L-shapes look like real roofs. The rule "a hip only where ridges turn" gives believable corners.</li>
+  <li><span class="warn">Walls are busy.</span> Each half-wall is a full Kenney wall scaled to half length, so its trim posts appear every half unit. A real half-wall piece without end trims, or plain walls with trims only on the corner pieces, would fix this. This matches the design idea: plain walls, and the design in the corners.</li>
+  <li><span class="warn">Flat tops show seams.</span> <code>roof-high-flat</code> has a frame, so a 2 × 2 roof shows a small cross. A plain flat piece would hide it.</li>
+  <li><span class="warn">Roof tints are dark.</span> The family tint multiplies the red roof color, so blue and purple families get dark roofs, mostly in low light. A separate roof color for each family, not a tint, would be clearer.</li>
+  <li><span class="warn">Party walls show end posts.</span> The party wall uses the same Kenney wall, so it gets posts at the ends of each half.</li>
+  <li>The diagonal case gives two buildings that touch at a corner. That is correct for the rules, but the corner joint looks weak.</li>
+</ul>
+
+<h2>6. Next steps</h2>
+<ol>
+  <li><b>Real pieces:</b> a half-wall without end trims, and corner pieces with the trim and quoins. Try them in the catalog, which reloads the file live.</li>
+  <li><b>Props pass:</b> doors (one for each building, on a wall that faces a road later) and windows, placed along the finished walls.</li>
+  <li><b>Heights:</b> 1 to 3 storeys with no overhangs (the column model, 19 cases).</li>
+  <li><b>Roads</b> as a point state, with a smooth curve where no house is near.</li>
+  <li><b>The irregular Townscaper grid.</b> The bilinear cell map is already in place.</li>
+</ol>
+
+<h2>7. Run it</h2>
+<pre>cd prototypes/grid-build
+cargo run                               # catalog
+cargo run -- --scene sandbox --demo     # sandbox with the demo town
+cargo test</pre>
+<p>Sandbox keys: click to fill a point, right click to empty it, <code>1</code>–<code>5</code> type, <code>G</code> family, <code>X</code> clear, <code>Tab</code> catalog or sandbox.</p>
+
+</main>
+</body>
+</html>

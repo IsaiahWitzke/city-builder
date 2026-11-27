@@ -1,0 +1,57 @@
+// The piece library. The app reloads this file when it changes.
+//
+// Standard cell: x and z from -0.5 to 0.5, y up, 1 unit = 1 storey. Corners: c0 = (-x, -z),
+// c1 = (+x, -z), c2 = (+x, +z), c3 = (-x, +z). The walls are 1 unit high; roofs start at y = 1.
+// Each slot is drawn for one fixed situation (see README, "Slots"). The code turns and mirrors it.
+//
+// A part: (model: "name in assets/town without .glb", position: (x, y, z), rotation: (x, y, z) in
+// degrees, scale: (x, y, z)). Position, rotation, and scale can be left out.
+(
+    // c0 filled, c1 empty: the wall on the line x = 0 from the middle of edge c0-c1 (z = -0.5) to the
+    // cell center. Building on the -x side, outside face toward +x.
+    wall_half: [
+        (model: "wall", position: (-0.5, 0.0, -0.25), scale: (1.0, 1.0, 0.5)),
+    ],
+    // Only c0 filled: the outer corner of the building at the cell center.
+    corner_outer: [
+        (model: "pillar-stone", position: (-0.05, 0.0, -0.05)),
+    ],
+    // c0, c1, c3 filled, c2 empty: the inner corner at the cell center.
+    corner_inner: [
+        (model: "pillar-stone", position: (-0.05, 0.0, -0.05)),
+    ],
+    // c0 and c2 filled: two outer corners meet at the cell center.
+    corner_diagonal: [
+        (model: "pillar-stone", position: (0.0, 0.0, 0.0), scale: (1.6, 1.0, 1.6)),
+    ],
+    // c0 and c1 filled: the wall passes straight through the cell center. Empty for now.
+    joint_straight: [],
+
+    // Roof quarters: the quarter of c0 (x and z from -0.5 to 0). Ridges run on the grid lines.
+    // A ridge on the line c0-c1 (z = -0.5); the roof continues past x = 0 (c1 is the same building).
+    roof_slope: [
+        (model: "roof-high", position: (-0.25, 1.0, -0.25), rotation: (0.0, 90.0, 0.0), scale: (0.5, 0.7, 0.5)),
+    ],
+    // A ridge on the line c0-c1, and a gable at x = 0 (c1 is not the same building).
+    roof_gable: [
+        (model: "roof-high-right", position: (-0.25, 1.0, -0.25), rotation: (0.0, 90.0, 0.0), scale: (0.5, 0.7, 0.5)),
+    ],
+    // No ridge on the lines of c0 in this cell: the outer corner where ridges turn. The peak is at c0.
+    roof_hip: [
+        (model: "roof-high-corner", position: (-0.25, 1.0, -0.25), rotation: (0.0, 90.0, 0.0), scale: (0.5, 0.7, 0.5)),
+    ],
+    // Ridges on both lines of c0, and c2 is not the same building: a valley down to the cell center.
+    roof_valley: [
+        (model: "roof-high-cornerinner", position: (-0.25, 1.0, -0.25), rotation: (0.0, 90.0, 0.0), scale: (0.5, 0.7, 0.5)),
+    ],
+    // Ridges on both lines of c0, and c2 is the same building: a flat roof at ridge height.
+    roof_flat: [
+        (model: "roof-high-flat", position: (-0.25, 1.7, -0.25), scale: (0.5, 0.7, 0.5)),
+    ],
+
+    // c0 and c1 are different buildings: the party wall on the line x = 0 from the middle of edge c0-c1
+    // to the cell center. It stands a little above the roofs.
+    party_wall_half: [
+        (model: "wall", position: (-0.45, 0.0, -0.25), scale: (1.0, 1.9, 0.5)),
+    ],
+)

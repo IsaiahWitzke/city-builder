@@ -16,6 +16,7 @@ In scope:
 - Supply chains: routes between suppliers and customers.
 - Business performance: profit and loss.
 - Housing: rent, occupancy, and commute distance.
+- Mood: the mood of people by area (see [population](../../population/README.md)).
 - Selection and switching of map modes.
 
 Out of scope:

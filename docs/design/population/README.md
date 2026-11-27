@@ -1,6 +1,6 @@
 # Population
 
-**Status:** Decided for housing, jobs, wages, purchases, arrival and departure, simulated people, and the direction for worker skills (not in V0). People instead of households, house capacity, houses that merge, height upgrades, rent, choice rules, needs, arrival rate, schedule, and skill levels are Proposed.
+**Status:** Decided for housing, jobs, wages, purchases, arrival and departure, people instead of households, no life cycle, simulated people, and people that the player does not manage. House capacity, houses that merge, height upgrades, rent, choice rules, needs, the outside wage, arrival rate, schedule, the visible state of a person, the revised worker skills (not in V0), and skill levels are Proposed.
 **Parent:** [Game Design](../README.md).
 **Source:** [design-exploration.md](../design-exploration.md), section 8.3.
 **Technology:** [pathfinding-and-agents](../../tech/pathfinding-and-agents/README.md).
@@ -12,7 +12,29 @@ Define the people of the city: where they live, where they work, what they buy, 
 
 ## Decisions
 
-The decisions below use "person" for the unit that rents, works, and buys. Earlier versions used "household". See the proposal [People, not households](#people-not-households).
+### People, not households
+
+- There is no household unit (no families of parents and children). The game simulates individual people.
+- Each person has one home (a place in a house) and at most one job. Each person is one agent on the streets.
+- A house has a capacity: a number of people.
+- The game and the docs say "people" or "person". They do not say "adults".
+- **Reasons:** simpler to simulate and to understand. The number of agents equals the number of people, so performance and readability stay under control.
+- **Replaces:** the household as the unit that rents, works, and buys, and the earlier proposal "one worker for each household".
+
+### No life cycle
+
+- People do not age, get sick, have children, or die.
+- The population changes only through arrival and departure.
+- **Reasons:** a life cycle interrupts production with events that the player must manage (for example, replace a dead worker), and it adds no interesting decision.
+- Family members are different (later, see [families](../families/README.md)).
+
+### People are simulated, not managed
+
+- The player manages businesses and the family, not people.
+- The player cannot give orders to a person, assign a person to a role, or train a person.
+- The player can select any person and see the state of that person. That state is a sample of the results of the family's decisions: wages, rents, locations, and the supply of bread.
+- Panels and map modes show people mainly as quantities: workers in each role, tenants in each house, mood in each area.
+- People have no personal traits that change which work they like or do well.
 
 ### Growth
 
@@ -67,37 +89,40 @@ The decisions below use "person" for the unit that rents, works, and buys. Earli
 - **Each person has a name.** The player can follow individuals, for example in the building panel: "Tom bakes, Jeff delivers".
 - **At work, each person has a role** (for example baking or delivering). See [businesses](../businesses/README.md).
 
-### Worker skills (not in V0)
-
-The direction is decided. Skills come after V0.
-- **Skills grow by practice.** A person who works in a role becomes better at it.
-- **The skill belongs to the person.** It stays with the person when the person changes jobs.
-- **Effects of skill:**
-  - A production skill makes production faster.
-  - A carting skill makes trips faster or loads larger.
-- **Effects on the person's choices:**
-  - A skilled person wants a higher wage for the skill, and compares employers by the wage for that skill.
-  - A skilled person prefers a job that uses the skill.
-  - A skilled person wants a better home. This needs house quality, which comes with later house types. Families then have a reason to build good housing for their skilled workers.
-- **Training:** a master can teach apprentices at the same business, so apprentices learn faster.
-- **Locks train specialists:** a person that the player locks into a role practices only that role (see [businesses](../businesses/README.md)).
-- **Guilds:** later, guilds control access to people with a high skill (see [guilds](../guilds/README.md)).
-
 ## Proposals
 
-### People, not households
+### Worker skills (not in V0)
+
+**Proposed revision.** The earlier direction (Decided) had a skill for each role, a carting skill, and player locks that train specialists. This revision removes all player actions on the skill of individual people (see "People are simulated, not managed").
+- **One craft:** a person has a skill only in a craft. Each business type has one craft (a bakery is baking). Delivering needs no skill.
+- **Automatic:** skill grows by practice while the person works in the craft. The player does nothing to train a person.
+- **The skill belongs to the person.** It stays with the person when the person changes to another business of the same craft.
+- **Effects:** a higher skill makes production faster. A skilled person wants a higher wage and prefers a job in the craft. Later, a skilled person wants a better home (this needs house quality).
+- **Levers of the family, all at the business level:**
+  - The wage: skilled people go where the wage for their rank is good.
+  - A stable workforce: people who stay become skilled.
+  - A master at the business: apprentices learn faster.
+  - Guild relations (see [guilds](../guilds/README.md)).
+- **The panel shows the workforce as numbers,** for example 3 masters, 5 journeymen, and 12 apprentices. Each person still shows the rank when the player selects the person.
+- No locks and no personal preferences for tasks, so specialization never blocks a production chain.
+
+**Reasons:** training and locking individual workers becomes tedious. Workers who are specialized and have personal preferences can block a production chain (a common problem in games such as Dwarf Fortress). With this revision, the decisions of the family still change the skill of the workforce.
+
+**Replaces:** the earlier direction (skill for each role, carting skill, locks that train specialists).
+
+**Alternatives:** no skills, only crafts (a person is a baker or not); the earlier direction.
+
+### Visible state of a person
 
 **Proposed.**
-- There is no household unit (no families of parents and children). The game simulates individual people.
-- Each person has one home (a place in a house) and at most one job. Each person is one agent on the streets.
-- A house has a capacity: a number of people.
-- The game and the docs say "people" or "person". They do not say "adults".
+- **Mood:** one value from hunger, job satisfaction (wage and commute), and home satisfaction (rent and walking time).
+- Mood is a summary. It has no effect of its own, because its parts already have effects (productivity from hunger, see [economy-math](../../tech/simulation-core/economy-math.md); moves and departures from satisfaction).
+- When the player selects a person: name, mood with its reasons (for example "hungry", "long walk to work", "wage below other towns"), home, job, and role. Later: rank.
+- A house panel shows the mood of its tenants. A business panel shows the mood of its workers.
+- A map mode shows mood by area (see [map-modes](../visual/map-modes/README.md)).
+- Low mood warns that the person will soon leave the job, the home, or the city.
 
-**Reasons:** simpler to simulate and to understand. The number of agents equals the number of people, so performance and readability stay under control.
-
-**Replaces:** the earlier proposal "one worker for each household", and the household as the unit that rents, works, and buys.
-
-**Alternatives:** households with one or more workers (more realistic, more rules).
+**Reasons:** the player sees the results of the family's decisions in the people, without managing them.
 
 ### Houses that merge
 
@@ -167,7 +192,17 @@ The direction is decided. Skills come after V0.
 
 ### Departure rules
 
-**Proposed.** A person leaves the city after 3 in-game days without a job or without bread. If the person loses the home (for example by demolition), the person looks for another home and leaves if there is none within 1 day.
+**Proposed.** A person leaves the city after 3 in-game days without a job or without bread. If the person loses the home (for example by demolition), the person looks for another home and leaves if there is none within 1 day. A person also leaves when the wage is too low (see "Outside wage").
+
+### Outside wage
+
+**Proposed.**
+- Other towns pay an outside wage. In V0, it is one fixed number.
+- A person leaves the city when the wage stays below the outside wage for some time (prototype: 30 days).
+- More newcomers arrive when the best open wage is higher than the outside wage (see [economy-math](../../tech/simulation-core/economy-math.md), V0 baseline).
+- Later, each city has its own wage level, and people move to the city with better wages and conditions (see [inter-city](../inter-city/README.md)).
+
+**Reasons:** the economic prototype uses this rule. It puts a floor under wages: a family that pays too little loses its workers to other towns.
 
 ### Arrival rate
 
@@ -178,9 +213,9 @@ The direction is decided. Skills come after V0.
 ### Skill levels
 
 **Proposed (not in V0).**
-- Three visible levels for each skill: apprentice, journeyman, master.
-- A person can have a different level in each skill, for example a master sawyer who is an apprentice carter.
-- The level rises with time spent in the role. A master at the same business makes the rise faster.
+- Three visible levels: apprentice, journeyman, master.
+- A person has a level only in a craft (see "Worker skills").
+- The level rises with time spent in the craft. A master at the same business makes the rise faster.
 
 **Reasons:** three historical levels are easy to read as stars in the UI, and they match the guild terms.
 
@@ -196,7 +231,7 @@ The direction is decided. Skills come after V0.
 
 ## Open questions
 
-- Does the population only arrive from outside, or does it also grow inside the city?
+- Can a person change craft? Does the person then start again as an apprentice?
 - How many people does a house hold for each storey? Decide after playtests.
 - How does a merged building get more rent: higher quality for larger buildings, or another rule?
 - Population classes and different needs for each class (later).

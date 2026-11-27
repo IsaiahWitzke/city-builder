@@ -29,7 +29,7 @@ class Site:
 
 class World:
     """All state. Rows of S, C, price, and U are goods; columns are agents (businesses, people, the merchant)."""
-
+    
     def __init__(self, p: Params):
         self.p = p
         self.rng = np.random.default_rng(p.seed)

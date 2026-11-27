@@ -66,6 +66,8 @@ Define how families use space in the shared city: where they can build, how buil
 
 **Alternatives:** capacity grows with area (more depth, but players then optimize shapes).
 
+**See also:** "Businesses that merge" (see [businesses](../businesses/README.md)) proposes that a merged business gets more capacity as it grows.
+
 ### Minimum alley width
 
 **Proposed.** Two buildings either share a wall or leave a gap of at least 1.5 m. Smaller gaps are invalid.

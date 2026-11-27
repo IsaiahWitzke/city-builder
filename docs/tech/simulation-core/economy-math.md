@@ -24,7 +24,7 @@ The rules (sections 4–8 give the details; where they differ, this list is the 
 - **Land tax:** 0.5 a day for each business, 0.2 for each house (5 places).
 - **Start town:** 4 families, 2 businesses of each type with mixed owners, 5 houses, 16 people.
 
-**Not yet in the design docs:** buyer collects ([roads-and-transport](../../design/roads-and-transport/README.md) and [trade](../../design/trade/README.md) say the seller delivers), the price rule (trade says cost-plus), the outside wage, closing by family value, and the payback investor. Update those docs when the game design confirms these rules.
+**Not yet in the design docs:** buyer collects ([roads-and-transport](../../design/roads-and-transport/README.md) and [trade](../../design/trade/README.md) say the seller delivers), the price rule (trade says cost-plus), closing by family value, and the payback investor. Update those docs when the game design confirms these rules. The outside wage is now a proposal in [population](../../design/population/README.md).
 
 ## 1. Idea in one paragraph
 
