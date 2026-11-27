@@ -1,0 +1,26 @@
+// Sizes and colors of the generated pieces. The app reloads this file when it changes.
+// 1 unit = 1 storey = 1 grid cell.
+(
+    wall_height: 1.0,
+    wall_thickness: 0.1,
+    // A wall face is divided into panels of about this width (for details later).
+    panel_width: 0.5,
+
+    // Height of the ridge above the top of the walls. The ridge is half a cell from the eave.
+    roof_rise: 0.2,
+    roof_overhang: 0.08,
+    roof_thickness: 0.04,
+
+    party_rise: 0.06,
+    party_thickness: 0.12,
+
+    // Height of the parapet around a flat terrace roof (wide buildings that are not a 2-wide strip).
+    terrace_parapet: 0.12,
+
+    // house, grain mill, bakery, sawmill, furniture workshop
+    wall_colors: ["#efe7d8", "#e9dcbc", "#f1d4bc", "#dcd5c2", "#dcdbe6"],
+    // blue, gold, purple families
+    roof_colors: ["#55739e", "#c4963f", "#86609e"],
+    party_color: "#b8b1a5",
+    terrace_color: "#c9a58f",
+)

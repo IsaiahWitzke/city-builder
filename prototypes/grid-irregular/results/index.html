@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prototype 6: irregular grid, results</title>
+<style>
+  :root { --ink: #22262e; --muted: #5d6573; --line: #dfe3ea; --accent: #b5453a; --bg: #fbfaf7; --card: #ffffff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 48px 28px 96px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 24px; margin: 56px 0 12px; padding-top: 18px; border-top: 1px solid var(--line); }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p, li { max-width: 760px; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  code { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; background: #f0eee8; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #22262e; color: #e9ecf2; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font: 13px/1.5 ui-monospace, Menlo, monospace; }
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 24px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card b { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 4px; }
+  figure { margin: 22px 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 10px 14px 12px; color: var(--muted); font-size: 14px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .pair figure { margin: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; background: var(--card); font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #f3f1ec; }
+  .ok { color: #2f7d3a; font-weight: 600; }
+  .warn { color: var(--accent); font-weight: 600; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
+  .steps .card { font-size: 14px; }
+  .steps svg { display: block; margin: 0 auto 8px; }
+  @media (max-width: 820px) { .pair, .steps { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Prototype 6: irregular grid</h1>
+<p class="sub">The Townscaper grid with the generated pieces of prototype 5. <code>prototypes/grid-irregular</code>, 27 November 2026. Follows <a href="../../grid-mesh/results/index.html">prototype 5</a>.</p>
+
+<div class="summary">
+  <div class="card"><b>Question</b>What does the town look like on Oskar Stålberg's irregular grid instead of a square grid?</div>
+  <div class="card"><b>Answer</b>Much more organic. Buildings bend with the grid, ridges curve, and nothing lines up in straight rows. The same pieces work without changes.</div>
+  <div class="card"><b>Round 2: roofs</b>Large buildings folded too much. Now each building gets a roof model from its shape, as in Townscaper: 2-wide strips get one big gable roof, and other wide shapes get a flat terrace (<a href="#roofs">section 3</a>).</div>
+  <div class="card"><b>Checks</b><span class="ok">15 of 15 tests pass</span>, including grid checks for 5 seeds and the 3 roof models. Build and clippy without warnings.</div>
+</div>
+
+<figure>
+  <img src="images/roofs-low.jpg" alt="Townscaper grid town at golden hour with the new roof rules">
+  <figcaption>The demo on the Townscaper grid with the new roof rules, low camera, golden-hour lighting (<code>--demo --lighting 2</code>).</figcaption>
+</figure>
+
+<h2>1. How the grid is made</h2>
+<p><code>src/grid.rs</code> follows the steps that Oskar Stålberg describes for Townscaper:</p>
+<div class="steps">
+  <div class="card">
+    <svg viewBox="0 0 100 90" width="100" height="90"><g fill="none" stroke="#55739e" stroke-width="1.5"><polygon points="25,5 75,5 100,45 75,85 25,85 0,45"/><path d="M0,45 L100,45 M25,5 L75,85 M75,5 L25,85 M12.5,25 L87.5,25 M12.5,65 L87.5,65 M50,5 L25,45 L50,85 M50,5 L75,45 L50,85"/></g></svg>
+    <b>1. Triangles</b>A hexagon of equilateral triangles: 6 from the center to a side, each side 2 units.
+  </div>
+  <div class="card">
+    <svg viewBox="0 0 100 90" width="100" height="90"><g fill="none" stroke="#55739e" stroke-width="1.5"><polygon points="25,5 75,5 100,45 75,85 25,85 0,45"/><path d="M0,45 L100,45 M25,5 L75,85 M12.5,25 L87.5,25 M50,5 L25,45 M75,45 L50,85"/></g></svg>
+    <b>2. Random pairs</b>Each shared edge, in random order, joins its two triangles into a quad. Some triangles stay alone.
+  </div>
+  <div class="card">
+    <svg viewBox="0 0 100 90" width="100" height="90"><g fill="none" stroke="#55739e" stroke-width="1.5"><polygon points="20,20 80,20 80,70 20,70"/><path d="M50,20 L50,70 M20,45 L80,45"/></g><circle cx="50" cy="45" r="3" fill="#b5453a"/></svg>
+    <b>3. Divide</b>Each shape is divided from its center to the middle of each side: a quad gives 4 cells, a triangle gives 3. Now all cells have 4 sides.
+  </div>
+  <div class="card">
+    <svg viewBox="0 0 100 90" width="100" height="90"><g fill="none" stroke="#55739e" stroke-width="1.5"><path d="M15,22 Q50,12 85,24 L82,72 Q50,80 18,70 Z M48,16 Q52,45 49,76 M16,46 Q50,40 84,48"/></g></svg>
+    <b>4. Relax</b>In 60 steps, each cell pulls its corners toward the closest square. The boundary does not move.
+  </div>
+</div>
+
+<figure>
+  <img src="images/grid-top.jpg" alt="The empty Townscaper grid from above">
+  <figcaption><b>The grid from above</b> (seed 1). Most points have 4 neighbors. Where 3, 5, or 6 cells meet, the lines bend, so no line runs straight across the town.</figcaption>
+</figure>
+
+<h3>What changed in the code</h3>
+<p>Prototypes 4 and 5 used x and z directions on a square grid. Now all code works on any grid of 4-sided cells:</p>
+<ul>
+  <li><b>Points and cells have ids.</b> Each cell lists its 4 corners counterclockwise, in the order of the standard cell. The pieces deform into each cell through the bilinear map, as before.</li>
+  <li><b>Neighbors</b> are the points along grid lines.</li>
+  <li><b>Opposite</b> is the neighbor that continues a grid line straight through a point: the one with the largest angle, if that angle is at least 130°.</li>
+  <li><b>Roof rules</b> use neighbors and opposite instead of x and z.
+    <ul>
+      <li>A ridge joins two points of the same building.</li>
+      <li>At the end of a row, the ridge continues along the opposite line to a gable.</li>
+      <li>A single point gets a ridge along its straightest line.</li>
+      <li>Where a building turns or branches, the outer corner gets a hip.</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>2. Screenshots (round 1)</h2>
+<p>These screenshots show the first round, with the roof rules of prototype 5 and random clusters. <a href="#roofs">Section 3</a> shows the new roof rules.</p>
+
+<div class="pair">
+  <figure><img src="images/square-demo.jpg" alt="Square grid"><figcaption><b>Square grid</b> (<code>--demo --square</code>). Random clusters become L-, T-, and plus-shapes on straight lines.</figcaption></figure>
+  <figure><img src="images/demo.jpg" alt="Townscaper grid"><figcaption><b>Townscaper grid</b> (<code>--demo</code>). The same kind of clusters become bent, organic shapes.</figcaption></figure>
+</div>
+
+<figure>
+  <img src="images/demo-close.jpg" alt="Close view of the Townscaper town">
+  <figcaption><b>Closer.</b> Ridges follow the bent grid lines. Single units get gable roofs. Party walls separate the families and follow their roofs. Points where 5 cells meet give star-shaped roofs with several valleys (lower middle).</figcaption>
+</figure>
+
+<figure>
+  <img src="images/seed2.jpg" alt="Another seed">
+  <figcaption><b>Another grid</b> (<code>--demo --seed 2</code>). Each seed gives a different grid and different clusters.</figcaption>
+</figure>
+
+<h2 id="roofs">3. Townscaper roof rules (round 2)</h2>
+<p>In round 1, large buildings folded a lot. In Townscaper, the user saw this:</p>
+<blockquote><p>“It looks as if when the roof is 2 by n, then it'll make it into a single roof slope. Otherwise as long as it's some irregular shape that isn't 1 wide the entire way around, it will make it just a flat top.”</p></blockquote>
+<p><code>src/roofs.rs</code> now finds each building (a connected group of points with the same family and type) and gives it one of 3 roof models. A <b>full cell</b> is a cell with all 4 corners in the building.</p>
+<table>
+  <tr><th>Model</th><th>When</th><th>Roof</th></tr>
+  <tr><td><b>Rows</b></td><td>No full cells: the building is 1 point wide everywhere.</td><td>The row rules of round 1: ridges between points, gables at row ends, hips at turns.</td></tr>
+  <tr><td><b>Strip</b></td><td>The full cells form one chain, each cell entered through the edge opposite the one it was left by, and every point is a corner of that chain. The building is 2 wide everywhere, and it can bend.</td><td>One big roof. The ridge runs down the middle of the chain at 2 × <code>roof_rise</code>, the rows of points are at 1 × <code>roof_rise</code>, and the eaves are at 0. Each end gets a big gable.</td></tr>
+  <tr><td><b>Terrace</b></td><td>All other shapes: wider than 2, or 2 wide with a 1-wide part.</td><td>A flat roof in <code>terrace_color</code>, with a parapet of <code>terrace_parapet</code> and no overhang.</td></tr>
+</table>
+<h3>How the roofs are built</h3>
+<ul>
+  <li>Each roof quarter has 4 heights: at its corner point, at the middles of its two cell edges, and at the cell center. Its two triangles meet on the diagonal through the corner, so hips and valleys come from the heights and need no special pieces.</li>
+  <li>On open sides, the roof continues past the wall by <code>roof_overhang</code> along the same planes.</li>
+  <li>Each outside wall rises to just under the roof above it. This gives the gables of rows and strips, and the parapet of a terrace. The gap of 0.03 stops the stripes that came from two faces at the same place.</li>
+  <li>A party wall rises to the higher roof next to it, plus <code>party_rise</code>.</li>
+  <li><code>R</code> or <code>--simple-roofs</code> switches back to the rules of round 1, for comparison.</li>
+</ul>
+<p>The demo now places buildings that look more like real buildings: 10 strips of 1 to 5 cells, 8 mostly straight rows, and 4 blobs.</p>
+
+<div class="pair">
+  <figure><img src="images/roofs-simple.jpg" alt="Demo with the round 1 roof rules"><figcaption><b>Before</b> (<code>--demo --simple-roofs</code>). Wide buildings get flat tops inside and many hips and valleys at the edges.</figcaption></figure>
+  <figure><img src="images/roofs-new.jpg" alt="Demo with the Townscaper roof rules"><figcaption><b>After</b> (<code>--demo</code>). Strips get one big roof that bends with the grid. Blobs get terraces. Rows do not change.</figcaption></figure>
+</div>
+
+<figure>
+  <img src="images/roofs-close.jpg" alt="Close view of strip roofs and terraces">
+  <figcaption><b>Closer.</b> The big gables at the strip ends are twice as high as the gables of 1-wide rows. Terraces have a low parapet.</figcaption>
+</figure>
+
+<figure>
+  <img src="images/roofs-square.jpg" alt="Square grid with the Townscaper roof rules">
+  <figcaption><b>Square grid</b> (<code>--demo --square</code>). Each 2-wide strip gets one clean gable roof over its full width. A 2-wide U-shape becomes a terrace.</figcaption>
+</figure>
+
+<figure>
+  <img src="images/roofs-catalog.jpg" alt="Catalog with the Townscaper roof rules">
+  <figcaption><b>Catalog.</b> The 2 × 2 block now gets one gable roof instead of a flat top.</figcaption>
+</figure>
+
+<h2>4. Checks</h2>
+<table>
+  <tr><th>Test</th><th>Result</th></tr>
+  <tr><td>The Townscaper grid has only quads that fit together (5 seeds): each cell is counterclockwise and not too small, each edge has 1 or 2 cells, and each inner point has 3 to 6 neighbors with a cell between each pair</td><td class="ok">pass</td></tr>
+  <tr><td>The same seed gives the same grid</td><td class="ok">pass</td></tr>
+  <tr><td>The square grid keeps the standard corner order</td><td class="ok">pass</td></tr>
+  <tr><td>Opposite lines on the square grid are straight</td><td class="ok">pass</td></tr>
+  <tr><td>Every cell of a Townscaper grid with a random town builds finite pieces</td><td class="ok">pass</td></tr>
+  <tr><td>Buildings get a roof model from their shape: a 1-wide row, 2 × 2 and 2 × 3 strips, and terraces for a 3 × 3 block and a strip with a 1-wide tail</td><td class="ok">pass</td></tr>
+  <tr><td>A strip has one ridge down the middle at 2 × <code>roof_rise</code> and gable walls at the ends</td><td class="ok">pass</td></tr>
+  <tr><td>A terrace is flat, with a parapet wall</td><td class="ok">pass</td></tr>
+  <tr><td>The simple roof rules keep flat tops inside blocks</td><td class="ok">pass</td></tr>
+  <tr><td>From prototype 5: the parameter file, whole triangles for each slot, turns, all 16 corner combinations, row gables and L valleys and hips, party wall at row ends</td><td class="ok">pass</td></tr>
+</table>
+<p><code>cargo build</code> and <code>cargo clippy --all-targets</code> give no warnings.</p>
+
+<h2>5. What I saw</h2>
+<h3>Round 2: roof rules</h3>
+<ul>
+  <li><span class="ok">Strips look like Townscaper.</span> A 2-wide building gets one big roof that bends with the grid. The town looks calmer, and the buildings look larger.</li>
+  <li><span class="ok">On the square grid, the result is very clean.</span> Each strip is one gable roof, as in the Townscaper screenshots.</li>
+  <li><span class="ok">Terraces stop the folding.</span> Wide blobs no longer get star-shaped roofs.</li>
+  <li><span class="warn">Strips bend at odd points.</span> Where 3 or 5 cells meet, the ridge of a strip bends, and the roof folds there. This is less busy than before, but it is still visible.</li>
+  <li><span class="warn">Small light specks</span> show at some gable tips, where the overhang meets the wall top.</li>
+  <li><span class="warn">The model of a building can change with one point.</span> Add one point to a strip, and the full building becomes a terrace. This is how Townscaper works, but every edit must build all cells again. For this town size, that is fast enough.</li>
+  <li><span class="warn">Very large terraces look plain.</span> Townscaper adds alleys, steps, and towers to break them up.</li>
+</ul>
+<h3>Round 1: the grid</h3>
+<ul>
+  <li><span class="ok">It looks like Townscaper.</span> From a low camera, the town has the soft, grown look of Townscaper. On the square grid, the same rules give a blocky town.</li>
+  <li><span class="ok">No new pieces were needed.</span> The 11 slots of prototype 5 deform into the irregular cells without problems. This confirms the plan: design pieces for the square cell, and let the grid do the rest.</li>
+  <li><span class="ok">Single units and short rows read well.</span> Their gables and ridges follow the bent grid lines.</li>
+  <li><span class="warn">Large buildings fold a lot.</span> A cluster of many points has many turns, so its roof gets many hips and valleys. Points where 5 cells meet give star-shaped roofs. Round 2 fixes most of this.</li>
+  <li><span class="warn">Gables need straight lines.</span> At a point with 3 neighbors, no grid line is straight enough, so a row end there gets a hip instead of a gable. This is correct for the rules, but rows end in a different way from place to place.</li>
+  <li><span class="warn">Random clusters are not real buildings.</span> The demo grows clusters at random, so many shapes are blobby. Players will build more deliberately.</li>
+  <li><span class="warn">One hexagon only.</span> The town is limited to a hexagon about 24 units wide. Townscaper joins many hexagons into an endless grid.</li>
+</ul>
+
+<h2>6. Next steps</h2>
+<ol>
+  <li><b>Alleys and seams:</b> break large buildings into smaller units, with a chance of an alley between them. Wave function collapse can help here: it can choose seams and details from rules about neighbors.</li>
+  <li><b>Details on terraces:</b> steps, towers, or a smaller roof on part of a terrace.</li>
+  <li><b>More hexagons:</b> a grid of hexagon patches, relaxed together, for a larger town.</li>
+  <li><b>Roads as a point state</b> on this grid, with a smooth curve where no house is near.</li>
+  <li><b>Heights, details, and textures</b>, as planned for prototype 5.</li>
+</ol>
+
+<h2>7. Run it</h2>
+<pre>cd prototypes/grid-irregular
+cargo run -- --demo                 # Townscaper grid with the demo buildings
+cargo run -- --demo --square        # the same on a square grid
+cargo run -- --demo --simple-roofs  # the roof rules of round 1
+cargo run -- --demo --seed 2        # another grid
+cargo test</pre>
+<p>Keys: click to fill a point, right click to empty it, <code>1</code>–<code>5</code> type, <code>G</code> family, <code>X</code> clear, <code>T</code> square or Townscaper grid, <code>N</code> new grid, <code>R</code> roof rules, <code>Tab</code> catalog.</p>
+
+</main>
+</body>
+</html>
