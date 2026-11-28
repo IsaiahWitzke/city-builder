@@ -23,14 +23,14 @@ Define the goods, the production chains, and where raw materials come from.
 
 - Businesses change goods through production chains. The chains create dependencies between businesses that different families own.
 - **V0 chains:**
-  - Grain → flour → bread: mills make flour, bakeries make bread, people eat bread.
-  - Logs → timber → furniture: sawmills make timber, furniture workshops make furniture, people buy furniture.
-- In V0, grain and logs are imported, so the first step of each chain is not in V0.
+  - Grain → flour → bread: farms grow grain on wheat fields, grain mills make flour, bakeries make bread, people eat bread.
+  - Logs → timber → furniture: lumber camps cut logs in forests, sawmills make timber, furniture workshops make furniture, people buy furniture.
+- The 2 chains have the same 3 steps: a raw material building (farm, lumber camp), a processing building (grain mill, sawmill), and a final product building (bakery, furniture workshop).
 - Later chain example: wool → yarn → cloth → finished cloth (sheep farms, spinners, weavers, fullers, merchants).
 
 ### Specialization and vertical integration
 
-- A family can specialize or control a full supply chain. For example, a family with a sawmill can sell timber to other families, favor some furniture makers through trade preferences, open its own furniture workshop, buy a competing workshop, or expand into logging.
+- A family can specialize or control a full supply chain. For example, a family with a sawmill can sell timber to other families, favor some furniture makers through trade preferences, open its own furniture workshop, buy a competing workshop, or open a lumber camp.
 - Specialization makes a family an important supplier for the city.
 - Vertical integration reduces dependence on other families but needs more capital and management.
 - Advantages of specialization: see the proposal in [families](../families/README.md).
@@ -41,20 +41,19 @@ Define the goods, the production chains, and where raw materials come from.
 
 ### Raw materials
 
-- **V0:** grain and logs are imported. The external merchant sells them, and its carts bring them from the spawn point (see [trade](../trade/README.md)). V0 has no farms and no woodcutters.
-- **V1:** farms are on the map. The player draws a farm's fields as areas on the map.
-- **Later:** woodcutters cut forests on the map. Forests can be used up and replanted.
-- Reason: a farm is very different from other buildings, because its fields are much larger than a town building. V0 starts with town buildings only.
+- **V0:** farms and lumber camps are on the map. A farm grows grain on its wheat fields. A lumber camp cuts logs from the trees of a forest near it.
+- **Reasons:** the 2 chains mirror each other, so a player who knows one chain understands the other. Each chain starts on the map, so a family can control a whole chain, from the raw material to the final product.
+- **Change:** this replaces an earlier decision. In V0, grain and logs were imported from the external merchant, farms came in V1, and woodcutters came later. The earlier reason was that farm fields are much larger than a town building; how fields and forests are placed is now an open question (see below).
 
 ## Proposals
 
 ### V0 goods
 
 **Proposed.** Six goods:
-- **Grain:** imported. Input of the grain mill.
+- **Grain:** farm output. Input of the grain mill.
 - **Flour:** grain mill output. Input of the bakery.
 - **Bread:** bakery output. A need of people.
-- **Logs:** imported. Input of the sawmill.
+- **Logs:** lumber camp output. Input of the sawmill.
 - **Timber:** sawmill output. Input of the furniture workshop and of construction sites (see [businesses](../businesses/README.md)).
 - **Furniture:** furniture workshop output. A want of people.
 
@@ -78,10 +77,9 @@ Define the goods, the production chains, and where raw materials come from.
 ### Order of later chains
 
 **Proposed.**
-1. Farms on the map (V1).
-2. Stone and a quarry, for construction.
-3. Wool → yarn → cloth → clothing.
-4. Iron ore → iron → tools. Farms and other businesses need tools, which creates cross-links between chains.
+1. Stone and a quarry, for construction.
+2. Wool → yarn → cloth → clothing.
+3. Iron ore → iron → tools. Farms and other businesses need tools, which creates cross-links between chains.
 
 ### Quality
 
@@ -91,5 +89,8 @@ Define the goods, the production chains, and where raw materials come from.
 
 ## Open questions
 
-- Do seasons affect production, for example grain harvests with farms in V1?
-- Which chains does V1 add besides farms?
+- Do seasons affect production, for example grain harvests?
+- Which chains does V1 add?
+- How does a family place farm fields? For example as areas that the player draws, or as grid points next to the farm building (as in the town prototype).
+- Where do forests come from? For example forests on the starting map, trees that a family plants, or both. Can a forest be used up, and does it grow back?
+- Does the external merchant still sell grain and logs in V0, for example as a fallback so that the chains can start before the first farm and lumber camp produce?

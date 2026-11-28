@@ -1,6 +1,6 @@
 # Businesses
 
-**Status:** Decided for ownership, construction, land tax, the business market as a core mechanic, and automatic worker roles. Land tax amount, production model, roles for each type, automatic role assignment, role targets instead of locks, construction goods, demolition, market rules, visibility, automation, and businesses that merge are Proposed.
+**Status:** Decided for ownership, construction, land tax, the business market as a core mechanic, worker roles with locks, and automation as a safe baseline. Land tax amount, production model, roles for each type, automatic role assignment, levels of control (V1), construction goods, demolition, market rules, visibility, automation, and businesses that merge are Proposed.
 **Parent:** [Game Design](../README.md).
 **Source:** [design-exploration.md](../design-exploration.md), sections 5, 8.2, 13, and 14 (Multiplayer, Logistics).
 **UI:** [building-inspection](../ui/building-inspection/README.md), [finances](../ui/finances/README.md), [business-market](../ui/business-market/README.md), [build-and-roads](../ui/build-and-roads/README.md).
@@ -24,7 +24,7 @@ Define what a business is, how families construct, operate, buy, sell, and demol
   - **Finances:** revenue and expenses.
 - Businesses operate continuously: workers arrive, production takes place, goods accumulate, and deliveries leave.
 - The player can inspect each building and understand its economic performance.
-- **V0 business types:** grain mill, bakery, sawmill, furniture workshop, and house (see [population](../population/README.md)).
+- **V0 business types:** farm, grain mill, bakery, lumber camp, sawmill, furniture workshop, and house (see [population](../population/README.md)). Each production chain has a raw material building, a processing building, and a final product building (see [economy](../economy/README.md)).
 
 ### Expansion
 
@@ -51,6 +51,8 @@ Define what a business is, how families construct, operate, buy, sell, and demol
 - Granular management is available, but repetitive management can be automated.
 - Automation reduces micromanagement without hiding the simulation.
 - Supplier and customer selection uses the trade preference system (see [trade](../trade/README.md)).
+- **Automation is a safe baseline.** A business on automation is less efficient than a business that the family controls well. It can lose money in a bad market, but its own decisions never cause a collapse (for example, production that stops because nobody orders inputs).
+- From V1, manual control costs administration (see [families](../families/README.md)).
 
 ### Storage
 
@@ -64,7 +66,9 @@ Define what a business is, how families construct, operate, buy, sell, and demol
 - **Automatic by default:** the business puts each worker on the role that it needs most. Examples:
   - Logs pile up in the sawmill's input: more workers saw.
   - Timber piles up in the output and orders wait: more workers deliver.
-- The player does not assign individual workers (see "People are simulated, not managed" in [population](../population/README.md)). For control at the business level, see the proposal "Role targets instead of locks".
+- **Locks:** the player can lock a worker into one role. A locked worker keeps that role. The automatic assignment works around the locked workers.
+- Most players leave the assignment automatic. Locks are optional.
+- From V1, each lock is a business override and uses administration (see [families](../families/README.md)).
 - Delivering is one of the roles (see [roads-and-transport](../roads-and-transport/README.md)).
 - The building panel shows every worker by name and with the current role (see [art-direction](../ui/art-direction/README.md)).
 
@@ -79,6 +83,8 @@ Define what a business is, how families construct, operate, buy, sell, and demol
 - Production stops when an input is missing or when the output storage is full.
 
 Example recipes for V0 (the numbers are illustrative only):
+- Farm: no input good; grain from its wheat fields.
+- Lumber camp: no input good; logs from the trees of the forest near it.
 - Grain mill: 1 grain → 1 flour.
 - Bakery: 1 flour → 4 bread.
 - Sawmill: 1 log → 2 timber.
@@ -87,6 +93,8 @@ Example recipes for V0 (the numbers are illustrative only):
 ### Roles for each V0 business type
 
 **Proposed.** The names are illustrative.
+- **Farm:** sowing, harvesting, delivering.
+- **Lumber camp:** felling, delivering.
 - **Grain mill:** milling, delivering.
 - **Bakery:** kneading, baking, delivering.
 - **Sawmill:** sawing, delivering.
@@ -106,18 +114,15 @@ In V0, the bakery and the furniture workshop sell only to people, who collect th
 
 **Reasons:** the player sees the business react to its situation, and it needs no micromanagement.
 
-### Role targets instead of locks
+### Levels of control
 
-**Proposed.**
-- The player cannot lock an individual worker into a role.
-- The player can set a minimum number of workers for a role in a business, for example "at least 2 delivering". The automatic assignment fills the minimum first, and then works as usual.
-- Most players leave all roles automatic.
+**Proposed (V1).**
+- **Family policy:** a target for many businesses, for example a bread price for all bakeries of the family. Each business moves toward the target with its automatic rules.
+- **Business override:** a manual setting for one business, for example a manual price, wage, or supplier, or a lock on a worker. The business follows it exactly.
+- **Automation:** with no policy and no override, the business uses its automatic defaults.
+- Policies and overrides use administration (see [families](../families/README.md)).
 
-**Reasons:** a lock is a decision about one person. A role target gives the same control at the level of the business. Without individual training (see worker skills in [population](../population/README.md)), a lock has no other purpose.
-
-**Replaces:** the earlier decision for V0: the player can lock individual workers into a role.
-
-**Alternatives:** keep locks as an optional tool; no player control of roles.
+**Reasons:** a family that sets good policies and places its businesses well needs few overrides. Micromanagement helps a small family. A large family must manage through policies.
 
 ### Land tax amount
 
@@ -175,8 +180,8 @@ In V0, the bakery and the furniture workshop sell only to people, who collect th
 
 **Proposed.**
 - Three automatic defaults for each business: procurement (see [trade](../trade/README.md)), sales pricing (see [trade](../trade/README.md)), and wage (see [population](../population/README.md)).
-- The player can override each one for each business, and set family-wide defaults.
-- Worker roles are automatic by default. The player can set role targets (see "Role targets instead of locks").
+- The player can override each one for each business, and set family-wide defaults. In V0, overrides are free. From V1, they use administration (see [families](../families/README.md)).
+- Worker roles are automatic by default. The player can lock individual workers into a role (see "Roles inside a business").
 - Purchase budgets and inventory targets come later.
 
 ### Businesses that merge

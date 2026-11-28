@@ -1,6 +1,6 @@
 # Population
 
-**Status:** Decided for housing, jobs, wages, purchases, arrival and departure, people instead of households, no life cycle, simulated people, and people that the player does not manage. House capacity, houses that merge, height upgrades, rent, choice rules, needs, the outside wage, arrival rate, schedule, the visible state of a person, the revised worker skills (not in V0), and skill levels are Proposed.
+**Status:** Decided for housing, jobs, wages, purchases, arrival and departure, people instead of households, no life cycle, simulated people, and people that the player does not need to manage. House capacity, houses that merge, height upgrades, rent, choice rules, needs, the outside wage, arrival rate, schedule, the visible state of a person, the revised worker skills (not in V0), and skill levels are Proposed.
 **Parent:** [Game Design](../README.md).
 **Source:** [design-exploration.md](../design-exploration.md), section 8.3.
 **Technology:** [pathfinding-and-agents](../../tech/pathfinding-and-agents/README.md).
@@ -30,8 +30,9 @@ Define the people of the city: where they live, where they work, what they buy, 
 
 ### People are simulated, not managed
 
-- The player manages businesses and the family, not people.
-- The player cannot give orders to a person, assign a person to a role, or train a person.
+- The player manages businesses and the family. The player does not need to manage people: automation handles them.
+- The only control over an individual person is a lock into a role at work (see [businesses](../businesses/README.md)). From V1, a lock costs administration (see [families](../families/README.md)).
+- There are no other actions on individual people: no orders, no training, and no personal bonuses.
 - The player can select any person and see the state of that person. That state is a sample of the results of the family's decisions: wages, rents, locations, and the supply of bread.
 - Panels and map modes show people mainly as quantities: workers in each role, tenants in each house, mood in each area.
 - People have no personal traits that change which work they like or do well.
@@ -93,9 +94,9 @@ Define the people of the city: where they live, where they work, what they buy, 
 
 ### Worker skills (not in V0)
 
-**Proposed revision.** The earlier direction (Decided) had a skill for each role, a carting skill, and player locks that train specialists. This revision removes all player actions on the skill of individual people (see "People are simulated, not managed").
+**Proposed revision.** The earlier direction (Decided) had a skill for each role, a carting skill, and player locks that train specialists. With this revision, the player does not need to manage the skill of individual people (see "People are simulated, not managed").
 - **One craft:** a person has a skill only in a craft. Each business type has one craft (a bakery is baking). Delivering needs no skill.
-- **Automatic:** skill grows by practice while the person works in the craft. The player does nothing to train a person.
+- **Automatic:** skill grows by practice while the person works in the craft. The player does nothing to train a person. A person who stays at a business for a long time makes it more productive.
 - **The skill belongs to the person.** It stays with the person when the person changes to another business of the same craft.
 - **Effects:** a higher skill makes production faster. A skilled person wants a higher wage and prefers a job in the craft. Later, a skilled person wants a better home (this needs house quality).
 - **Levers of the family, all at the business level:**
@@ -104,9 +105,9 @@ Define the people of the city: where they live, where they work, what they buy, 
   - A master at the business: apprentices learn faster.
   - Guild relations (see [guilds](../guilds/README.md)).
 - **The panel shows the workforce as numbers,** for example 3 masters, 5 journeymen, and 12 apprentices. Each person still shows the rank when the player selects the person.
-- No locks and no personal preferences for tasks, so specialization never blocks a production chain.
+- No personal preferences for tasks, so specialization never blocks a production chain.
 
-**Reasons:** training and locking individual workers becomes tedious. Workers who are specialized and have personal preferences can block a production chain (a common problem in games such as Dwarf Fortress). With this revision, the decisions of the family still change the skill of the workforce.
+**Reasons:** training individual workers becomes tedious. Workers who are specialized and have personal preferences can block a production chain (a common problem in games such as Dwarf Fortress). Instead, good wages and good workplaces keep workers, and workers who stay become skilled.
 
 **Replaces:** the earlier direction (skill for each role, carting skill, locks that train specialists).
 

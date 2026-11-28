@@ -34,7 +34,7 @@ Define how people and carts move through the city, how roads form and change, an
 
 - **The seller delivers.** A worker of the selling business takes the goods to the buyer with a cart, and returns. This is what players expect from online shopping: the order comes to the buyer, and the buyer pays for the delivery.
 - **The buyer pays a delivery fee** that grows with the travel time from the seller to the buyer.
-- **Carriers come from the seller's workers.** Delivering is one of the roles of a business. The business puts workers on it automatically, and the player can set a minimum number of delivery workers (see role targets in [businesses](../businesses/README.md)).
+- **Carriers come from the seller's workers.** Delivering is one of the roles of a business. The business puts workers on it automatically, and the player can lock workers into it or out of it (see [businesses](../businesses/README.md)).
 - **A worker can do only a limited number of trips in a day.** Customers far away need more delivery workers, so fewer workers produce.
 - **Effect:** distance between businesses in a supply chain costs money (the delivery fee) and production (workers on the road). This gives families a reason to place their supply chains close together and to build roads.
 - Carts and people choose the route with the lowest travel time.
@@ -126,7 +126,7 @@ V0 has one tier of built road. A paved road tier comes later, together with cong
 
 ### Allocation of delivery workers
 
-**Proposed.** The automatic role assignment (see [businesses](../businesses/README.md)) puts enough workers on delivering for the orders that wait. Accepted orders come first, so a business never refuses an accepted order because all its workers produce. The assignment can change during the day. A role target that the player sets is filled first.
+**Proposed.** The automatic role assignment (see [businesses](../businesses/README.md)) puts enough workers on delivering for the orders that wait. Accepted orders come first, so a business never refuses an accepted order because all its workers produce. The assignment can change during the day. Workers that the player locks keep their role.
 
 **Reasons:** automatic by default, with control for players who want it. The player sees the effect in the building panel: each worker by name, with the current role.
 

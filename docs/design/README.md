@@ -33,7 +33,7 @@ The game combines:
 - **Cart:** a simulated agent that moves goods between businesses.
 - **Desire path, track, road:** lines that people and carts travel on. Desire paths and tracks form from traffic. Families build roads.
 - **External merchant:** a business of an external AI family that imports and exports goods at the map edge.
-- **Coins:** the only currency. It is generic, not a historical currency.
+- **Coins:** the only currency. It is generic, not a historical currency. Coins are also the only resource: there is no second currency. Administration, the capacity for manual control, is bought with coins (see [families](families/README.md)).
 - **V0:** the first prototype. **V1:** the first version after V0.
 
 ## 3. Design pillars
@@ -44,7 +44,7 @@ The game combines:
 2. **The economy is visible.** Goods move on carts and people walk to work. The player sees the result of each business decision.
 3. **The city is the result of player decisions.** It is not a backdrop.
 4. **Families depend on each other and compete.** A family can depend on a rival's timber and compete with it in furniture at the same time.
-5. **Detail without micromanagement.** Automation is the default, and it does not hide the simulation. The player manages businesses and the family, not individual people. People are visible, but the player does not manage them (see [population](population/README.md)).
+5. **Detail without micromanagement.** Automation is the default, and it does not hide the simulation. Automation is less efficient than good manual control, but it never collapses. Manual control costs administration, which the family buys with money, so micromanagement helps a small family and does not scale (see [families](families/README.md)). People are visible, but the player does not need to manage them (see [population](population/README.md)).
 6. **A calm pace.** The game is real time, but pausing is a normal way to play. Players can pause, talk, plan, place buildings, and change settings before they unpause (see [time-and-pace](time-and-pace/README.md)).
 7. **Historical inspiration, not historical accuracy.** Interesting mechanics come first.
 
@@ -79,6 +79,8 @@ A player should be able to look at the city and say:
 9. **Compete:** respond to rival investments, prices, and trade relations.
 10. **Influence:** build economic, social, and later political power.
 
+The actions of a family and the loop of the player at different time scales: see [player-actions](player-actions/README.md).
+
 ## 6. Versions
 
 ### 6.1 V0
@@ -90,7 +92,7 @@ A player should be able to look at the city and say:
 - Two production chains: grain → flour → bread, and logs → timber → furniture. Grain and logs are imported ([economy](economy/README.md)).
 - One external merchant ([trade](trade/README.md)).
 - Business ownership, and purchase and sale of businesses ([businesses](businesses/README.md)).
-- Worker roles inside businesses, with automatic assignment. **Proposed:** role targets for each business instead of locks on individual workers ([businesses](businesses/README.md)).
+- Worker roles inside businesses, with automatic assignment and player locks ([businesses](businesses/README.md)).
 - Construction sites that buy goods and pay for labor, and a monthly land tax ([businesses](businesses/README.md)).
 - Housing as a business. People who choose homes and jobs, earn wages, buy goods, arrive, and leave ([population](population/README.md)).
 - Simulated people with a daily schedule ([population](population/README.md)).
@@ -105,6 +107,7 @@ A player should be able to look at the city and say:
 
 - Shops and market stalls as a business type ([population](population/README.md)).
 - Farms with fields that the player draws ([economy](economy/README.md)).
+- Administration: manual control (overrides and locks) costs administration, which counting houses produce ([families](families/README.md)).
 
 ### 6.3 Not in V0
 
@@ -125,8 +128,9 @@ A player should be able to look at the city and say:
 ## 7. Document tree
 
 Game mechanics:
+- [player-actions](player-actions/README.md): every V0 action of a family, who does it (player, automation, or AI), and the player loop.
 - [time-and-pace](time-and-pace/README.md): real time, day length, calendar, pause, and game speed.
-- [families](families/README.md): the family as the player, AI families, multiplayer structure, disconnection, and AI takeover.
+- [families](families/README.md): the family as the player, AI families, multiplayer structure, disconnection, AI takeover, administration, and family members.
 - [city-and-placement](city-and-placement/README.md): the shared city, zones of control, building placement, footprints, and building states.
 - [initial-map](initial-map/README.md): the V0 map and its starting village.
 - [roads-and-transport](roads-and-transport/README.md): roads, desire paths, tracks, deliveries and delivery fees, road ownership, and maintenance.

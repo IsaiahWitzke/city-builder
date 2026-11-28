@@ -1,0 +1,46 @@
+[66322:11998085:1127/200916.683192:INFO:components/enterprise/browser/controller/chrome_browser_cloud_management_controller.cc:247] No machine level policy manager exists.
+[66327:11998168:1127/200916.849721:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998288:1127/200916.849984:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998168:1127/200916.853863:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998288:1127/200916.854325:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998168:1127/200916.858567:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998288:1127/200916.858655:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998168:1127/200916.858791:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998288:1127/200916.858826:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+Trying to load the allocator multiple times. This is *not* supported.
+[66327:11998168:1127/200916.890221:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998288:1127/200916.890269:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998168:1127/200916.890636:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998288:1127/200916.894869:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998168:1127/200916.895243:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998288:1127/200916.895284:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66322:11998085:1127/200917.397315:WARNING:chrome/browser/extensions/forced_extensions/force_installed_metrics.cc:544] All forced extensions seem to be installed
+[66322:11998085:1127/200917.512521:INFO:CONSOLE:74] "[LaunchDarkly] Cannot make HTTP requests in this environment. Please see https://docs.launchdarkly.com/sdk/client-side/javascript#initialize-the-client for instructions on SDK initialization.", source: chrome-extension://mobhfbcgjoleoljhpkkdhopdiemlocka/assets/login-D-A4vNzI.js (74)
+[66322:11998085:1127/200917.513000:INFO:CONSOLE:74] "[LaunchDarkly] Cannot make HTTP requests in this environment. Please see https://docs.launchdarkly.com/sdk/client-side/javascript#initialize-the-client for instructions on SDK initialization.", source: chrome-extension://mobhfbcgjoleoljhpkkdhopdiemlocka/assets/login-D-A4vNzI.js (74)
+[66327:11998168:1127/200918.112067:ERROR:gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x12400b98400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[66327:11998168:1127/200918.118505:ERROR:gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x12400b98400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[66327:11998168:1127/200918.118738:ERROR:gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x12400b98400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[66327:11998168:1127/200918.119584:ERROR:gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x12400b98400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[66327:11998168:1127/200919.061955:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998288:1127/200919.062088:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998168:1127/200919.072811:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998288:1127/200919.072854:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998168:1127/200919.217074:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998288:1127/200919.217130:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998168:1127/200919.383387:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998288:1127/200919.383483:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998168:1127/200920.562128:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998288:1127/200920.562198:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998168:1127/200920.567100:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998288:1127/200920.567519:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66322:11998085:1127/200920.578017:INFO:CONSOLE:0] "[.WebGL-0x12400b98400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: file:///Users/iw/repos/city-builder/prototypes/beam/index.html?hideGui=1&view=house&footHouses=all (0)
+[66322:11998085:1127/200920.578040:INFO:CONSOLE:0] "[.WebGL-0x12400b98400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: file:///Users/iw/repos/city-builder/prototypes/beam/index.html?hideGui=1&view=house&footHouses=all (0)
+[66322:11998085:1127/200920.578053:INFO:CONSOLE:0] "[.WebGL-0x12400b98400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: file:///Users/iw/repos/city-builder/prototypes/beam/index.html?hideGui=1&view=house&footHouses=all (0)
+[66322:11998085:1127/200920.578064:INFO:CONSOLE:0] "[.WebGL-0x12400b98400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)", source: file:///Users/iw/repos/city-builder/prototypes/beam/index.html?hideGui=1&view=house&footHouses=all (0)
+[66327:11998168:1127/200921.754598:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998288:1127/200921.754659:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998168:1127/200921.755627:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[66327:11998288:1127/200921.755670:ERROR:ui/display/mac/cv_display_link_mac.mm:191] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+350757 bytes written to file /tmp/foot-all.png
+[66328:11998225:1127/200922.239246:WARNING:net/extras/sqlite/sqlite_persistent_store_backend_base.cc:182] Failed to post task from FlushAndNotifyInBackground@net/extras/sqlite/sqlite_persistent_store_backend_base.cc:232 to client_task_runner_.
+[66328:11998225:1127/200922.239437:WARNING:net/extras/sqlite/sqlite_persistent_store_backend_base.cc:182] Failed to post task from FlushAndNotifyInBackground@net/extras/sqlite/sqlite_persistent_store_backend_base.cc:232 to client_task_runner_.

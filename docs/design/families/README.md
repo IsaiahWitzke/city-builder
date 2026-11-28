@@ -1,6 +1,6 @@
 # Families
 
-**Status:** Decided for V0 structure. Setup, AI takeover timing, relations, specialization, and negative treasury are Proposed.
+**Status:** Decided for V0 structure and for the direction of administration (V1). Setup, AI takeover timing, relations, specialization, family members, sources of administration, costs of control, and negative treasury are Proposed.
 **Parent:** [Game Design](../README.md).
 **Source:** [design-exploration.md](../design-exploration.md), sections 3, 7.4, 9 (ambitions), 10, and 14 (Multiplayer, Time and Simulation).
 **Technology:** [ai-families](../../tech/ai-families/README.md), [client-server](../../tech/client-server/README.md).
@@ -46,6 +46,17 @@ Define the family, which is what the player controls, and how human and AI famil
 ### Goals
 
 - There is no formal winner or loser. Families choose their own ambitions (see [Game Design](../README.md), section 4).
+
+### Administration
+
+**Decided direction. V1, not in V0.** In V0, manual control is free. "Administration" is a working name.
+- Administration is the family's capacity for manual control.
+- **Money is the only resource.** A family gets more administration only with money. There is no second currency.
+- **Upkeep while active:** a manual control uses administration for as long as it is active. A change itself costs nothing, so a player can pause and adjust freely (see [time-and-pace](../time-and-pace/README.md)).
+- **Levels:** family-wide policies cost little. Overrides for one business cost more: a manual price, wage, or supplier, or a lock on a worker (see [businesses](../businesses/README.md)).
+- **No actions on individual people** other than a lock into a role (see [population](../population/README.md)).
+- **Diseconomies of scale:** it is economically infeasible to micromanage every business of a large family. Micromanagement helps at the start. It is not the goal.
+- Without administration, businesses run on automation. Automation is less efficient, but it never collapses (see [businesses](../businesses/README.md)).
 
 ## Proposals
 
@@ -110,6 +121,29 @@ Define the family, which is what the player controls, and how human and AI famil
 
 **Alternatives:** no family members (V0); members as names only, with no effect.
 
+### Sources of administration
+
+**Proposed.**
+- **Base:** the family head gives a small amount for free, so a new family can fully control its first few businesses. Later, each family member adds a little (see "Family members").
+- **Counting house:** a business type that produces administration for its owner family. Its workers are clerks and bookkeepers. They come from the population and get a wage, as other workers do. The counting house pays land tax.
+- **Smaller returns:** each additional clerk gives less administration than the clerk before, because more clerks need more coordination. Playtests decide the curve.
+
+**Reasons:** administration becomes wages and land tax, so money stays the only resource. A counting house is visible in the city, and its clerks compete with other businesses for workers.
+
+**Historical basis:** Italian merchant houses kept a counting room with bookkeepers. The account books and letters of Francesco Datini, a merchant of Prato (14th century), still exist.
+
+**Alternatives:**
+- Clerks with no building; a monthly payment for administration with no workers.
+- A steward's office that halves the upkeep of the businesses in its area. Not chosen: one building type keeps administration simple.
+
+### Costs of control
+
+**Proposed.** The upkeep of each active control:
+1. **Family policy (low):** for example "target bread price 2.0 at all my bakeries" or "pay 10% above the town average". The upkeep grows only a little with the number of businesses that the policy covers.
+2. **Business override (higher):** a manual price, wage, or supplier, or a lock on a worker, in one business.
+
+Playtests decide the numbers. If the upkeep becomes larger than the capacity (for example, a counting house closes), the newest controls stop first, and the businesses go back to automation.
+
 ### Negative treasury
 
 **Proposed for V0.**
@@ -126,3 +160,4 @@ Define the family, which is what the player controls, and how human and AI famil
 - Do AI families have personalities or difficulty levels? See [ai-families](../../tech/ai-families/README.md).
 - A family can place one house between a rival's houses to stop a merge. Is that good rivalry, or griefing that needs a rule?
 - Family members: do they have traits? What happens when a family has no heir?
+- Does the political influence in [politics-and-rivalry](../politics-and-rivalry/README.md) conflict with "money is the only resource"?

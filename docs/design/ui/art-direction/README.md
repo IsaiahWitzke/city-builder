@@ -24,12 +24,12 @@ All options show the same building (Riverside Sawmill) with the same numbers.
 - **C2. Live routes:** each delivery worker as a token on a road to its customer, so the player sees how far each one is.
 - **D. In the world:** a very small card, and the information in the 3D scene.
 - **E. Combined:** B for the glance, C1 when the player opens "Deliver", the ledger for the numbers, and D in the world.
-- **F. Factory floor:** a floor plan (log yard, saw floor, timber yard) with every worker as a named circle at its station, and delivery workers on road lanes. The sawmill assigns roles automatically. The prototype also shows locks and skill stars for each worker. Role targets now replace locks, and skill is shown as numbers for the workforce (see [businesses](../../businesses/README.md) and [population](../../population/README.md)).
+- **F. Factory floor:** a floor plan (log yard, saw floor, timber yard) with every worker as a named circle at its station, and delivery workers on road lanes. The sawmill assigns roles automatically, and the player can lock a worker into a role. The prototype also shows skill stars for each worker. Skill is now shown as numbers for the workforce (see [population](../../population/README.md)).
 
 ## Feedback so far
 
 - **Decided:** the building panel shows every worker individually, by name and with the current role, for example "Tom bakes, Jeff delivers".
-- **Preferred:** option F, a floor plan of the business with every worker at its station. The lock in option F is replaced by role targets (see [businesses](../../businesses/README.md)).
+- **Preferred:** option F, a floor plan of the business with every worker at its station. The player can lock workers into roles there (see roles in [businesses](../../businesses/README.md)).
 - **Liked:** option C1, the day timeline for each worker.
 
 ## Open questions

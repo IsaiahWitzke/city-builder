@@ -2,7 +2,7 @@
 
 **Status:** Stub.
 **Parent:** [Technical Architecture](../README.md).
-**Design:** [families](../../design/families/README.md), [businesses](../../design/businesses/README.md).
+**Design:** [families](../../design/families/README.md), [businesses](../../design/businesses/README.md), [player-actions](../../design/player-actions/README.md) (the actions, and the same information as a human family).
 
 ## Purpose
 

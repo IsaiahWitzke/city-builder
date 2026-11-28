@@ -1,17 +1,5 @@
 (function () {
-  const noise = /* glsl */ `
-float hash3(vec3 p) {
-  p = fract(p * 0.3183099 + 0.1);
-  p *= 17.0;
-  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
-}
-float noise3(vec3 x) {
-  vec3 i = floor(x);
-  vec3 f = fract(x);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(hash3(i), hash3(i + vec3(1, 0, 0)), f.x), mix(hash3(i + vec3(0, 1, 0)), hash3(i + vec3(1, 1, 0)), f.x), f.y),
-             mix(mix(hash3(i + vec3(0, 0, 1)), hash3(i + vec3(1, 0, 1)), f.x), mix(hash3(i + vec3(0, 1, 1)), hash3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
-}`;
+  const noise = globalThis.GLSL_NOISE;
 
   // Post-process: a line where depth or normal changes quickly. Noise moves the sample position first, so
   // the lines wiggle.
@@ -40,6 +28,7 @@ uniform vec3 lineColor;
 uniform mat4 cameraProjectionInverse;
 uniform mat4 cameraWorld;
 uniform float worldSpace;
+uniform vec2 lineFade;
 varying vec2 vUv;
 ${noise}
 vec3 worldAt(vec2 uv, float depth) {
@@ -67,21 +56,23 @@ vec3 noiseSeed() {
 float depthAt(vec2 uv) {
   return -perspectiveDepthToViewZ(texture2D(tDepth, uv).x, cameraNear, cameraFar);
 }
-vec3 normalAt(vec2 uv) {
-  return texture2D(tNormal, uv).xyz * 2.0 - 1.0;
-}
+// A surface with alpha 0 in the normal pass (the wheat) draws no lines, but still hides the lines behind it:
+// an edge counts only if its nearer side has alpha 1.
 float edge(vec2 uv, float width) {
   vec2 px = width * 0.5 / resolution;
   float d0 = depthAt(uv);
-  vec3 n0 = normalAt(uv);
+  vec4 s0 = texture2D(tNormal, uv);
+  vec3 n0 = s0.xyz * 2.0 - 1.0;
   float e = 0.0;
   for (int i = 0; i < 8; i++) {
     float a = float(i) * 0.7853982;
     vec2 o = vec2(cos(a), sin(a)) * px;
     float d = depthAt(uv + o);
-    vec3 n = normalAt(uv + o);
-    e = max(e, smoothstep(depthThreshold, depthThreshold * 1.5, abs(d - d0) / min(d, d0)));
-    e = max(e, smoothstep(creaseThreshold, creaseThreshold * 1.3, 1.0 - dot(n, n0)));
+    vec4 s = texture2D(tNormal, uv + o);
+    vec3 n = s.xyz * 2.0 - 1.0;
+    float fade = (1.0 - smoothstep(lineFade.x, lineFade.y, min(d, d0))) * step(0.5, d < d0 ? s.a : s0.a);
+    e = max(e, fade * smoothstep(depthThreshold, depthThreshold * 1.5, abs(d - d0) / min(d, d0)));
+    e = max(e, fade * smoothstep(creaseThreshold, creaseThreshold * 1.3, 1.0 - dot(n, n0)));
   }
   return e;
 }
