@@ -11,21 +11,28 @@
   const midId = (a, b) => `m${G.edgeKey(a, b)}`;
 
   // The kind is the low 4 bits of a key (the family is the rest): 0 to 4 are houses, 5 a path, 6 a barn, 7 a wheat
-  // field, 8 a pine tree, 9 a blocky tree, 10 a lumber camp.
+  // field, 8 a pine tree, 9 a blocky tree, 10 to 14 the industries: a lumber camp, a sawmill, a furniture shop, a windmill,
+  // a bakery.
   const PATH = 5;
   const BARN = 6;
   const FIELD = 7;
   const PINE = 8;
   const BLOCKY = 9;
   const LUMBER = 10;
+  const SAWMILL = 11;
+  const SHOP = 12;
+  const MILL = 13;
+  const BAKERY = 14;
+  // The number of props of each industry, on the free points next to it.
+  const INDUSTRY_PROPS = { [LUMBER]: 3, [SAWMILL]: 3, [SHOP]: 2, [MILL]: 2, [BAKERY]: 2 };
   const kindOf = (key) => key & 15;
   const isField = (key) => key !== null && kindOf(key) === FIELD;
   const isPath = (key) => key !== null && kindOf(key) === PATH;
   const isTree = (key) => key !== null && (kindOf(key) === PINE || kindOf(key) === BLOCKY);
-  const isCamp = (key) => key !== null && kindOf(key) === LUMBER;
-  // The board as the buildings see it: field, path, tree, and lumber camp points are empty (a camp is an open shed,
-  // with no walls of the town kit).
-  const solid = (board) => ({ grid: board.grid, key: (p) => { const k = board.key(p); return isField(k) || isPath(k) || isTree(k) || isCamp(k) ? null : k; } });
+  const isIndustry = (key) => key !== null && kindOf(key) in INDUSTRY_PROPS;
+  // The board as the buildings see it: field, path, tree, and industry points are empty (an industry is built on its
+  // own, from the wall pieces of the town kit).
+  const solid = (board) => ({ grid: board.grid, key: (p) => { const k = board.key(p); return isField(k) || isPath(k) || isTree(k) || isIndustry(k) ? null : k; } });
 
   function classify(g, members) {
     const terrace = { model: 'terrace', sides: new Map() };
@@ -219,6 +226,95 @@
     return { grid: g, plan: P, walls, parties, quarters, faces: faces(walls), joints: joints(walls), ridges: ridgeList };
   }
 
+  // Inset and turn, on the records of build (grid units). Each open side of a building moves `inset` in from its grid
+  // line, and each outline vertex goes to where its 2 moved sides meet. Where an outside wall ends at a party wall, its
+  // end slides along the party wall line, so joined buildings still meet on the line. Then a building with no party
+  // wall turns about the middle of its outline by a random angle up to `turn` (radians), less if a wall vertex would
+  // come closer than `margin` to the edge of the squares of its points. With inset 0 and turn 0 nothing moves.
+  function inset(town, { inset: d = 0, turn = 0, seed = 0, margin = 0 } = {}) {
+    const g = town.grid;
+    const moves = new Map();
+    const setMove = (w, end, m) => moves.set(w, { ...(moves.get(w) ?? { a: [0, 0], b: [0, 0] }), [end]: m });
+    const off = (n) => [-n[0] * d, -n[1] * d];
+    for (const j of town.joints) {
+      let m;
+      if (j.halves.length === 2) {
+        const [n1, n2] = j.halves.map((h) => h.wall.n);
+        m = Math.abs(dot(n1, n2)) > 0.5 ? off(n1) : off([n1[0] + n2[0], n1[1] + n2[1]]);
+      } else {
+        const w = j.halves[0].wall;
+        const ps = town.parties.filter((p) => p.cell === w.cell && p.owners.includes(w.owner));
+        m = !ps.length || ps.some((p) => Math.abs(dot(unit(sub(p.b, p.a)), w.n)) > 0.5) ? off(w.n) : [0, 0];
+      }
+      j.halves.forEach((h) => setMove(h.wall, j.center ? 'b' : 'a', m));
+    }
+    const moved = (w, end) => {
+      const m = moves.get(w)?.[end] ?? [0, 0];
+      return [w[end][0] + m[0], w[end][1] + m[1]];
+    };
+    let walls = town.walls.map((w) => ({ ...w, a: moved(w, 'a'), b: moved(w, 'b') }));
+    const inCell = new Map();
+    const atMid = new Map();
+    for (const w of walls) {
+      const key = `${w.owner}|${w.cell}`;
+      inCell.set(key, [...(inCell.get(key) ?? []), w]);
+      atMid.set(`${w.owner}|${w.aId}`, w.a);
+    }
+    const centerOf = (owner, cell, filled) => {
+      const ws = inCell.get(`${owner}|${cell}`);
+      return ws ? (ws.find((w) => w.filled === filled) ?? ws[0]).b : null;
+    };
+    const parties = town.parties.map((p) => {
+      const dir = unit(sub(p.b, p.a));
+      const ends = p.owners.map((o, k) => centerOf(o, p.cell, g.cells[p.cell][(p.edge + k) % 4])).filter(Boolean);
+      const along = ends.find((e) => {
+        const v = sub(e, p.b);
+        return len(v) > 1e-12 && Math.abs(v[0] * dir[1] - v[1] * dir[0]) < 1e-9;
+      });
+      return along ? { ...p, b: along } : p;
+    });
+    const partyCenter = new Map();
+    parties.forEach((p) => p.owners.forEach((o) => partyCenter.set(`${o}|${p.cell}`, p.b)));
+    let quarters = town.quarters.map((q) => {
+      const mids = (i) => atMid.get(`${q.owner}|${q.ids[i]}`) ?? q.points[i];
+      const center = centerOf(q.owner, q.cell, g.cells[q.cell][q.k]) ?? partyCenter.get(`${q.owner}|${q.cell}`) ?? q.points[2];
+      return { ...q, points: [q.points[0], mids(1), center, mids(3)] };
+    });
+
+    const joined = new Set(town.parties.flatMap((p) => p.owners));
+    const R = (t, v) => [v[0] * Math.cos(t) - v[1] * Math.sin(t), v[0] * Math.sin(t) + v[1] * Math.cos(t)];
+    const turns = town.plan.buildings.map((b) => {
+      if (!turn || joined.has(b.id)) return null;
+      const vs = walls.filter((w) => w.owner === b.id).flatMap((w) => [w.a, w.b]);
+      if (!vs.length) return null;
+      const [xs, zs] = [vs.map((v) => v[0]), vs.map((v) => v[1])];
+      const c = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
+      const squares = b.points.map((p) => g.points[p]);
+      const inside = (q) => squares.some(([x, z]) => Math.abs(q[0] - x) <= 0.5 + 1e-9 && Math.abs(q[1] - z) <= 0.5 + 1e-9);
+      const corners = [[0, 0], [margin, margin], [margin, -margin], [-margin, margin], [-margin, -margin]];
+      const fits = (t) => vs.every((v) => {
+        const r = R(t, sub(v, c));
+        return corners.every(([dx, dz]) => inside([c[0] + r[0] + dx, c[1] + r[1] + dz]));
+      });
+      let t = (2 * hash(seed, b.first, 31) - 1) * turn;
+      for (let i = 0; i < 40 && !fits(t); i++) t *= 0.85;
+      return fits(t) ? { c, t } : null;
+    });
+    const rot = (owner, v) => {
+      const T = turns[owner];
+      if (!T) return v;
+      const r = R(T.t, sub(v, T.c));
+      return [T.c[0] + r[0], T.c[1] + r[1]];
+    };
+    walls = walls.map((w) => (turns[w.owner] ? { ...w, a: rot(w.owner, w.a), b: rot(w.owner, w.b), n: R(turns[w.owner].t, w.n) } : w));
+    walls.forEach((w) => (w.length = len(sub(w.b, w.a))));
+    quarters = quarters.map((q) => (turns[q.owner] ? { ...q, points: q.points.map((v) => rot(q.owner, v)) } : q));
+    const pointOf = new Map();
+    quarters.forEach((q) => q.ids.forEach((id, i) => pointOf.set(`${q.owner}|${id}`, q.points[i])));
+    const ridgeList = town.ridges.map((r) => ({ ...r, a: pointOf.get(`${r.owner}|${r.ids[0]}`) ?? r.a, b: pointOf.get(`${r.owner}|${r.ids[1]}`) ?? r.b }));
+    return { ...town, walls, parties, quarters, faces: faces(walls), joints: joints(walls), ridges: ridgeList, turns: turns.map((T) => T?.t ?? 0) };
+  }
+
   // Wheat fields: connected field points with the same key.
   function fields(board) {
     const g = board.grid;
@@ -279,9 +375,21 @@
     return board.grid.points.map((_, p) => p).filter((p) => isTree(board.key(p))).map((p) => ({ p, kind: kindOf(board.key(p)) }));
   }
 
-  // Lumber camps: each lumber camp point.
-  function camps(board) {
-    return board.grid.points.map((_, p) => p).filter((p) => isCamp(board.key(p)));
+  // Industries: each industry point, its kind, its front (the neighbor it faces: a path point, else a free point next
+  // to a path, else a free point, else any neighbor; ties from the hash of the point), and its props (the free
+  // neighbors other than the front, in neighbor order, as many as the kind has props).
+  function industries(board) {
+    const g = board.grid;
+    const free = (q) => G.fillable(g, q) && board.key(q) === null;
+    const rank = (q) => (isPath(board.key(q)) ? 0 : free(q) && g.neighbors[q].some((r) => isPath(board.key(r))) ? 1 : free(q) ? 2 : 3);
+    return g.points.map((_, p) => p).filter((p) => isIndustry(board.key(p))).map((p) => {
+      const kind = kindOf(board.key(p));
+      const best = Math.min(...g.neighbors[p].map(rank));
+      const options = g.neighbors[p].filter((q) => rank(q) === best);
+      const front = options[Math.floor(hash(p, 51) * options.length)];
+      const props = g.neighbors[p].filter((q) => q !== front && free(q)).slice(0, INDUSTRY_PROPS[kind]);
+      return { p, kind, front, props };
+    });
   }
 
   // An outside face: the 2 wall halves of a building across one grid edge from a filled point to an empty one.
@@ -318,7 +426,7 @@
       for (const halves of groups) {
         const bend = halves.length === 2 ? 180 - Math.acos(Math.max(-1, Math.min(1, dot(halves[0].dir, halves[1].dir)))) * 180 / Math.PI : 0;
         const kind = halves.length === 1 ? 'end' : bend > 45 ? 'corner' : 'straight';
-        out.push({ ...j, halves, bend, kind });
+        out.push({ ...j, at: j.center ? halves[0].wall.b : halves[0].wall.a, halves, bend, kind });
       }
     }
     return out;
@@ -358,14 +466,18 @@
   // maxWindows 2: a face with room for 2 frames and a gap gets a second window of the same type in 1 of 2 cases.
   // doorClear: the clear room at each side of a door (default: clear). windowChance: a number, or a function of the
   // building. prefer(face): the door goes on a preferred face when one is wide enough (for example a face toward a path).
-  function props(town, { unit: u, seed, windowChance, doors, clear = 0.22, doorClear = clear, frame = 0.2, trim = 0.09, maxWindows = 1, gap = 0.3, prefer = null }) {
+  // avoid(face): no door on such a face when another face is wide enough (for example a face toward the props of an
+  // industry).
+  function props(town, { unit: u, seed, windowChance, doors, clear = 0.22, doorClear = clear, frame = 0.2, trim = 0.09, maxWindows = 1, gap = 0.3, prefer = null, avoid = null }) {
     const out = [];
     const types = Object.entries(globalThis.HOUSEGEN.WINDOW_TYPES);
     for (const b of town.plan.buildings) {
       const list = town.faces.filter((f) => f.owner === b.id).sort((x, y) => (x.id < y.id ? -1 : 1));
       const room = (f, c = clear) => 2 * (f.half * u - c);
       const door = doors[b.id];
-      const fits = list.filter((f) => room(f, doorClear) >= door.width + 2 * frame);
+      const wide = list.filter((f) => room(f, doorClear) >= door.width + 2 * frame);
+      const clearOf = avoid ? wide.filter((f) => !avoid(f)) : wide;
+      const fits = clearOf.length ? clearOf : wide;
       const preferred = prefer ? fits.filter(prefer) : [];
       const pool = preferred.length ? preferred : fits;
       const doorFace = pool.length ? pool[Math.floor(hash(seed, b.first, 1) * pool.length)] : null;
@@ -487,11 +599,8 @@
   // 2-wide strips and 1-wide rows with different keys (the demo of scenes.rs without the blobs), some strips as
   // barns, and 3 wheat fields. A strip that bends at a point where 3 or 5 cells meet can become a terrace; the demo
   // removes those.
-  // gridKind: 'square' (22 × 22), 'warped' (the same grid bent by warp = { amount, scale }), or 'townscaper'.
-  function demo(gridKind, gridSeed, townSeed, warp = { amount: 0.4, scale: 10 }) {
-    const grid = gridKind === 'square' ? G.square(22)
-      : gridKind === 'warped' ? G.warped(22, gridSeed, warp.amount, warp.scale) : G.townscaper(6, 2.0, gridSeed, 60);
-    const board = G.board(grid);
+  function demo(townSeed) {
+    const board = G.board(G.square(22));
     const rng = G.lcg(BigInt(townSeed) * 31n + 7n);
     const withKind = (key, kind) => (key & ~15) | kind;
     for (let i = 0; i < 10; i++) fillStrip(board, rng, i % 4 === 1 ? withKind(KEYS[i % KEYS.length], BARN) : KEYS[i % KEYS.length], 1 + rng.below(5));
@@ -518,20 +627,57 @@
     return board;
   }
 
-  // 9 houses of 1 point each (1 × 1 unit), 4 units apart, with different keys (so different styles), paths in a '#'
-  // between them, and trees (from a fixed seed): the paths cut the board into 9 blocks; a block gets a grove of 3 to 8
-  // connected points (6 in 10) or 1 or 2 single trees, about 6 in 10 of them pines. No tree stands on a path, a house,
-  // or a point next to a house, so the doors and their branch paths stay clear.
+  // 8 houses of 1 point each (1 × 1 unit), a farm, and the 5 industries, with different keys (so different styles), paths
+  // in a '#' between them, and trees (from a fixed seed). The houses are 4 units apart. The farm, in the bottom-right
+  // block: a 1-point barn in family 0 (red) where the ninth house was, and a wheat field of 5 points on its far side. The
+  // industries stand by chain, each with its front on a path: the logs chain down the left column, each beside a house
+  // (the lumber camp beside a grove at the back, the sawmill, the furniture shop at the front), and the windmill in the
+  // farm block beside the barn, facing west, so its sails (on the right gable) face the camera, and the bakery in the
+  // middle block in front of the middle house, facing the camera, with its oven on the east side. The paths cut the board
+  // into 9 blocks; a block gets a grove of 3 to 8 connected points (6 in 10, and always 8 in the block of a lumber camp,
+  // from the open point nearest the camp) or 1 or 2 single trees, about 6 in 10 of them pines. No tree stands on a path,
+  // a building, or a point next to a building or industry, so the doors, the props, and the branch paths stay clear, and
+  // no tree closes off an empty point next to one from the paths.
   function units() {
     const size = 15;
     const board = G.board(G.square(size));
     [3, 7, 11].forEach((j, r) => [3, 7, 11].forEach((i, c) => board.set(j * size + i, KEYS[(r * 3 + c) % KEYS.length] + 16 * r)));
+    board.set(11 * size + 11, BARN);
+    [[12, 12], [13, 12], [11, 13], [12, 13], [13, 13]].forEach(([i, j]) => board.set(j * size + i, FIELD));
+    [[4, 2, LUMBER], [2, 8, SAWMILL], [4, 13, SHOP], [10, 12, MILL], [7, 8, BAKERY]].forEach(([i, j, kind]) => board.set(j * size + i, kind));
     for (let k = 1; k <= 13; k++) [5, 9].forEach((m) => [m * size + k, k * size + m].forEach((p) => board.set(p, PATH)));
     const g = board.grid;
     const rng = G.lcg(97n);
-    const house = (p) => board.key(p) !== null && kindOf(board.key(p)) < PATH;
-    const free = (p) => G.fillable(g, p) && board.key(p) === null && !g.neighbors[p].some(house);
+    const house = (p) => board.key(p) !== null && (kindOf(board.key(p)) < PATH || kindOf(board.key(p)) === BARN || isIndustry(board.key(p)));
+    const tried = new Set();
+    const free = (p) => !tried.has(p) && G.fillable(g, p) && board.key(p) === null && !g.neighbors[p].some(house);
     const tree = () => (rng.next() < 0.6 ? PINE : BLOCKY);
+    const empty = (p) => G.fillable(g, p) && board.key(p) === null;
+    const reached = () => {
+      const seen = new Set(g.points.map((_, p) => p).filter((p) => isPath(board.key(p))));
+      const queue = [...seen];
+      while (queue.length) {
+        for (const q of g.neighbors[queue.pop()]) {
+          if (!seen.has(q) && empty(q)) {
+            seen.add(q);
+            queue.push(q);
+          }
+        }
+      }
+      return seen;
+    };
+    const before = reached();
+    const sealed = () => {
+      const seen = reached();
+      return g.points.some((_, p) => empty(p) && before.has(p) && !seen.has(p) && g.neighbors[p].some(house));
+    };
+    const plant = (p) => {
+      tried.add(p);
+      board.set(p, tree());
+      if (!sealed()) return true;
+      board.set(p, null);
+      return false;
+    };
     const spans = [[1, 4], [6, 8], [10, 13]];
     for (const [j0, j1] of spans) {
       for (const [i0, i1] of spans) {
@@ -539,22 +685,23 @@
         const open = [];
         for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (free(j * size + i)) open.push(j * size + i);
         if (!open.length) continue;
-        if (rng.next() < 0.6) {
-          const want = 3 + rng.below(6);
-          const grove = [open[rng.below(open.length)]];
-          board.set(grove[0], tree());
-          while (grove.length < want) {
+        const camp = g.points.findIndex((_, p) => inBlock(p) && kindOf(board.key(p) ?? 0) === LUMBER);
+        if (camp >= 0 || rng.next() < 0.6) {
+          const want = camp >= 0 ? 8 : 3 + rng.below(6);
+          const gap = (p) => Math.hypot(g.points[p][0] - g.points[camp][0], g.points[p][1] - g.points[camp][1]);
+          const start = camp >= 0 ? open.reduce((a, b) => (gap(b) < gap(a) ? b : a)) : open[rng.below(open.length)];
+          const grove = plant(start) ? [start] : [];
+          while (grove.length && grove.length < want) {
             const next = [...new Set(grove.flatMap((p) => g.neighbors[p]))].filter((q) => inBlock(q) && free(q));
             if (!next.length) break;
             const q = next[rng.below(next.length)];
-            board.set(q, tree());
-            grove.push(q);
+            if (plant(q)) grove.push(q);
           }
         } else {
           const count = 1 + rng.below(2);
           for (let k = 0; k < count; k++) {
             const left = open.filter(free);
-            if (left.length) board.set(left[rng.below(left.length)], tree());
+            if (left.length) plant(left[rng.below(left.length)]);
           }
         }
       }
@@ -562,5 +709,5 @@
     return board;
   }
 
-  globalThis.TOWN = { plan, build, fields, paths, people, trees, camps, props, placeOpenings, demo, test, units, hash, family, kindOf, isField, isPath, isTree, isCamp, KEYS, PATH, BARN, FIELD, PINE, BLOCKY, LUMBER };
+  globalThis.TOWN = { plan, build, inset, fields, paths, people, trees, industries, props, placeOpenings, demo, test, units, hash, family, kindOf, isField, isPath, isTree, isIndustry, KEYS, PATH, BARN, FIELD, PINE, BLOCKY, LUMBER, SAWMILL, SHOP, MILL, BAKERY, INDUSTRY_PROPS };
 })();

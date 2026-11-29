@@ -35,6 +35,7 @@
 <script src="grid.js"></script>
 <script src="town.js"></script>
 <script src="paths.js"></script>
+<script src="walk.js"></script>
 <script src="blob.js"></script>
 <script src="meeple.js"></script>
 <script src="woodpalette.js"></script>
@@ -49,7 +50,7 @@ import { MapControls } from 'three/addons/controls/MapControls.js';
 import { VertexNormalsHelper } from 'three/addons/helpers/VertexNormalsHelper.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { Pass } from 'three/addons/postprocessing/Pass.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import GUI from 'lil-gui';
@@ -81,7 +82,7 @@ const settings = {
   slateLines: true, slateLineStrength: 0.8, slateSideLine: 0.65, slateStrokes: 0.6, slateStrokeStrength: 1, slateStrokeLength: 0.45,
   slateStrokeWidth: 0.0025, slateTopRow: 1.25, slateBlotch: 0.06, slateBlotchScale: 9, slateEdgeLight: 0.18, slateEdgeWidth: 0.012,
   slateCracks: 0.15, slateCrackStrength: 0.48, capShade: 0.85, capMottle: 0.1, capScale: 7, capEdgeLight: 0.15, slateParallaxFade: 0.3,
-  barnPitch: 44, barnSag: 0.085, barnBoardWidth: 0.315, barnRough: 0.012, barnBarge: false, barnBargeColor: '#3b3f45', ridgeType: 'none', sills: false,
+  barnPitch: 44, barnBoardWidth: 0.315, barnRough: 0.012, ridgeType: 'none', sills: false,
   barnBoardVar: 0.09, barnLightBoards: 0.13, barnLightAmount: 0.25,
   lighting: 'lit', toneMapping: 'neutral', exposure: 1.8,
   ironColor: '#6a6968', strapLength: 0.54, strapWidth: 0.084, strapTip: 'flat', ironMode: 'quad', ironShadow: 0.47, handle: 'bar',
@@ -91,9 +92,9 @@ const settings = {
   family1: '#a8625a', family2: '#8a9a74', family3: '#c9a85a', family4: '#7d90a0', family5: '#b07a55', family6: '#6f9590',
   family7: '#8e7184', family8: '#d9d3c5',
   randomSeed: 1, randomCount: 12, clutterSeed: 1, clutterFlatFrame: true, clutterCompare: false, clutterGrain: 0.45, townClutter: true, townClutterDensity: 2, bench: 0,
-  townScene: 'unit', townGrid: 'square', townWalls: 'face', warpAmount: 0.4, warpScale: 10, gridSeed: 1, townSeed: 1, townUnit: 2.8, townPosts: 'alternate', postBend: 12, windowChance: 0.66,
+  townScene: 'unit', townSeed: 1, townInset: 0.3, townTurn: 6, townUnit: 2.8, townPosts: 'alternate', postBend: 12, windowChance: 0.66,
   townWallHeight: 2.2, townPostScale: 1.1, townPitchMin: 34, townRoofBevel: 0.04, townGableOverhang: 0.1, townDoorScale: 0.83, townFootChance: 0.4,
-  townHoles: 'stencil', townOverhang: 0.18, partyRise: 0.15, townFamily: 0, townBuild: 'house', townBarnHeight: 2.4, townGridLines: false,
+  townOverhang: 0.18, partyRise: 0.15, townFamily: 0, townBuild: 'house', townBarnHeight: 2.4, townGridLines: false,
   wheatEar: true, wheatStemWidth: 0.01, wheatEarLength: 0.25, wheatEarWidth: 0.03, wheatEarSegments: 4, wheatEarBumps: 0.5,
   wheatAwn: 0.03, wheatAwnWidth: 0.003, wheatGrains: 8, wheatLineColor: '#5b3a22', wheatLineStrength: 0.6, wheatLineWidth: 1,
   wheatMode: 'patch', wheatLook: 'stalks', wheatShape: 'ribbon', wheatHeight: 0.45, wheatHeightVar: 0.25, wheatWidth: 0.025, wheatWidthVar: 0.2,
@@ -111,17 +112,24 @@ const settings = {
   stubbleInkAmount: 0.81, stubbleCluster: 0.7, stubbleClusterScale: 1.2, stubbleBig: 0.1, stubbleBigScale: 0.25,
   grassBig: 0, grassBigScale: 0.25, markFadeGone: 4, markFadeFull: 10,
   stubbleMottle: 0.04, stubbleSeed: 1, townGrass: true,
-  treePineHeight: 3.6, treePineWidth: 1.0, treePineTiersMin: 3, treePineTiersMax: 4, treePineTrunk: 0.28, treeBlockHeight: 3.2, treeBlockWidth: 1.4, treeBlockMerge: 0, treeBlockBevel: 0.04, treeBlockOverlap: 0.4, treeBlockSizeVar: 1, treeBlockCell: 0.05, treeLeaf: '#727545',
-  treeTrunk: '#664231', treeSeed: 1, lumberSeed: 1, lumberEnd: '#ab8c5c', lumberShedWidth: 2.2, lumberShedDepth: 1.7, lumberPostHeight: 1.75,
+  treePineHeight: 3.6, treePineWidth: 1.0, treePineTiersMin: 3, treePineTiersMax: 4, treePineTrunk: 0.28, treeBlockHeight: 3.2, treeBlockWidth: 1.4, treeBlockTrunkHeight: 0.3, treeBlockTrunkWidth: 0.28, treeBlockMerge: 0, treeBlockBevel: 0.04, treeBlockOverlap: 0.4, treeBlockSizeVar: 1, treeBlockCell: 0.05, treeLeaf: '#727545',
+  treeTrunk: '#664231', treeSeed: 1, lumberSeed: 1, lumberEnd: '#ab8c5c', lumberShedWidth: 2.4, lumberShedDepth: 2.0, lumberFamily: 1,
   lumberRoofPitch: 35, lumberLogRadius: 0.15, lumberStumps: 1.5, lumberNormalBlend: 0.6, lumberRoots: 1.5, lumberGrid: true, treeInkEdges: true, treeInkAmount: 0.45, treeInkScale: 1.6, meepleHeight: 1.6, meepleCell: 0.02, meepleEdge: 0,
-  townPeople: 20, townPeopleHeight: 0.8,
-  wpMode: 'ramp', wpFresh: '#b09a76', wpWeathered: '#5c564f', wpGray: 0.2, wpEnd: 0, wpShingle: 0.45, wpPlank: 0.6, wpFrame: 0.8,
-  wpBarkDark: 0.85, wpBarkChroma: 1.6, wpBarkHue: -14, wpDarkL: 0.7,
+  millSeed: 1, millFamily: 1, millWidth: 2.4, millDepth: 1.5, millRoofPitch: 40, millDeck: 1.05, millChips: 0.35, millSawdust: true,
+  shopSeed: 1, shopFamily: 1, shopShavings: true, sawnWood: '#eabd76', furnitureWood: '#d0a45d', toolWood: '#8a6a45',
+  windSeed: 1, windFamily: 1, windTowerHeight: 1.1, windSailLength: 1.6, windTurn: false, windSpeed: 0.5,
+  sackPile: 'group', sackSeed: 1, sackHeight: 0.5, sackBelly: 0.19, sackNeck: 0.065, sackTop: 0.11, sackRuffle: 0.2, sackFolds: 6, sackFoldDepth: 0.045,
+  sackInk: 0.85, sackInkWidth: 3, sackColor: '#e3d5b1', sackRopeColor: '#9a7a4e', sackRopeWidth: 0.011, sackFlour: '#ece3cb',
+  bakerySeed: 1, bakeryFamily: 1, bakeryShedWidth: 1.7, bakeryShedDepth: 1.7, bakeryRoofPitch: 40, bakeryClay: '#a86a4e', bakeryFire: '#e0893a',
+  bakeryCrust: '#a8703f', bakerySmoke: false, bakerySmokeSpeed: 0.15,
+  townPeople: 20, townPeopleHeight: 0.8, townWalk: true, townWalkSpeed: 0.6,
+  woodPalette: true, wpMode: 'ramp', wpFresh: '#eabd76', wpWeathered: '#4c3e2f', wpGray: 0.1, wpSawn: 0, wpEnd: 0.29, wpFurniture: 0.15, wpShingle: 0.55, wpPlank: 0.64, wpFrame: 0.82,
+  wpBarkDark: 0.85, wpBarkChroma: 1.2, wpBarkHue: -10, wpDarkL: 0.7,
   pathWidth: 1.1, pathBranchWidth: 0.7, pathReach: 1.8, pathRound: 0.3, pathAmount: 0.3, pathScale: 1, pathRes: 0.1,
-  pathBend: 0.6, pathBendScale: 9, pathMid: 0.4, pathDoorOut: 1.0,
+  pathBend: 0.6, pathBendScale: 9, pathMid: 0.4, pathDoorOut: 1.0, yardMargin: 0.35, yardCorner: 0.3,
   pathDirt: '#827566', pathInk: '#5b4d40', pathTrack: '#716453', pathTracks: 0.5, pathTrackWidth: 0.04, pathMottle: 0.08, pathPebbles: 0.15, pathFoot: 0.05,
-  pathLine: 1.4, pathShade: 0.12, pathShadeWidth: 0.15, farmTile: 4, farmFill: '7', farmGrass: true, farmWood: '#79523d', farmWoodDark: '#412621', farmWheat: '#ecb44d', farmHay: '#f3c344',
-  farmHayShare: 0, farmBales: 5, farmBaleSeed: 12, farmTwine: '#3b2a17', farmRoof: '#817b79', farmRoofDark: '#6d6565', farmRoofLine: '#312b2b', farmFence: true, farmFurrow: 0,
+  pathLine: 1.4, pathShade: 0.12, pathShadeWidth: 0.15, farmFill: '7', farmHay: '#f3c344',
+  fieldBales: 0.04, farmBaleSeed: 12, farmTwine: '#3b2a17', farmFence: true,
   windowWidth: 0.6, windowHeight: 0.7, windowSill: 0.95, windowSash: 0.08, windowMuntin: 0.055,
   glassDark: '#2b343c', glassSky: '#9aabb8', glassStreak: 0,
   house1Roof: 'shingle', houseSag: 0.05, shingleRidge: 'beam', shingleWidth: 0.55, shingleHeight: 0.62, shingleRowSpacing: 0.3, shingleTurn: 0.02,
@@ -208,7 +216,7 @@ const barnBoardUniform = { value: 0.2 };
 const clutterGrainUniforms = { grainCell: { value: new THREE.Vector2() }, grainLength: { value: 0 }, grainWidth: { value: 0 } };
 // Overrides of the wood uniforms for vertical board walls and door leaves: more lightness change per board,
 // and a share of clearly lighter boards.
-// The plank colors are the frame wood colors, except in view=woodpalette (plankWoodX).
+// The plank colors: the palette planks (plankWoodX, set while the wood palette is on), else the frame wood colors.
 const barnPlankUniforms = {
   plankVariation: { value: 0 }, plankLightChance: { value: 0 }, plankLightAmount: { value: 0 },
   woodBase: { value: new THREE.Color() }, woodLight: { value: new THREE.Color() }, woodDark: { value: new THREE.Color() },
@@ -378,10 +386,7 @@ function updateWood() {
   clutterGrainUniforms.grainWidth.value = settings.grainWidth * Math.sqrt(k);
 }
 
-// Depth and stencil: the town view cuts door and window holes in walls with the stencil (townview.js).
-const normalDepth = new THREE.DepthTexture(1, 1, THREE.UnsignedInt248Type);
-normalDepth.format = THREE.DepthStencilFormat;
-const normalTarget = new THREE.WebGLRenderTarget(1, 1, { depthTexture: normalDepth, stencilBuffer: true });
+const normalTarget = new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthTexture(1, 1) });
 const normalMaterial = new THREE.MeshNormalMaterial();
 // For the outline pass: the object up axis as the normal of every face, so the steps between tile rows do
 // not become outline lines. The tile shader draws its own, lighter lines.
@@ -399,25 +404,8 @@ function ridgeNormalMaterial(ridgeX, blend) {
     fragmentShader: 'uniform float ridgeX; uniform float blend; varying vec3 vN; varying float vX; void main() { vec3 up = normalize(mat3(viewMatrix) * vec3(0.0, 1.0, 0.0)); vec3 n = normalize(mix(up, normalize(vN), smoothstep(0.0, blend, vX - ridgeX))); gl_FragColor = vec4(n * 0.5 + 0.5, 1.0); }',
   });
 }
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType, stencilBuffer: true }));
-// The scene pass, with the hole stencil of the town view before the scene.
-class HolePass extends Pass {
-  constructor() {
-    super();
-    this.needsSwap = false;
-  }
-
-  render(renderer, writeBuffer, readBuffer) {
-    renderer.setRenderTarget(this.renderToScreen ? null : readBuffer);
-    renderer.clear(true, true, true);
-    townView.stencilHoles(renderer, scene, camera);
-    const stencil = renderer.autoClearStencil;
-    renderer.autoClearStencil = false;
-    renderer.render(scene, camera);
-    renderer.autoClearStencil = stencil;
-  }
-}
-composer.addPass(new HolePass());
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType }));
+composer.addPass(new RenderPass(scene, camera));
 const postPass = new ShaderPass({
   uniforms: {
     lineWidth: { value: 0 }, wobble: { value: 0 }, scale: { value: 1 }, time: { value: 0 },
@@ -1202,7 +1190,8 @@ function plankMaterial(half, seed, extra = {}) {
 // A flat, convex board panel in the wall plane at depth z, with vertical boards. It is built with object x
 // across the wall and object z down the wall (the plank layer splits across x and runs the grain along z),
 // then turned so it faces +z. The boards start at the left edge of the panel.
-function boardMesh(poly, z, seed) {
+// paint: board colors (paintUniforms) in place of the barn wood, for walls in a family color.
+function boardMesh(poly, z, seed, paint = null) {
   const positions = [];
   for (let i = 1; i < poly.length - 1; i++) {
     for (const [u, v] of [poly[0], poly[i], poly[i + 1]]) positions.push(u, 0, -v);
@@ -1211,7 +1200,7 @@ function boardMesh(poly, z, seed) {
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('normal', new THREE.Float32BufferAttribute(positions.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
   const minU = Math.min(...poly.map((p) => p[0]));
-  const mesh = new THREE.Mesh(geometry, plankMaterial(new THREE.Vector2(-minU, 0.01), seed, barnPlankUniforms));
+  const mesh = new THREE.Mesh(geometry, plankMaterial(new THREE.Vector2(-minU, 0.01), seed, paint ? { ...barnPlankUniforms, ...paint } : barnPlankUniforms));
   mesh.rotation.x = Math.PI / 2;
   mesh.position.z = z;
   mesh.castShadow = true;
@@ -1354,14 +1343,40 @@ function ringHandle(material) {
   return g;
 }
 
+// A batten frame with an X brace on the front of a door leaf (width × height, origin at its center, front at z = 0),
+// as on the barn icon. Each layer stands less far out than the one before (verticals, horizontals, then the 2
+// diagonals), so no 2 battens have a face in one plane where they cross.
+function leafBattens(width, height, seed) {
+  const g = new THREE.Group();
+  const w = Math.min(0.09, width * 0.14);
+  const [hx, hy] = [width / 2, height / 2];
+  const B = (a, b, depth, extend = 0) => ({ a, b, width: w, depth, extend });
+  [
+    B([-hx + w / 2, -hy], [-hx + w / 2, hy], 0.018),
+    B([hx - w / 2, -hy], [hx - w / 2, hy], 0.018),
+    B([-hx + w, -hy + w / 2], [hx - w, -hy + w / 2], 0.016),
+    B([-hx + w, hy - w / 2], [hx - w, hy - w / 2], 0.016),
+    B([-hx + w, -hy + w], [hx - w, hy - w], 0.013, 0.03),
+    B([-hx + w, hy - w], [hx - w, -hy + w], 0.011, 0.03),
+  ].forEach((b, i) => g.add(wallBeam(b, seed * 7 + i, 0, 0.004)));
+  return g;
+}
+
 // A door leaf of vertical boards with 2 strap hinges on the hinge side (hinge -1: left edge, +1: right edge)
 // and a handle near the other side. handleY is the handle height from the leaf center. With hinges: false
-// (house doors), the leaf has only the handle.
-function doorLeaf(width, height, { hinge = -1, tip = 'round', seed = 0, handleY = 0, hinges = true } = {}) {
+// (house doors), the leaf has only the handle; with handle: false, no handle. With cross: true (barn doors), a
+// batten frame with an X brace and no iron.
+function doorLeaf(width, height, { hinge = -1, tip = 'round', seed = 0, handleY = 0, hinges = true, handle: withHandle = true, cross = false } = {}) {
   if (settings.strapTip !== 'auto') tip = settings.strapTip;
   const g = new THREE.Group();
   const thick = 0.04;
   g.add(plankBox(width, height, thick, seed));
+  if (cross) {
+    const battens = leafBattens(width, height, seed);
+    battens.position.z = thick / 2;
+    g.add(battens);
+    return g;
+  }
   if (settings.ironMode === 'quad') {
     const length = width * settings.strapLength;
     const w = settings.strapWidth;
@@ -1372,6 +1387,7 @@ function doorLeaf(width, height, { hinge = -1, tip = 'round', seed = 0, handleY 
       if (hinge > 0) strap.rotation.z = Math.PI;
       g.add(strap);
     }
+    if (!withHandle) return g;
     const handle = settings.handle === 'bar' ? ironDecal(3, [-0.04, 0.05, -0.15, 0.13], { seed: seed * 3 + 2 })
       : settings.handle === 'pull' ? ironDecal(2, [-0.05, 0.06, -0.19, 0.16], { seed: seed * 3 + 2 })
       : ironDecal(1, [-0.07, 0.07, -0.12, 0.055], { seed: seed * 3 + 2 });
@@ -1386,6 +1402,7 @@ function doorLeaf(width, height, { hinge = -1, tip = 'round', seed = 0, handleY 
     if (hinge > 0) h.rotation.z = Math.PI;
     g.add(h);
   }
+  if (!withHandle) return g;
   const handle = ringHandle(iron);
   handle.position.set(-hinge * (width / 2 - 0.12), handleY, thick / 2);
   g.add(handle);
@@ -1447,47 +1464,11 @@ function barnGroup(layout, seed, rough) {
   return g;
 }
 
-// A barn: 2 long board walls with corner posts, a front gable wall with a double door and a loft opening
-// above it, a plain back gable wall, and a steep, sagging slate roof (dark barge boards only with barnBarge).
-function buildBarn(seed, drop = 0) {
-  const barn = new THREE.Group();
-  barn.userData.doors = [];
-  const s = withSill(WALL.BARN);
-  const width = s.width;
-  const depth = 3.8;
-  const pitch = (settings.barnPitch * Math.PI) / 180;
-  const rough = settings.barnRough;
-  const inset = width / 2 - s.depth;
-  const gableWall = { ...s, width: width - 2 * s.depth };
-  const door = { width: 1.5, height: 1.8 };
-  const loft = { width: 0.7, height: 0.6, sill: 0.3 };
-  const front = WALL.barnWall(gableWall, { corners: false, door });
-  const walls = [
-    [WALL.barnWall({ ...s, width: depth }), null, Math.PI / 2, [inset, 0, 0]],
-    [WALL.barnWall({ ...s, width: depth }), null, -Math.PI / 2, [-inset, 0, 0]],
-    [front, WALL.barnGable(gableWall, width, pitch, RIDGE.width, loft), 0, [0, 0, depth / 2 - s.depth]],
-    [WALL.barnWall(gableWall, { corners: false }), WALL.barnGable(gableWall, width, pitch, RIDGE.width), Math.PI, [0, 0, -(depth / 2 - s.depth)]],
-  ];
-  walls.forEach(([layout, gable, turn, at], i) => {
-    if (layout.opening) dropDoor(layout, layout.opening, drop, turn, at, barn.userData.doors);
-    const g = barnGroup(layout, seed + i + 1, rough);
-    if (gable) {
-      g.add(barnGroup(gable, seed + i + 11, rough));
-      gable.backing.forEach((poly, k) => g.add(boardMesh(poly, s.inset - 0.015, seed + i + 21 + k)));
-      if (gable.opening) {
-        const o = gable.opening;
-        const dark = solidMesh({ width: o.x1 - o.x0 + 0.3, height: o.y1 - o.y0 + 0.3, length: 0.02, bevel: 0, segments: 1, lengthSegments: 1 }, '#1c1916');
-        dark.position.set(0, (o.y0 + o.y1) / 2, -0.3);
-        g.add(dark);
-      }
-    }
-    if (layout.opening) g.add(barnDoorLeaves(layout.opening, s, seed + 50, drop));
-    g.rotation.y = turn;
-    g.position.set(...at);
-    barn.add(g);
-  });
-  barn.add(buildRoof({ pitch, halfSpan: width / 2, eaveY: s.height, eave: 0.18, length: depth, gableOverhang: 0.15, covering: 'slate', sag: settings.barnSag, barge: settings.barnBarge ? settings.barnBargeColor : null }));
-  return barn;
+// A closed plank door in a barn loft opening o (in the wall plane of a wall with settings s): no iron, no handle.
+function loftDoor(o, s, seed) {
+  const leaf = doorLeaf(o.x1 - o.x0 - 0.01, o.y1 - o.y0 - 0.01, { seed, hinges: false, handle: false });
+  leaf.position.set((o.x0 + o.x1) / 2, (o.y0 + o.y1) / 2, s.inset + 0.02);
+  return leaf;
 }
 
 // For the outline pass: straight up as the normal of every stalk, so only depth changes draw lines.
@@ -1587,28 +1568,14 @@ function withSettings(overrides, fn) {
   }
 }
 
-// The farm palette (view=farm only): the wood base and dark (dark smears, grain strokes, plank seams), and the roof
-// slates between the light and dark roof colors (a middle color with a lightness change that reaches both), with
-// dark gaps and lines.
-function farmPalette() {
-  const light = new THREE.Color(settings.farmRoof);
-  const mid = light.clone().lerp(new THREE.Color(settings.farmRoofDark), 0.5);
-  const sum = (c) => c.r + c.g + c.b;
-  return {
-    woodBase: settings.farmWood, woodLight: '#' + new THREE.Color(settings.farmWood).multiplyScalar(1.2).getHexString(),
-    woodDark: settings.farmWoodDark, grainColor: settings.farmWoodDark, plankSeamColor: settings.farmWoodDark,
-    slateColor: '#' + mid.getHexString(), slateColorVar: sum(light) / Math.max(sum(mid), 1e-4) - 1, slateGapColor: settings.farmRoofLine,
-  };
-}
-
 // The wood palette (view=woodpalette only, woodpalette.js): the ramp colors, or the hand-tuned colors (wpMode).
-const WOOD_ROLE_NAMES = { end: 'end grain', shingle: 'shingles', plank: 'planks', frame: 'frame timber', bark: 'bark', dark: 'grain and seams' };
+const WOOD_ROLE_NAMES = { sawn: 'sawn boards', end: 'end grain', furniture: 'furniture', shingle: 'shingles', plank: 'planks', frame: 'frame timber', bark: 'bark', dark: 'grain and seams' };
 function woodHandKey(role) {
   return 'wpHand' + role[0].toUpperCase() + role.slice(1);
 }
 function woodRampParams() {
   const s = settings;
-  return { fresh: s.wpFresh, weathered: s.wpWeathered, gray: s.wpGray, end: s.wpEnd, shingle: s.wpShingle, plank: s.wpPlank, frame: s.wpFrame,
+  return { fresh: s.wpFresh, weathered: s.wpWeathered, gray: s.wpGray, sawn: s.wpSawn, end: s.wpEnd, furniture: s.wpFurniture, shingle: s.wpShingle, plank: s.wpPlank, frame: s.wpFrame,
     barkDark: s.wpBarkDark, barkChroma: s.wpBarkChroma, barkHue: s.wpBarkHue, darkL: s.wpDarkL };
 }
 function woodHandFrom(roles) {
@@ -1631,7 +1598,8 @@ function woodPaletteOverrides() {
   };
 }
 
-// Every field option so far, for view=farm. The other wheat settings (height, bend, ear, colors) come from the GUI.
+// Every field option so far, for the town wheat fields (farmFill). The other wheat settings (height, bend, ear, colors)
+// come from the GUI.
 const FARM_FIELDS = [
   { name: 'spikes, ink outline', look: 'stalks', shape: 'spike', settings: { wheatOutline: 'flat' } },
   { name: 'spikes', look: 'stalks', shape: 'spike', settings: { wheatOutline: 'off' } },
@@ -1641,31 +1609,6 @@ const FARM_FIELDS = [
   { name: 'loaf, sparse stalks', look: 'both', shape: 'blade', settings: { wheatOutline: 'off' } },
   { name: 'stubble block', stubble: true, settings: {} },
 ];
-
-// A post-and-rail fence around a square of side w: posts about every 0.8 m, and 2 rails along each side.
-function farmFence(w, seed) {
-  const g = new THREE.Group();
-  const postH = 0.75;
-  const n = Math.max(1, Math.round(w / 0.8));
-  for (let side = 0; side < 4; side++) {
-    const along = side % 2 === 0;
-    const sign = side < 2 ? -1 : 1;
-    for (let k = 0; k < n; k++) {
-      const t = -w / 2 + (k * w) / n;
-      const { mesh } = beamMesh(settings.normals, { width: 0.09, height: 0.09, length: postH, bevel: 0.015, segments: 1, lengthSegments: 1 }, false, seed + side * 31 + k);
-      mesh.rotation.x = Math.PI / 2;
-      mesh.position.set(along ? t : sign * w / 2, postH / 2, along ? sign * w / 2 : -t);
-      g.add(mesh);
-    }
-    for (const [i, y] of [0.3, 0.58].entries()) {
-      const { mesh } = beamMesh(settings.normals, { width: 0.05, height: 0.08, length: w + 0.12, bevel: 0.012, segments: 1, lengthSegments: 1 }, false, seed + side * 7 + i + 500);
-      if (along) mesh.rotation.y = Math.PI / 2;
-      mesh.position.set(along ? 0 : sign * (w / 2 + 0.07), y, along ? sign * (w / 2 + 0.07) : 0);
-      g.add(mesh);
-    }
-  }
-  return g;
-}
 
 // A hay bale: a chunky box with rounded edges (length along z), in the hay color. The shader makes the top lighter
 // than the sides (by the object normal), adds faint straw streaks along the bale, and paints 2 twine bands around it.
@@ -1717,99 +1660,6 @@ function balePile(kind, seed) {
     g.add(bale);
   });
   return g;
-}
-
-// A 3 × 3 board of equal square tiles (farmTile): the barn on the middle tile, and wheat on the 8 tiles around it.
-// The wheat runs to the tile edges, so neighbor tiles join; it stops only at the outside of the board, inside one
-// fence around the whole board. With a furrow (farmFurrow > 0), each tile has 2 strips with the furrow between them,
-// and the furrows line up from tile to tile; with none, each tile is one strip. All strips share one loaf the size of the wheat area, so the shading has no seams between them.
-// farmGrass: a ring of grass blocks (one per tile) around the board.
-// farmFill: a number puts one field option on every tile; 'mixed' puts the options in turn, with a label on each.
-function buildFarm() {
-  const g = new THREE.Group();
-  const tile = settings.farmTile;
-  const board = 3 * tile;
-  const margin = 0.35;
-  const half = board / 2 - margin;
-  const soil = solidMesh({ width: board - 0.02, height: 0.03, length: board - 0.02, bevel: 0.01, segments: 1, lengthSegments: 1 }, '#7d5c3c');
-  soil.position.y = 0.015;
-  g.add(soil);
-  g.add(buildBarn(70));
-  if (settings.farmFence) g.add(farmFence(board - 0.3, 97));
-  if (settings.farmGrass) {
-    for (let row = -2; row <= 2; row++) {
-      for (let col = -2; col <= 2; col++) {
-        if (Math.abs(row) < 2 && Math.abs(col) < 2) continue;
-        const block = grassBlock(settings.grassSeed * 31, tile, tile, 0);
-        block.position.set(col * tile, 0, row * tile);
-        g.add(block);
-      }
-    }
-  }
-  const mixed = settings.farmFill === 'mixed';
-  const f2 = settings.farmFurrow / 2;
-  let triangles = 0;
-  let k = 0;
-  for (let row = -1; row <= 1; row++) {
-    for (let col = -1; col <= 1; col++) {
-      if (row === 0 && col === 0) continue;
-      const index = mixed ? k % FARM_FIELDS.length : Number(settings.farmFill) - 1;
-      const f = FARM_FIELDS[index];
-      const top = new THREE.Color(WHEAT.random(k * 7 + 3)() < settings.farmHayShare ? settings.farmHay : settings.farmWheat);
-      const tileColors = { stubbleTop: '#' + top.getHexString(), stubbleInk: '#' + top.clone().multiplyScalar(0.37).getHexString() };
-      const x0 = col * tile - tile / 2 + (col === -1 ? margin : 0);
-      const x1 = col * tile + tile / 2 - (col === 1 ? margin : 0);
-      const z0 = row * tile - tile / 2 + (row === -1 ? margin : 0);
-      const z1 = row * tile + tile / 2 - (row === 1 ? margin : 0);
-      const strips = f2 > 0 ? [[z0, row * tile - f2], [row * tile + f2, z1]] : [[z0, z1]];
-      for (const [j, [za, zb]] of strips.entries()) {
-        const cx = (x0 + x1) / 2;
-        const cz = (za + zb) / 2;
-        const seed = k * 2 + j + 1;
-        const strip = withSettings({ ...f.settings, ...tileColors }, () => f.stubble
-          ? { group: stubbleBlock(settings.stubbleSeed * 31, x1 - x0, zb - za, 0), triangles: 0 }
-          : buildWheatField(f.look, f.shape, seed * 13 + 7, x1 - x0, zb - za, { halfX: half, halfZ: half, center: [-cx, -cz] }));
-        strip.group.position.set(cx, 0.03, cz);
-        g.add(strip.group);
-        triangles += strip.triangles;
-      }
-      if (mixed) {
-        const div = document.createElement('div');
-        div.className = 'label';
-        div.textContent = `${index + 1} · ${f.name}`;
-        const label = new CSS2DObject(div);
-        label.position.set(col * tile, settings.wheatHeight + 0.6, row * tile);
-        g.add(label);
-      }
-      k++;
-    }
-  }
-  // Hay bale piles: farmBales piles on random field tiles (on top of the stubble blocks), at least 1.4 m apart, and a
-  // stack of 2 against the side of the barn, on the soil.
-  const fieldTop = settings.farmFill === '7' ? 0.03 + settings.stubbleHeight : 0.03;
-  const rb = WHEAT.random(settings.farmBaleSeed * 17 + 5);
-  const tiles = [];
-  for (let row = -1; row <= 1; row++) for (let col = -1; col <= 1; col++) if (row || col) tiles.push([col, row]);
-  const placed = [];
-  for (let i = 0; i < settings.farmBales; i++) {
-    for (let attempt = 0; attempt < 20; attempt++) {
-      const [col, row] = tiles[Math.floor(rb() * tiles.length)];
-      const x = col * tile + (rb() - 0.5) * (tile - 1.6);
-      const z = row * tile + (rb() - 0.5) * (tile - 1.6);
-      if (placed.some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.4)) continue;
-      placed.push([x, z]);
-      const pile = balePile(Math.floor(rb() * 3), settings.farmBaleSeed * 101 + i);
-      pile.position.set(x, fieldTop, z);
-      pile.rotation.y = Math.floor(rb() * 4) * (Math.PI / 2) + (rb() - 0.5) * 0.3;
-      g.add(pile);
-      break;
-    }
-  }
-  const byBarn = balePile(1, settings.farmBaleSeed * 101 + 99);
-  byBarn.position.set(1.5 + BALE.width / 2 + 0.03, 0.03, 0.7);
-  g.add(byBarn);
-  const fill = mixed ? 'every option' : FARM_FIELDS[Number(settings.farmFill) - 1].name;
-  return { group: g, info: `farm: 3 × 3 tiles of ${tile} m, the barn in the middle, wheat on 8 tiles (${fill}), one fence around the board · ${Math.round(triangles / 1000)}k wheat triangles` };
 }
 
 // The loaf shading (all fields) and the ribbon paint (ribbon stalks) settings, for wheat.js.
@@ -2022,7 +1872,7 @@ function roofFrameMaterial(covering, length, seed) {
   material.customProgramCacheKey = () => 'slate-roof';
   return material;
 }
-const townView = TOWNVIEW({ THREE, settings, wallBeam, beamMesh, plasterMesh, clapMesh, boardMesh, blockMesh, paintUniforms, plasterPaint, windowUnit, doorLeaf, barnDoorLeaves, withSill, roofFrameMaterial, FAMILY_KEYS });
+const townView = TOWNVIEW({ THREE, settings, wallBeam, beamMesh, plasterMesh, clapMesh, boardMesh, blockMesh, paintUniforms, plasterPaint, windowUnit, doorLeaf, loftDoor, withSill, roofFrameMaterial, FAMILY_KEYS });
 // The sun and its shadow camera. The town is about 40 m wide, so its shadow camera is larger and further away,
 // and nothing of the town is behind its near plane (else those parts cast no shadow). The other views keep
 // the small camera.
@@ -2037,17 +1887,16 @@ function fitSun() {
 }
 let townLines = null;
 let townState = null;
-// The town board stays between rebuilds (clicks edit it), until the scene, grid, or a seed changes.
+// The town board stays between rebuilds (clicks edit it), until the scene or the town seed changes.
 function townBoard() {
-  const sig = [settings.townScene, settings.townGrid, settings.warpAmount, settings.warpScale, settings.gridSeed, settings.townSeed].join('|');
+  const sig = [settings.townScene, settings.townSeed].join('|');
   if (townState?.sig !== sig) {
-    const warp = { amount: settings.warpAmount, scale: settings.warpScale };
-    townState = { sig, board: settings.townScene === 'test' ? TOWN.test() : settings.townScene === 'unit' ? TOWN.units() : TOWN.demo(settings.townGrid, settings.gridSeed, settings.townSeed, warp) };
+    townState = { sig, board: settings.townScene === 'test' ? TOWN.test() : settings.townScene === 'unit' ? TOWN.units() : TOWN.demo(settings.townSeed) };
   }
   return townState.board;
 }
 
-// A straight run of the farm fence from a to b (meters, on the ground): posts about every 0.8 m from a (b is the start
+// A straight run of the field fence from a to b (meters, on the ground): posts about every 0.8 m from a (b is the start
 // of the next run), and 2 rails on the right side of the run (the outside, when the field is on the left).
 function fenceRun(a, b, seed) {
   const g = new THREE.Group();
@@ -2118,19 +1967,19 @@ function fieldFence(squares, back, seed) {
   return g;
 }
 
-// The wheat fields of the town (TOWN.fields), as on the farm: each field point gets the square of one grid unit around
-// it, with the soil and the wheat of the farm (farmFill; with 'mixed', the options in turn, one for each field). The
-// squares of one field join with no bevel and share one mark pattern (stubble) or one loaf (wheat), so the field reads
-// as one mass. Where the next point is not in the field, the soil stands back 1 cm, the fence (farmFence) 15 cm, and
-// the wheat 35 cm, as on the farm (with no fence, soil and wheat 15 cm). Hay bale piles lie on the fields at the
-// density of the farm (farmBales on its 8 tiles). The squares are axis-aligned, so they fit the square grid best.
+// The wheat fields of the town (TOWN.fields): each field point gets the square of one grid unit around it, with soil
+// and one of the field options (farmFill; with 'mixed', the options in turn, one for each field). The squares of one
+// field join with no bevel and share one mark pattern (stubble) or one loaf (wheat), so the field reads as one mass.
+// Where the next point is not in the field, the soil stands back 1 cm, the fence (farmFence) 15 cm, and the wheat
+// 35 cm (with no fence, soil and wheat 15 cm). Hay bale piles lie on the fields, fieldBales per m² of wheat. The
+// squares are axis-aligned, so they fit the square grid best.
 const TOWN_SOIL = '#7d5c3c';
 function buildTownFields(board) {
   const g = new THREE.Group();
   const U = settings.townUnit;
   const fence = settings.farmFence;
   const [soilBack, fenceBack, wheatBack] = fence ? [0.01, 0.15, 0.35] : [0.15, 0, 0.15];
-  const balesPerArea = settings.farmBales / (8 * settings.farmTile ** 2);
+  const balesPerArea = settings.fieldBales;
   const grid = board.grid;
   let triangles = 0;
   let bales = 0;
@@ -2276,8 +2125,10 @@ function pineTree(seed) {
   return g;
 }
 
-// A square trunk (40 % of the height) and boxes with small bevels (treeBlockBevel) that go into each other, as on the
-// reference: 3 levels, usually medium, biggest, and smallest on top (or 2: big, then small), each width, depth, and
+// A square trunk (treeBlockTrunkHeight × treeBlockHeight tall, treeBlockTrunkWidth wide) and boxes with small bevels
+// (treeBlockBevel) that go into each other, as on the reference. The canopy is 0.624 × treeBlockHeight tall for any
+// trunk height, so a shorter trunk makes a shorter tree.
+// 3 levels, usually medium, biggest, and smallest on top (or 2: big, then small), each width, depth, and
 // height random within a range around its middle value (treeBlockSizeVar scales the ranges); each box sinks
 // into the box below by treeBlockOverlap of its height and is moved to one side, so it stands out past the box below on
 // some sides and the box below stands out on the others. No 2 sides are flush (they would flicker where the boxes
@@ -2290,8 +2141,9 @@ function blockyTree(seed) {
   const H = settings.treeBlockHeight * (0.85 + 0.3 * r());
   const W = settings.treeBlockWidth * (0.9 + 0.2 * r());
   const leaf = treeColor(settings.treeLeaf, r);
-  const trunkH = 0.4 * H;
-  const trunk = inkEdges(solidMesh({ width: 0.22, height: trunkH, length: 0.22, bevel: 0.03, segments: 1, lengthSegments: 1 }, treeColor(settings.treeTrunk, r)), boxEdgeMaterial);
+  const trunkH = settings.treeBlockTrunkHeight * H;
+  const trunkW = settings.treeBlockTrunkWidth;
+  const trunk = inkEdges(solidMesh({ width: trunkW, height: trunkH, length: trunkW, bevel: 0.03, segments: 1, lengthSegments: 1 }, treeColor(settings.treeTrunk, r)), boxEdgeMaterial);
   trunk.position.y = trunkH / 2;
   g.add(trunk);
   const bev = settings.treeBlockBevel;
@@ -2302,7 +2154,7 @@ function blockyTree(seed) {
   const spec = two ? [[1, 0.08, 0.55, 0.06], [0.75, 0.1, 0.45, 0.06]] : [[0.72, 0.06, 0.35, 0.05], [1.03, 0.08, 0.37, 0.05], [0.64, 0.06, 0.28, 0.04]];
   const around = (m, d) => m + (2 * r() - 1) * d * kv;
   const levels = spec.map(([w, dw, h, dh]) => [around(w, dw), around(h, dh)]);
-  const canopyH = H - 0.94 * trunkH;
+  const canopyH = 0.624 * H;
   const ov = Math.min(0.8, Math.max(0, settings.treeBlockOverlap));
   const scale = canopyH / levels.reduce((s, [, hf], i) => s + hf * (i < levels.length - 1 ? 1 - ov : 1), 0);
   const gap = 0.04;
@@ -2379,34 +2231,127 @@ function meepleMesh(geometry, hex, seed, height = settings.meepleHeight) {
   return mesh;
 }
 
-// Meeples in the town (TOWN.people), townPeopleHeight tall (smaller than the doors): on open ground in the town, clear
-// of the buildings with their roof overhang (half the meeple width, the overhang, and 10 cm), 1.1 × the meeple width
-// apart, each turned at random and painted in a random family color. One mesh, shared.
-// avoid: ground boxes in meters (the crate and barrel piles); a meeple within half its width of one is left out.
-function buildTownPeople(board, avoid = []) {
+// Walking meeples in the town (walk.js): townPeople meeples, townPeopleHeight tall, each in a random family color. A
+// meeple comes out of a door, walks to a random other door on the cheapest route over a cost grid of 0.3 m cells (a
+// dirt path or door branch costs 0.35, grass 1; buildings, fields, trees, industries and their props, crates, and hay
+// bales are blocked), goes in, and 2 to 6 s later comes out of another random door. Each route is smoothed and kept for
+// its pair of doors. While it walks, a meeple bobs up and down and sways from side to side with each step.
+// piles: the crate and barrel piles of the town (their boxes are blocked).
+let townWalkers = null;
+function buildTownWalkers(board, built, piles) {
   const g = new THREE.Group();
   const U = settings.townUnit;
   const H = settings.townPeopleHeight;
-  const spots = TOWN.people(board, {
-    count: settings.townPeople, seed: settings.townSeed * 7 + 3, families: FAMILY_KEYS.length,
-    clear: (H / 2 + settings.townOverhang + 0.1) / U, gap: (1.1 * H) / U,
-  }).filter((s) => !avoid.some((b) => CLUTTER.overlaps(b, [s.at[0] * U, s.at[1] * U, s.at[0] * U, s.at[1] * U], H / 2)));
-  if (!spots.length) return { group: g, count: 0 };
-  const geometry = meepleGeometry(H);
-  spots.forEach((s, i) => {
-    const m = meepleMesh(geometry, settings[FAMILY_KEYS[s.family]], 500 + i * 7, H);
-    const at = new THREE.Group();
-    at.add(m);
-    at.position.set(s.at[0] * U, 0.002, s.at[1] * U);
-    at.rotation.y = s.turn;
-    g.add(at);
+  const doors = built.doors;
+  const count = Math.round(settings.townPeople);
+  if (doors.length < 2 || count < 1) return { group: g, count: 0, tick: () => false };
+  const grid = board.grid;
+  const [xs, zs] = [grid.points.map((q) => q[0]), grid.points.map((q) => q[1])];
+  const walk = WALK.makeGrid({ x0: (Math.min(...xs) - 1) * U, z0: (Math.min(...zs) - 1) * U, x1: (Math.max(...xs) + 1) * U, z1: (Math.max(...zs) + 1) * U, cell: 0.3 });
+  const square = ([x, z], half) => [(x - half) * U, (z - half) * U, (x + half) * U, (z + half) * U];
+  grid.points.forEach((q, p) => {
+    const key = board.key(p);
+    if (key === null || TOWN.isPath(key)) return;
+    if (built.town.plan.building[p] >= 0) WALK.block(walk, square(q, 0.5), 0.2 + settings.footOut);
+    else if (TOWN.isTree(key)) WALK.block(walk, square(q, 0.35));
+    else WALK.block(walk, square(q, 0.5), 0.1);
   });
-  return { group: g, count: spots.length };
+  for (const s of townIndustrySites(board)) {
+    const [px, pz] = grid.points[s.p];
+    s.dirs.forEach(([dx, dz]) => WALK.block(walk, square([px + dx * 0.8, pz + dz * 0.8], 0.3)));
+  }
+  piles.forEach((pile) => WALK.block(walk, pile.box, 0.15));
+  for (const s of built.baleSpots) {
+    const out = BALE.width / 2 + 0.05;
+    const [x, z] = [s.at[0] + s.n[0] * out, s.at[1] + s.n[1] * out];
+    const rr = BALE.length / 2 + 0.1;
+    WALK.block(walk, [x - rr, z - rr, x + rr, z + rr], 0.15);
+  }
+  const { lines, branches } = townPathLines(board, doors);
+  for (const l of [...lines, ...branches]) WALK.cheapen(walk, l.a, l.b, l.r, 0.35);
+  const front = (d) => [d.at[0] + d.n[0] * 0.6, d.at[1] + d.n[1] * 0.6];
+  const routes = new Map();
+  const routeOf = (a, b) => {
+    const key = `${a}|${b}`;
+    if (!routes.has(key)) {
+      const mid = WALK.findPath(walk, front(doors[a]), front(doors[b]));
+      routes.set(key, mid ? WALK.route(WALK.smooth([doors[a].at, ...mid, doors[b].at])) : null);
+    }
+    return routes.get(key);
+  };
+  const r = WHEAT.random(settings.townSeed * 31 + 11);
+  const pick = (not) => {
+    let k = Math.floor(r() * doors.length);
+    if (k === not) k = (k + 1 + Math.floor(r() * (doors.length - 1))) % doors.length;
+    return k;
+  };
+  const stride = 0.4 * H;
+  const place = (w, dt) => {
+    const { p, dir } = w.route.at(w.s);
+    const yaw = Math.atan2(dir[0], dir[1]);
+    const d = Math.atan2(Math.sin(yaw - w.yaw), Math.cos(yaw - w.yaw));
+    w.yaw = dt === null ? yaw : w.yaw + d * Math.min(1, 10 * dt);
+    w.root.position.set(p[0], 0.002, p[1]);
+    w.root.rotation.y = w.yaw;
+    w.step.position.y = Math.abs(Math.sin(w.phase)) * 0.06 * H;
+    w.step.rotation.z = Math.sin(w.phase) * 0.12;
+  };
+  // Out of door `from`, toward a random other door; if no route is found after a few tries, it waits inside.
+  const start = (w, from) => {
+    for (let tries = 0; tries < 6; tries++) {
+      const to = pick(from);
+      const route = routeOf(from, to);
+      if (!route) continue;
+      Object.assign(w, { route, s: 0, to });
+      w.root.visible = true;
+      place(w, null);
+      return;
+    }
+    Object.assign(w, { route: null, wait: 3, to: from });
+    w.root.visible = false;
+  };
+  const geometry = meepleGeometry(H);
+  const walkers = [];
+  for (let i = 0; i < count; i++) {
+    const step = new THREE.Group();
+    step.add(meepleMesh(geometry, settings[FAMILY_KEYS[Math.floor(r() * FAMILY_KEYS.length)]], 500 + i * 7, H));
+    const root = new THREE.Group();
+    root.add(step);
+    g.add(root);
+    const w = { root, step, route: null, s: 0, wait: 0, to: 0, yaw: 0, phase: r() * Math.PI, pace: 0.85 + 0.3 * r() };
+    start(w, pick(-1));
+    if (w.route) {
+      w.s = r() * w.route.length;
+      place(w, null);
+    }
+    walkers.push(w);
+  }
+  const tick = (dt) => {
+    if (!settings.townWalk) return false;
+    for (const w of walkers) {
+      if (!w.route) {
+        w.wait -= dt;
+        if (w.wait <= 0) start(w, pick(w.to));
+        continue;
+      }
+      const ds = settings.townWalkSpeed * w.pace * dt;
+      w.s += ds;
+      if (w.s >= w.route.length) {
+        Object.assign(w, { route: null, wait: 2 + 4 * r() });
+        w.root.visible = false;
+        continue;
+      }
+      w.phase += (ds / stride) * Math.PI;
+      place(w, dt);
+    }
+    return true;
+  };
+  return { group: g, count, tick };
 }
 
-// The lumber camp (TOWN.LUMBER), the raw material building of the logs chain: an open timber shed (4 posts with knee
-// braces, plates, a plank roof, and a log pile under it), and its props: log piles, a chopping block with an axe, a
-// sawhorse with a log, a hand cart with logs, and tree stumps. Logs and stumps are 10-sided with flat faces, as the
+// The lumber camp (TOWN.LUMBER), the raw material building of the logs chain: a shed with board walls in a family
+// color and open doorways (see lumberShed), and its props: a log pile, a sawhorse with a log, a hand cart with logs, and
+// tree stumps. Logs and stumps are 10-sided with flat faces, as the
 // trees: bark on the sides (treeTrunk), end grain on the cut faces (lumberEnd, with rings and a bark rim). A log is a
 // unit cylinder (axis y, radius 1) scaled to its size, so the end grain shader can use the object position.
 function logMaterials(r) {
@@ -2503,11 +2448,11 @@ function stumpMesh(radius, height, mats, r, roots = 1) {
   m.castShadow = m.receiveShadow = true;
   return inkEdges(m, facetEdgeMaterial);
 }
-// A wood beam (the wood shader) from point a to point b.
-function stick(a, b, width, seed, height = width) {
+// A wood beam (the wood shader) from point a to point b. colors: wood uniforms that replace the shared ones (beamMesh).
+function stick(a, b, width, seed, height = width, colors = {}) {
   const A = new THREE.Vector3(...a);
   const B = new THREE.Vector3(...b);
-  const { mesh } = beamMesh(settings.normals, { width, height, length: A.distanceTo(B), bevel: Math.min(0.015, width / 4, height / 4), segments: 1, lengthSegments: 1 }, false, seed);
+  const { mesh } = beamMesh(settings.normals, { width, height, length: A.distanceTo(B), bevel: Math.min(0.015, width / 4, height / 4), segments: 1, lengthSegments: 1 }, false, seed, null, colors);
   mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), B.clone().sub(A).normalize());
   mesh.position.copy(A).add(B).multiplyScalar(0.5);
   return mesh;
@@ -2524,24 +2469,76 @@ function logPile(rows, length, radius, mats, r) {
   });
   return g;
 }
-function lumberShed(seed, mats, r) {
+// The board paint of family n (1 to 8, as the GUI).
+const familyPaint = (n) => paintUniforms(settings[FAMILY_KEYS[(Math.round(n) - 1 + FAMILY_KEYS.length) % FAMILY_KEYS.length]]);
+// The walls of an industry building, built from the town's wall pieces (townView: kit, wallLayout, wallMeshes, gable,
+// gableRafters, postBeam), so they are the walls of a town house: kit is the building's town kit (townView.kit), and
+// w × d is its footprint at full town size (across x, along z; the caller scales the building by kit.k, as the town
+// scales its houses), with the gables at ±z for a roof along z (roof: { pitch, eave, gableOverhang }, as buildRoof).
+// 4 wall pieces stand between 4 corner posts, which stand PROUD out of both wall lines and 3 cm up into the roof.
+// openings: the openings of the [+x, -x, +z, -z] walls (a door with open: true is an open doorway; a window gets the
+// town sill). Above each gable wall stand the town gable and 2 rafters under the roof edges (gables: [+z, -z], false
+// where a tower stands on that end). A dark lining (a box drawn from the inside only) makes the doorways read as ways
+// into the building, not holes through it.
+function townShed(kit, seed, w, d, roof, openings, { gables = [true, true], lining = true } = {}) {
+  const { s, look } = kit;
   const g = new THREE.Group();
-  const [w, d, H, post] = [settings.lumberShedWidth, settings.lumberShedDepth, settings.lumberPostHeight, 0.14];
-  const xs = [-w / 2 + post / 2, w / 2 - post / 2];
-  const zs = [-d / 2 + post / 2, d / 2 - post / 2];
-  let k = seed * 31;
-  for (const x of xs) {
-    for (const z of zs) {
-      g.add(stick([x, 0, z], [x, H, z], post, k++));
-      g.add(stick([x, H - 0.5, z], [x - Math.sign(x) * 0.42, H - 0.04, z], 0.08, k++));
-      g.add(stick([x, H - 0.5, z], [x, H - 0.04, z - Math.sign(z) * 0.42], 0.08, k++));
+  const size = townView.postSize(s);
+  const trim = size - townView.PROUD;
+  const walls = [
+    [d - 2 * trim, Math.PI / 2, [w / 2 - s.depth, 0, 0]],
+    [d - 2 * trim, -Math.PI / 2, [-(w / 2 - s.depth), 0, 0]],
+    [w - 2 * trim, 0, [0, 0, d / 2 - s.depth]],
+    [w - 2 * trim, Math.PI, [0, 0, -(d / 2 - s.depth)]],
+  ];
+  walls.forEach(([width, turn, at], i) => {
+    const k = seed * 37 + i * 11;
+    const ws = { ...s, width };
+    const list = openings[i].map((o) => (o.kind === 'window' ? { ...o, sill: townView.windowSill(ws, kit.spec, o) } : o));
+    const wall = new THREE.Group();
+    townView.wallMeshes(wall, townView.wallLayout(ws, look, list), ws, look, k);
+    if (i >= 2 && gables[i - 2]) {
+      townView.gable(wall, ws, look, w, roof.pitch, k);
+      wall.add(townView.gableRafters(ws, w, roof.pitch, roof.eave, roof.gableOverhang, k, look.rough));
     }
-  }
-  for (const z of zs) g.add(stick([-w / 2 - 0.12, H + 0.06, z], [w / 2 + 0.12, H + 0.06, z], 0.14, k++, 0.12));
-  for (const x of xs) g.add(stick([x, H + 0.06, -d / 2 - 0.12], [x, H + 0.06, d / 2 + 0.12], 0.13, k++, 0.12));
-  g.add(buildRoof({ pitch: (settings.lumberRoofPitch * Math.PI) / 180, halfSpan: w / 2, eaveY: H + 0.12, eave: 0.22, length: d, gableOverhang: 0.22, covering: 'planks' }));
-  const pile = logPile([3, 2, 1], Math.min(1.35, w - 0.5), settings.lumberLogRadius, mats, r);
+    wall.rotation.y = turn;
+    wall.position.set(...at);
+    g.add(wall);
+  });
+  [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz], i) => {
+    const post = new THREE.Group();
+    post.add(townView.postBeam(size, s.height + 0.03, seed * 41 + i, look.rough));
+    post.position.set(sx * (w / 2 - (size / 2 - townView.PROUD)), 0, sz * (d / 2 - (size / 2 - townView.PROUD)) - size / 2);
+    g.add(post);
+  });
+  if (!lining) return g;
+  const box = new THREE.Mesh(new THREE.BoxGeometry(w - 2 * s.depth - 0.02, s.height - 0.005, d - 2 * s.depth - 0.02), new THREE.MeshStandardMaterial({ color: '#2b221c', roughness: 1, side: THREE.BackSide, wireframe: settings.wireframe }));
+  box.position.y = (s.height + 0.005) / 2;
+  box.receiveShadow = true;
+  g.add(box);
+  return g;
+}
+// The shed: the town's walls (townShed) of vertical boards in a family color (lumberFamily), and a plank gable roof,
+// built at full town size and scaled by the town's inset scale, as a town house. The front gable wall has an open
+// doorway for people (the town door size), and the right side wall a wide opening with a log pile pushed through it,
+// half inside and half outside, so the trade shows. The back and left walls are solid, for the family color. doorX: the
+// doorway offset along the front wall (industryLayout, in meters).
+function lumberShed(seed, mats, r, doorX) {
+  const kit = townView.kit(seed * 7 + 3, 'vertical', familyPaint(settings.lumberFamily));
+  const k = kit.k;
+  const [w, d] = [settings.lumberShedWidth / k, settings.lumberShedDepth / k];
+  const H = kit.s.height;
+  const pitch = (settings.lumberRoofPitch * Math.PI) / 180;
+  const front = { kind: 'door', x: doorX / k, ...kit.door, open: true };
+  const side = { kind: 'door', x: 0, width: Math.min(1.0 / k, d - 0.6), height: Math.min(1.1 / k, H - 0.5), open: true };
+  const body = townShed(kit, seed, w, d, { pitch, eave: 0.2, gableOverhang: 0.15 }, [[side], [], [front], []]);
+  body.add(buildRoof({ pitch, halfSpan: w / 2, eaveY: H, eave: 0.2, length: d, gableOverhang: 0.15, covering: 'planks' }));
+  body.scale.setScalar(k);
+  const g = new THREE.Group();
+  g.add(body);
+  const pile = logPile([3, 2, 1], 1.5, Math.min(settings.lumberLogRadius, (side.width * k) / 6.4), mats, r);
   pile.rotation.y = Math.PI / 2;
+  pile.position.x = settings.lumberShedWidth / 2;
   g.add(pile);
   return g;
 }
@@ -2551,7 +2548,7 @@ function lumberShed(seed, mats, r) {
 function meepleAxe(H) {
   const axe = new THREE.Group();
   const L = 0.6 * H;
-  const handle = solidMesh({ width: 0.045 * H, height: L, length: 0.045 * H, bevel: 0.01 * H, segments: 1, lengthSegments: 1 }, '#8a6a45');
+  const handle = solidMesh({ width: 0.045 * H, height: L, length: 0.045 * H, bevel: 0.01 * H, segments: 1, lengthSegments: 1 }, settings.toolWood);
   const head = solidMesh({ width: 0.2 * H, height: 0.13 * H, length: 0.035 * H, bevel: 0.01 * H, segments: 1, lengthSegments: 1 }, settings.ironColor);
   head.position.set(0.07 * H, 0.42 * L, 0);
   axe.add(handle, head);
@@ -2559,19 +2556,26 @@ function meepleAxe(H) {
   axe.rotation.z = -0.35;
   return axe;
 }
+// A sawhorse: 2 crossed leg pairs, and a log lying in the V above the crossing. The log center is where the log
+// touches both upper legs: its distance to each leg line (log radius + half the leg width) is its height above the
+// crossing times sin of the angle between a leg and the vertical.
 function sawhorse(mats, r, seed) {
   const g = new THREE.Group();
   let k = seed * 17;
+  const [foot, top, H, leg, radius] = [0.32, 0.2, 0.8, 0.06, 0.13];
   for (const z of [-0.42, 0.42]) {
-    g.add(stick([-0.32, 0, z], [0.2, 0.8, z], 0.06, k++));
-    g.add(stick([0.32, 0, z], [-0.2, 0.8, z], 0.06, k++));
+    g.add(stick([-foot, 0, z], [top, H, z], leg, k++));
+    g.add(stick([foot, 0, z], [-top, H, z], leg, k++));
   }
-  const log = logMesh(1.6, 0.13, mats, r);
-  log.position.y = 0.49 + 0.16;
+  const cross = (H * foot) / (foot + top);
+  const sin = (foot + top) / Math.hypot(foot + top, H);
+  const log = logMesh(1.6, radius, mats, r);
+  log.position.y = cross + (radius + leg / 2) / sin;
   g.add(log);
   return g;
 }
-function handCart(mats, r, seed) {
+// load: the cargo on the bed (a group with its bottom at y = 0), logs by default.
+function handCart(mats, r, seed, load = () => logPile([3, 1], 0.95, 0.09, mats, r)) {
   const g = new THREE.Group();
   let k = seed * 19;
   const y = 0.5;
@@ -2582,8 +2586,7 @@ function handCart(mats, r, seed) {
     g.add(stick([s * 0.36, y + 0.11, -0.5], [s * 0.36, y + 0.11, 0.5], 0.04, k++, 0.18));
     g.add(stick([s * 0.3, y, -0.5], [s * 0.3, y + 0.14, -1.15], 0.05, k++));
     g.add(stick([s * 0.3, y, -0.42], [s * 0.3, 0, -0.42], 0.05, k++));
-    const wheel = new THREE.Mesh(logGeometry(1, 1), new THREE.MeshStandardMaterial({ color: '#5a4632', roughness: 0.9, wireframe: settings.wireframe }));
-    wheel.scale.set(0.3, 0.06, 0.3);
+    const wheel = new THREE.Mesh(blendNormals(new THREE.CylinderGeometry(0.3, 0.3, 0.06, 10, 1), settings.lumberNormalBlend), plankMaterial(new THREE.Vector2(0.3, 0.03), seed * 19 + 50 + s));
     wheel.rotation.z = Math.PI / 2;
     wheel.position.set(s * 0.44, 0.3, 0.2);
     wheel.castShadow = wheel.receiveShadow = true;
@@ -2591,52 +2594,1223 @@ function handCart(mats, r, seed) {
   }
   g.add(stick([-0.34, y + 0.11, 0.5], [0.34, y + 0.11, 0.5], 0.04, k++, 0.18));
   g.add(stick([-0.34, y + 0.11, -0.5], [0.34, y + 0.11, -0.5], 0.04, k++, 0.18));
-  const load = logPile([3, 1], 0.95, 0.09, mats, r);
-  load.position.y = y + 0.025;
-  g.add(load);
+  const cargo = load();
+  cargo.position.y = y + 0.025;
+  g.add(cargo);
   return g;
+}
+// The ground plan of an industry of `kind` at `at` ([x, z] in meters), known before it is built: its turn (toward
+// doorDir, else a turn in steps of 90° from the seed), the door ({ at, n }: where its branch path starts, n out), and
+// the dirt yard under it (industryYard). Before the turn each building faces +z: the lumber shed with its doorway doorX
+// along the front wall, the platform shed of the sawmill and the furniture shop with the front edge of its deck, the
+// windmill with its door under the tower, and the bakery with its counter (the yard under its shed and oven).
+function industryLayout(kind, seed, at = [0, 0], doorDir = null) {
+  const turn = doorDir ? Math.atan2(doorDir[0], doorDir[1]) : Math.floor(TOWN.hash(seed, 41) * 4) * (Math.PI / 2);
+  let [w, d, centerX, center, door, doorX] = [WIND.width, WIND.depth, 0, 0, [(WIND.width - WIND.tower) / 2, WIND.depth / 2], 0];
+  if (kind === TOWN.LUMBER) {
+    [w, d] = [settings.lumberShedWidth, settings.lumberShedDepth];
+    doorX = (TOWN.hash(seed, 43) - 0.5) * 0.3 * (w - 0.4);
+    door = [doorX, d / 2];
+  } else if (kind === TOWN.BAKERY) {
+    const plan = bakeryPlan(settings.townUnit);
+    const [x0, x1, z0, z1] = plan.box;
+    [w, d, centerX, center, door] = [x1 - x0, z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2, [plan.shed[0], plan.front]];
+  } else if (kind !== TOWN.MILL) {
+    const { edge, back } = platformPlan(settings.townUnit);
+    [w, d, center, door] = [settings.millWidth + 0.12, edge - back, (edge + back) / 2, [0, edge]];
+  }
+  const [c, s] = [Math.cos(turn), Math.sin(turn)];
+  const world = ([x, z]) => [at[0] + x * c + z * s, at[1] - x * s + z * c];
+  return { turn, doorX, door: { at: world(door), n: [s, c] }, yard: industryYard(world([centerX, center]), w, d, turn) };
+}
+// The dirt yard of an industry building, a shape for the path field (PATHS.bake): the footprint (w × d, turned by
+// yaw) and yardMargin on each side, with corners rounded by yardCorner.
+function industryYard(at, w, d, yaw) {
+  const half = [w / 2 + settings.yardMargin, d / 2 + settings.yardMargin];
+  return { rect: { at, half, yaw }, r: Math.min(settings.yardCorner, ...half) };
 }
 // A lumber camp at the origin: the shed on its own point, and the props on the free neighbor points (dirs: their
 // offsets in grid units), in this order: a log pile, the sawhorse, the hand cart; 1 or 2 stumps beside each.
-function lumberCamp(seed, U, dirs) {
+// doorDir: the direction [x, z] that the doorway faces (the log opening is then on its right), or null for a random
+// turn in steps of 90°.
+function lumberCamp(seed, U, dirs, doorDir = null) {
   const r = WHEAT.random(seed * 13 + 7);
   const mats = logMaterials(r);
   const g = new THREE.Group();
-  const shed = lumberShed(seed, mats, r);
-  shed.rotation.y = Math.floor(r() * 4) * (Math.PI / 2);
+  const layout = industryLayout(TOWN.LUMBER, seed, [0, 0], doorDir);
+  const shed = lumberShed(seed, mats, r, layout.doorX);
+  shed.rotation.y = layout.turn;
   g.add(shed);
   const props = [() => logPile([4, 3, 2], 1.6, settings.lumberLogRadius, mats, r), () => sawhorse(mats, r, seed), () => handCart(mats, r, seed)];
   dirs.slice(0, props.length).forEach(([dx, dz], i) => {
     const l = Math.hypot(dx, dz) || 1;
     const [ux, uz] = [dx / l, dz / l];
     const prop = props[i]();
-    prop.position.set(ux * 0.8 * U, 0, uz * 0.8 * U);
+    prop.position.set(dx * 0.8 * U, 0, dz * 0.8 * U);
     prop.rotation.y = Math.atan2(ux, uz) + (r() - 0.5) * 0.6;
     g.add(prop);
     const stumps = Math.floor(settings.lumberStumps + r());
     for (let s = 0; s < stumps; s++) {
       const side = (r() < 0.5 ? -1 : 1) * (0.28 + 0.12 * r()) * U;
       const stump = stumpMesh(0.17 + 0.1 * r(), 0.2 + 0.15 * r(), mats, r);
-      stump.position.set(ux * (0.75 + 0.3 * r()) * U - uz * side, 0, uz * (0.75 + 0.3 * r()) * U + ux * side);
+      const out = (0.75 + 0.3 * r()) * l * U;
+      stump.position.set(ux * out - uz * side, 0, uz * out + ux * side);
       g.add(stump);
     }
   });
   return g;
 }
-// The lumber camps of the town (TOWN.camps), each with its props on the free points next to it.
-function buildTownCamps(board) {
+// The sawmill (TOWN.SAWMILL), the second building of the logs chain (logs → timber), as on the sawmill reference. The
+// building and its platform fit the square of one town point (±U / 2); the props go on the free neighbor points.
+const MILL_DECK_H = 0.12;
+// Wood uniforms for one color (the sawn boards, sawnWood, and the furniture, furnitureWood: palette roles while the
+// wood palette is on, see rebuild), with light and dark smears ± OKLab lightness.
+function woodColors(c) {
+  return { woodBase: { value: new THREE.Color(c) }, woodLight: { value: new THREE.Color(WOODPALETTE.shade(c, 0.05)) }, woodDark: { value: new THREE.Color(WOODPALETTE.shade(c, -0.06)) } };
+}
+// The mill building: the town's walls (townShed) of vertical boards in a family color and a slate roof, built at full
+// town size and scaled by the town's inset scale, with the ridge along x, so the long walls face the front (+z, an open
+// doorway) and the back, and the gables are at the ends (a closed town door on the right, +x). It is built as the lumber
+// shed (roof along z) and turned by 90°. The furniture shop uses the same building in its own family color.
+function millShed(seed, family) {
+  const kit = townView.kit(seed * 7 + 5, 'vertical', familyPaint(family));
+  const k = kit.k;
+  const [w, d] = [settings.millDepth / k, settings.millWidth / k];
+  const H = kit.s.height;
+  const pitch = (settings.millRoofPitch * Math.PI) / 180;
+  const doorway = { kind: 'door', x: 0, ...kit.door, open: true };
+  const door = { kind: 'door', x: 0, ...kit.door };
+  const g = townShed(kit, seed, w, d, { pitch, eave: 0.2, gableOverhang: 0.15 }, [[], [doorway], [door], []]);
+  g.add(buildRoof({ pitch, halfSpan: w / 2, eaveY: H, eave: 0.2, length: d, gableOverhang: 0.15, covering: 'slate' }));
+  g.scale.setScalar(k);
+  const turn = new THREE.Group();
+  turn.add(g);
+  turn.rotation.y = Math.PI / 2;
+  return turn;
+}
+// The platform: a low plank floor under the building and the deck in front of it (depth along z), with the boards along
+// the front wall. It is 6 cm wider than the building on each side, so no wall face lies in the plane of its sides.
+function millDeck(seed, depth) {
+  const { mesh } = beamMesh(settings.normals, { width: depth, height: MILL_DECK_H, length: settings.millWidth + 0.12, bevel: 0.02, segments: 1, lengthSegments: 1 }, true, seed * 5 + 1, null,
+    { ...barnPlankUniforms, plankWidth: { value: 0.2 } });
+  mesh.rotation.y = Math.PI / 2;
+  return mesh;
+}
+// A two-handled crosscut saw for a meeple of height H: a long iron blade along z with a wood handle at each end. The
+// origin is the middle of the blade's top edge.
+function meepleSaw(H) {
+  const saw = new THREE.Group();
+  const L = 0.9 * H;
+  const blade = solidMesh({ width: 0.012 * H, height: 0.1 * H, length: L, bevel: 0.003 * H, segments: 1, lengthSegments: 1 }, settings.ironColor);
+  blade.position.y = -0.05 * H;
+  saw.add(blade);
+  for (const end of [-1, 1]) {
+    const handle = solidMesh({ width: 0.04 * H, height: 0.2 * H, length: 0.04 * H, bevel: 0.01 * H, segments: 1, lengthSegments: 1 }, settings.toolWood);
+    handle.position.set(0, -0.05 * H, end * (L / 2 + 0.02 * H));
+    saw.add(handle);
+  }
+  return saw;
+}
+// A low pile of sawdust (or grain, in its color), painted in its shader: a smooth mound (profile r = R(1 - s),
+// y = h(1 - (1 - s)^1.5), a soft peak, a little lumpy around), in its base color with rare, small splotches of a lighter
+// color (a high threshold on fine fbm), small dark squiggles (short sine strokes) and dots on a 3.5 cm
+// grid (they fade out when they get tiny on the screen), and extra ink where the surface turns away from the camera
+// (|n · view| small), which wobbles in width and breaks, so the back edge reads grainy. In the outline pass the whole
+// pile has one normal, horizontal toward the camera (moundOutlineMaterial): it meets the ground at 90° all around, so
+// the outline goes around the entire pile, and nothing inside it gets a line.
+const MOUND_GLSL = /* glsl */ `
+varying vec3 vMoundP;
+uniform vec3 moundLight;
+uniform vec3 moundSpeck;
+uniform vec3 moundInk;
+uniform float moundSeed;
+float moundSeg(vec2 q, vec2 a, vec2 b) {
+  vec2 ba = b - a;
+  return length(q - a - ba * clamp(dot(q - a, ba) / dot(ba, ba), 0.0, 1.0));
+}
+vec3 moundColor(vec3 c) {
+  c = mix(c, moundLight, smoothstep(0.66, 0.7, fbm3(vMoundP * 22.0 + moundSeed)));
+  vec2 g = vMoundP.xz;
+  const float cell = 0.035;
+  vec2 c0 = floor(g / cell);
+  float d = 1e5;
+  for (int i = -1; i <= 1; i++) {
+    for (int j = -1; j <= 1; j++) {
+      vec2 cl = c0 + vec2(float(i), float(j));
+      vec3 k = vec3(cl, moundSeed);
+      if (hash3(k) > 0.45) continue;
+      vec2 at = (cl + 0.2 + 0.6 * vec2(hash3(k + 1.3), hash3(k + 2.1))) * cell;
+      if (hash3(k + 5.3) < 0.3) {
+        d = min(d, length(g - at) - 0.0025);
+        continue;
+      }
+      float a = hash3(k + 3.7) * 6.283;
+      vec2 dir = vec2(cos(a), sin(a));
+      vec2 side = vec2(-dir.y, dir.x) * (0.0012 + 0.0008 * hash3(k + 6.1));
+      float len = 0.01 + 0.008 * hash3(k + 4.9);
+      float phase = hash3(k + 7.3) * 6.283;
+      vec2 prev = at - 0.5 * len * dir + side * sin(phase);
+      for (int s = 1; s <= 5; s++) {
+        float t = float(s) / 5.0;
+        vec2 next = at + (t - 0.5) * len * dir + side * sin(phase + t * 9.0);
+        d = min(d, moundSeg(g, prev, next) - 0.0013);
+        prev = next;
+      }
+    }
+  }
+  float px = max(fwidth(d), 1e-5);
+  float detail = smoothstep(1.5, 4.0, 0.01 / max(max(fwidth(g.x), fwidth(g.y)), 1e-6));
+  c = mix(c, moundSpeck, detail * (1.0 - smoothstep(-0.5 * px, 0.5 * px, d)));
+  float facing = abs(dot(normalize(vNormal), normalize(vViewPosition)));
+  float w = 0.08 + 0.17 * noise3(vMoundP * 30.0 + moundSeed);
+  float keep = smoothstep(0.28, 0.36, noise3(vMoundP * 13.0 + moundSeed + 7.0));
+  float fw = max(fwidth(facing), 1e-4);
+  return mix(c, moundInk, keep * (1.0 - smoothstep(w - fw, w + fw, facing)));
+}`;
+// The mound shape at its real size: radius, height, the profile power (1.5 a soft peak, 2 a rounder top), and an oval
+// footprint (sx, sz: radius × along x and z), a little lumpy around (seed). The normals are exact for the profile and
+// the oval.
+function moundGeometry(radius, height, seed, { power = 1.5, sx = 1, sz = 1 } = {}) {
+  const n = 8;
+  const profile = Array.from({ length: n + 1 }, (_, i) => {
+    const s = i / n;
+    return new THREE.Vector2(radius * (1 - s), height * (1 - (1 - s) ** power));
+  });
+  const geometry = new THREE.LatheGeometry(profile, 20);
+  const pos = geometry.attributes.position;
+  const nor = geometry.attributes.normal;
+  for (let v = 0; v < pos.count; v++) {
+    const [x, y, z] = [pos.getX(v), pos.getY(v), pos.getZ(v)];
+    const lump = 1 + 0.07 * Math.sin(3 * Math.atan2(x, z) + seed);
+    pos.setXYZ(v, x * lump * sx, y, z * lump * sz);
+    const s = 1 - Math.max(0, 1 - y / height) ** (1 / power);
+    const [nr, ny] = [power * height * (1 - s) ** (power - 1), radius];
+    const rad = Math.hypot(x, z) || 1;
+    const m = new THREE.Vector3((nr * x) / rad / sx, ny, (nr * z) / rad / sz).normalize();
+    nor.setXYZ(v, m.x, m.y, m.z);
+  }
+  return geometry;
+}
+// A painted mound (MOUND_GLSL) of moundGeometry.
+function moundMesh(radius, height, r, color, shape = {}) {
+  const seed = r() * 50;
+  const geometry = moundGeometry(radius, height, seed, shape);
+  const material = new THREE.MeshStandardMaterial({ color: treeColor(color, r), roughness: 1, wireframe: settings.wireframe });
+  const uniforms = {
+    moundLight: { value: new THREE.Color(WOODPALETTE.shade(color, 0.08)) },
+    moundSpeck: { value: new THREE.Color('#5b4128') }, moundInk: { value: new THREE.Color(settings.lineColor) }, moundSeed: { value: seed },
+  };
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = 'varying vec3 vMoundP;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMoundP = position;');
+    shader.fragmentShader = GLSL_NOISE + '\n' + shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = moundColor(diffuseColor.rgb);')
+      .replace('void main() {', MOUND_GLSL + '\nvoid main() {');
+  };
+  material.customProgramCacheKey = () => 'mound';
+  const m = new THREE.Mesh(geometry, material);
+  m.castShadow = m.receiveShadow = true;
+  m.userData.outlineMaterial = moundOutlineMaterial;
+  return m;
+}
+function sawdustPile(radius, height, r, color = '#d8bb8b') {
+  const m = moundMesh(radius, height, r, color);
+  m.rotation.y = r() * Math.PI;
+  return m;
+}
+const moundOutlineMaterial = new THREE.ShaderMaterial({
+  vertexShader: 'varying vec3 vW; void main() { vW = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'varying vec3 vW; void main() { vec3 h = cameraPosition - vW; h.y = 0.0; vec3 n = normalize(mat3(viewMatrix) * normalize(h + vec3(1e-4, 0.0, 0.0))); gl_FragColor = vec4(n * 0.5 + 0.5, 1.0); }',
+});
+// Small wood bits painted on a flat quad (w × d, lying on the ground at its origin), as the grass shader paints its
+// leaves: no geometry for each bit. kind 'chips': slivers and small blocks; 'shavings': curly arcs. One bit at most in
+// each cell (bitCell), with the chance `density` that falls to 0 between fall[0] and fall[1] from focus (quad
+// coordinates [x, z]). Each bit has its own turn and lightness and an ink outline; the bits fade out when they get tiny
+// on the screen. Outside the bits the quad is clear. It is left out of the outline pass (a decal).
+const WOOD_BITS_GLSL = /* glsl */ `
+varying vec2 vBitP;
+uniform float bitKind;
+uniform float bitCell;
+uniform float bitDensity;
+uniform vec2 bitFocus;
+uniform vec2 bitFall;
+uniform float bitSeed;
+uniform vec3 bitColor;
+uniform vec3 bitInk;
+uniform float bitInkWidth;
+float bitShape(vec2 o, vec3 k) {
+  float a = hash3(k + 3.9) * 6.283;
+  o = vec2(cos(a) * o.x - sin(a) * o.y, sin(a) * o.x + cos(a) * o.y);
+  if (bitKind < 0.5) {
+    float L = 0.025 + 0.025 * hash3(k + 4.4);
+    float W = L * (0.3 + 0.25 * hash3(k + 5.2));
+    if (hash3(k + 6.1) < 0.5) return max(abs(o.x) - L, abs(o.y) - W * (1.0 - o.x * o.x / (L * L)));
+    return max(abs(o.x) - L, abs(o.y) - W);
+  }
+  float R = 0.018 + 0.014 * hash3(k + 4.4);
+  float t = 0.004 + 0.002 * hash3(k + 5.2);
+  float h = 1.8 + 0.8 * hash3(k + 6.1);
+  float ang = atan(o.y, o.x);
+  if (abs(ang) <= h) return abs(length(o) - R) - t;
+  return length(o - R * vec2(cos(h), sin(h) * sign(ang))) - t;
+}
+vec4 woodBits() {
+  vec2 g = vBitP;
+  vec2 c0 = floor(g / bitCell);
+  float d = 1e5;
+  float shade = 1.0;
+  for (int i = -1; i <= 1; i++) {
+    for (int j = -1; j <= 1; j++) {
+      vec2 cl = c0 + vec2(float(i), float(j));
+      vec3 k = vec3(cl, bitSeed);
+      vec2 at = (cl + 0.2 + 0.6 * vec2(hash3(k + 1.3), hash3(k + 2.1))) * bitCell;
+      if (hash3(k) > bitDensity * (1.0 - smoothstep(bitFall.x, bitFall.y, length(at - bitFocus)))) continue;
+      float sd = bitShape(g - at, k);
+      if (sd < d) {
+        d = sd;
+        shade = 0.85 + 0.3 * hash3(k + 7.7);
+      }
+    }
+  }
+  d = min(d, 0.05);
+  float px = max(fwidth(d), 1e-5);
+  float fill = 1.0 - smoothstep(-0.5 * px, 0.5 * px, d);
+  float ink = 1.0 - smoothstep(bitInkWidth - 0.5 * px, bitInkWidth + 0.5 * px, abs(d));
+  float detail = smoothstep(1.5, 4.0, 0.02 / max(max(fwidth(g.x), fwidth(g.y)), 1e-6));
+  return vec4(mix(bitColor * shade, bitInk, ink), detail * max(fill, ink));
+}`;
+function woodBitsDecal(w, d, kind, { seed = 0, density = 0.5, focus = [0, 0], fall = [1e3, 2e3] } = {}) {
+  const geometry = new THREE.PlaneGeometry(w, d);
+  geometry.rotateX(-Math.PI / 2);
+  const material = new THREE.MeshStandardMaterial({ roughness: 0.9, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, wireframe: settings.wireframe });
+  const chips = kind === 'chips';
+  const uniforms = {
+    bitKind: { value: chips ? 0 : 1 }, bitCell: { value: chips ? 0.2 : 0.09 }, bitDensity: { value: density }, bitFocus: { value: new THREE.Vector2(...focus) },
+    bitFall: { value: new THREE.Vector2(...fall) }, bitSeed: { value: seed }, bitColor: { value: new THREE.Color(chips ? '#c9a46b' : settings.sawnWood) },
+    bitInk: { value: new THREE.Color(settings.grassPebbleInk) }, bitInkWidth: { value: chips ? 0.004 : 0.0018 },
+  };
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = 'varying vec2 vBitP;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBitP = position.xz;');
+    shader.fragmentShader = GLSL_NOISE + '\n' + WOOD_BITS_GLSL + '\n' + shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor = woodBits();\nif (diffuseColor.a < 0.01) discard;');
+  };
+  material.customProgramCacheKey = () => 'woodbits';
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.receiveShadow = true;
+  mesh.userData.decal = true;
+  return mesh;
+}
+// A stack of fresh sawn boards: 4 layers of 5 boards (4 on top in about half of the stacks), along z.
+function boardStack(seed, r) {
   const g = new THREE.Group();
+  const colors = woodColors(settings.sawnWood);
+  let k = seed * 29;
+  const [bw, bh] = [0.16, 0.035];
+  for (let layer = 0; layer < 4; layer++) {
+    const n = layer === 3 && r() < 0.5 ? 4 : 5;
+    for (let i = 0; i < n; i++) {
+      const { mesh } = beamMesh(settings.normals, { width: bw, height: bh, length: 1.4 * (0.95 + 0.05 * r()), bevel: 0.006, segments: 1, lengthSegments: 1 }, false, k++, null, colors);
+      mesh.position.set((i - (n - 1) / 2) * (bw + 0.006), layer * (bh + 0.001) + bh / 2, (r() - 0.5) * 0.06);
+      mesh.rotation.y = (r() - 0.5) * 0.03;
+      g.add(mesh);
+    }
+  }
+  return g;
+}
+// The mill building on its plank platform at the back of the square of the origin point (U wide), with the deck part of
+// the platform in front; front: the z of the front wall. The sawmill and the furniture shop share it (the sizes are the
+// Sawmill settings). platformPlan: the z of the deck front edge, the front wall, and the platform back.
+function platformPlan(U) {
+  const edge = U / 2 - 0.05;
+  const front = edge - settings.millDeck;
+  return { edge, front, back: front - settings.millDepth - 0.06 };
+}
+function platformShed(seed, U, family) {
+  const g = new THREE.Group();
+  const { edge, front, back } = platformPlan(U);
+  const shed = millShed(seed, family);
+  shed.position.set(0, MILL_DECK_H, front - settings.millDepth / 2);
+  const deck = millDeck(seed, edge - back);
+  deck.position.z = (back + edge) / 2;
+  g.add(shed, deck);
+  return { group: g, front };
+}
+// A meeple of the town height in family 1 on the deck, behind its work (x: its middle), facing the front.
+function deckWorker(front, x) {
+  const H = settings.townPeopleHeight;
+  const meeple = new THREE.Group();
+  meeple.add(meepleMesh(meepleGeometry(H), settings.family1, 701, H));
+  meeple.position.set(x, MILL_DECK_H, front + 0.05 + (MEEPLE.DEPTH / 2) * H);
+  return meeple;
+}
+// Painted shavings on the deck in front of the building, most near focus ([x, z]).
+function deckShavings(front, seed, focus) {
+  const mid = front + settings.millDeck / 2;
+  const shavings = woodBitsDecal(settings.millWidth, settings.millDeck - 0.02, 'shavings', { seed, density: 0.7, focus: [focus[0], focus[1] - mid], fall: [0.25, 0.9] });
+  shavings.position.set(0, MILL_DECK_H, mid);
+  return shavings;
+}
+// The sawmill at the origin, its front turned by `turn` (industryLayout): the platform shed (millFamily), a meeple behind
+// a sawhorse on the deck with a crosscut saw on the log, sawdust piles and painted shavings (millSawdust), painted chips
+// on the grass around it (millChips), and the props on the free neighbor points (dirs: their offsets in grid units), in
+// this order: a big log pile (the input), the board stack (the output), a small log pile.
+function sawmill(seed, U, dirs, turn = 0) {
+  const r = WHEAT.random(seed * 17 + 3);
+  const mats = logMaterials(r);
+  const { group: g, front } = platformShed(seed, U, settings.millFamily);
+  const H = settings.townPeopleHeight;
+  const k = 0.6;
+  const at = [-0.1, MILL_DECK_H, front + settings.millDeck * 0.65];
+  const horse = sawhorse(mats, r, seed);
+  horse.scale.setScalar(k);
+  horse.rotation.y = Math.PI / 2;
+  horse.position.set(...at);
+  const meeple = deckWorker(front, at[0] + 0.05);
+  const logTop = new THREE.Box3().setFromObject(horse).max.y;
+  const saw = meepleSaw(H);
+  saw.position.set(at[0] + 0.12, logTop + 0.06 * H, (meeple.position.z + (MEEPLE.DEPTH / 2) * H + at[2] + 0.3) / 2);
+  saw.rotation.x = 0.08;
+  g.add(horse, meeple, saw);
+  if (settings.millSawdust) {
+    for (const [dx, dz, radius, h] of [[-0.3, 0.12, 0.17, 0.07], [0.32, 0.05, 0.14, 0.055]]) {
+      const pile = sawdustPile(radius, h, r);
+      pile.position.x = at[0] + dx;
+      pile.position.y += MILL_DECK_H;
+      pile.position.z = at[2] + dz;
+      g.add(pile);
+    }
+    g.add(deckShavings(front, seed * 7 + 1, [at[0], at[2]]));
+  }
+  g.rotation.y = turn;
+  const out = new THREE.Group();
+  out.add(g);
+  const props = [() => logPile([4, 3, 2], 1.6, settings.lumberLogRadius, mats, r), () => boardStack(seed, r), () => logPile([3, 2], 1.3, settings.lumberLogRadius, mats, r)];
+  dirs.slice(0, props.length).forEach(([dx, dz], i) => {
+    const prop = props[i]();
+    prop.position.set(dx * 0.8 * U, 0, dz * 0.8 * U);
+    prop.rotation.y = Math.atan2(dx, dz) + (r() - 0.5) * 0.5;
+    out.add(prop);
+  });
+  if (settings.millChips > 0) {
+    const chips = woodBitsDecal(2.8 * U, 2.8 * U, 'chips', { seed: seed * 7 + 2, density: settings.millChips, fall: [0.6 * U, 1.4 * U] });
+    chips.position.y = 0.002;
+    out.add(chips);
+  }
+  return out;
+}
+// The furniture shop (TOWN.SHOP), the last building of the logs chain (timber → furniture): the platform shed of
+// the sawmill, a meeple planing a board on a workbench on the deck, and on the neighbor points the board stack (the
+// input) and a group of furniture (the output). The furniture is built at true size and shown at FURNITURE_SCALE, a
+// little larger than the 0.8 m meeples, so it reads from the town camera, as the axe and the saw do.
+const FURNITURE_SCALE = 0.7;
+// A workbench sized for the town meeples: a thick top along x on 4 legs with 2 low stretchers, a fresh board on it, and a
+// hand plane on the board near the worker (-z). top: the top height.
+function workbench(seed, top = 0.42) {
+  const g = new THREE.Group();
+  let k = seed * 31;
+  const [L, D, T] = [1.1, 0.42, 0.06];
+  const { mesh: slab } = beamMesh(settings.normals, { width: L, height: T, length: D, bevel: 0.01, segments: 1, lengthSegments: 1 }, false, k++);
+  slab.position.y = top - T / 2;
+  g.add(slab);
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) g.add(stick([sx * (L / 2 - 0.07), 0, sz * (D / 2 - 0.06)], [sx * (L / 2 - 0.07), top - T, sz * (D / 2 - 0.06)], 0.06, k++));
+    g.add(stick([sx * (L / 2 - 0.07), 0.12, -(D / 2 - 0.06)], [sx * (L / 2 - 0.07), 0.12, D / 2 - 0.06], 0.045, k++));
+  }
+  g.add(stick([-(L / 2 - 0.07), 0.12, 0], [L / 2 - 0.07, 0.12, 0], 0.045, k++));
+  const { mesh: board } = beamMesh(settings.normals, { width: 0.8, height: 0.025, length: 0.15, bevel: 0.005, segments: 1, lengthSegments: 1 }, false, k++, null, woodColors(settings.sawnWood));
+  board.position.set(-0.05, top + 0.0125, -0.04);
+  board.rotation.y = 0.04;
+  g.add(board);
+  const plane = new THREE.Group();
+  const body = solidMesh({ width: 0.16, height: 0.05, length: 0.06, bevel: 0.008, segments: 1, lengthSegments: 1 }, settings.toolWood);
+  const knob = solidMesh({ width: 0.03, height: 0.04, length: 0.03, bevel: 0.008, segments: 1, lengthSegments: 1 }, WOODPALETTE.shade(settings.toolWood, -0.08));
+  knob.position.set(0.05, 0.04, 0);
+  const iron = solidMesh({ width: 0.012, height: 0.05, length: 0.045, bevel: 0.002, segments: 1, lengthSegments: 1 }, settings.ironColor);
+  iron.position.set(-0.01, 0.035, 0);
+  iron.rotation.z = 0.5;
+  plane.add(body, knob, iron);
+  plane.position.set(0.12, top + 0.025 + 0.025, -0.05);
+  g.add(plane);
+  return g;
+}
+// Furniture at true size, in the honey tone of finished wood (furnitureWood), each centered on its footprint with
+// its front toward +z. A slab is a beam lying flat (width x, thickness y, depth z) with its top at y.
+function furnitureSlab(w, t, d, y, k, colors) {
+  const { mesh } = beamMesh(settings.normals, { width: w, height: t, length: d, bevel: Math.min(0.01, t / 3), segments: 1, lengthSegments: 1 }, false, k, null, colors);
+  mesh.position.y = y - t / 2;
+  return mesh;
+}
+function chair(seed, colors) {
+  const g = new THREE.Group();
+  let k = seed * 37;
+  const [hx, hz, seat] = [0.18, 0.17, 0.45];
+  g.add(furnitureSlab(0.42, 0.04, 0.4, seat + 0.02, k++, colors));
+  for (const sx of [-1, 1]) {
+    g.add(stick([sx * hx, 0, hz], [sx * hx, seat - 0.02, hz], 0.04, k++, 0.04, colors));
+    g.add(stick([sx * hx, 0, -hz], [sx * hx, 0.95, -hz], 0.04, k++, 0.04, colors));
+    g.add(stick([sx * hx, 0.15, -hz], [sx * hx, 0.15, hz], 0.025, k++, 0.025, colors));
+  }
+  for (const y of [0.68, 0.86]) g.add(stick([-hx, y, -hz], [hx, y, -hz], 0.025, k++, 0.07, colors));
+  return g;
+}
+function stool(seed, colors) {
+  const g = new THREE.Group();
+  let k = seed * 41;
+  g.add(furnitureSlab(0.32, 0.04, 0.32, 0.47, k++, colors));
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) g.add(stick([sx * 0.16, 0, sz * 0.16], [sx * 0.12, 0.45, sz * 0.12], 0.035, k++, 0.035, colors));
+    g.add(stick([sx * 0.15, 0.18, -0.15], [sx * 0.15, 0.18, 0.15], 0.022, k++, 0.022, colors));
+  }
+  return g;
+}
+function table(seed, colors) {
+  const g = new THREE.Group();
+  let k = seed * 43;
+  const [hx, hz, h] = [0.48, 0.28, 0.72];
+  g.add(furnitureSlab(1.1, 0.05, 0.7, h, k++, colors));
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) g.add(stick([sx * hx, 0, sz * hz], [sx * hx, h - 0.05, sz * hz], 0.06, k++, 0.06, colors));
+    g.add(stick([sx * hx, h - 0.09, -hz], [sx * hx, h - 0.09, hz], 0.03, k++, 0.08, colors));
+  }
+  for (const sz of [-1, 1]) g.add(stick([-hx, h - 0.09, sz * hz], [hx, h - 0.09, sz * hz], 0.03, k++, 0.08, colors));
+  return g;
+}
+function bench(seed, colors) {
+  const g = new THREE.Group();
+  let k = seed * 47;
+  g.add(furnitureSlab(1.2, 0.05, 0.3, 0.44, k++, colors));
+  for (const sx of [-1, 1]) {
+    const leg = furnitureSlab(0.05, 0.39, 0.26, 0.39, k++, colors);
+    leg.position.x = sx * 0.45;
+    g.add(leg);
+  }
+  g.add(stick([-0.45, 0.15, 0], [0.45, 0.15, 0], 0.03, k++, 0.06, colors));
+  return g;
+}
+// The finished furniture as a group for one neighbor point: a table in the middle, a chair turned to it, a stool, and a
+// bench behind, each turned a little.
+function furnitureGroup(seed, r) {
+  const g = new THREE.Group();
+  const colors = woodColors(settings.furnitureWood);
+  [[table, 0, 0, 0], [chair, 0.85, 0.05, -Math.PI / 2], [stool, -0.85, 0.35, 0], [bench, 0, -0.8, 0]].forEach(([build, x, z, turn], i) => {
+    const piece = build(seed * 5 + i, colors);
+    piece.position.set(x, 0, z);
+    piece.rotation.y = turn + (r() - 0.5) * 0.25;
+    g.add(piece);
+  });
+  g.scale.setScalar(FURNITURE_SCALE);
+  return g;
+}
+// The furniture shop at the origin, its front turned by `turn`: the platform shed (shopFamily), a meeple behind a
+// workbench on the deck, painted shavings around the bench (shopShavings), and on the free neighbor points (dirs) the
+// board stack and the furniture.
+function furnitureShop(seed, U, dirs, turn = 0) {
+  const r = WHEAT.random(seed * 19 + 5);
+  const { group: g, front } = platformShed(seed, U, settings.shopFamily);
+  const x = -0.1;
+  const meeple = deckWorker(front, x);
+  const work = workbench(seed);
+  work.position.set(x, MILL_DECK_H, meeple.position.z + (MEEPLE.DEPTH / 2) * settings.townPeopleHeight + 0.23);
+  g.add(meeple, work);
+  if (settings.shopShavings) g.add(deckShavings(front, seed * 7 + 3, [x, work.position.z]));
+  g.rotation.y = turn;
+  const out = new THREE.Group();
+  out.add(g);
+  const props = [() => boardStack(seed, r), () => furnitureGroup(seed, r)];
+  dirs.slice(0, props.length).forEach(([dx, dz], i) => {
+    const prop = props[i]();
+    prop.position.set(dx * 0.8 * U, 0, dz * 0.8 * U);
+    prop.rotation.y = Math.atan2(dx, dz) + (r() - 0.5) * 0.3;
+    out.add(prop);
+  });
+  return out;
+}
+// The windmill (TOWN.MILL), the mill of the grain chain (hay → flour), as on the windmill reference: a lower board
+// shed in a family color (windFamily), 2.4 m along x and 1.8 m deep, with a closed plank door in the front wall, a
+// four-pane window in the right gable wall, and a slate roof (ridge along x) over its left part; on its right part a
+// tower story of plaster panels in a timber frame, with a steep slate roof (ridge along x) and the sails on its right
+// gable. The building fits the square of one town point; the hay carts (the input) and the flour sacks (the output) go
+// on the neighbor points. 2 grain piles lie at the front wall.
+const WIND = { width: 2.4, depth: 1.8, tower: 1.3, pitch: 35, towerPitch: 50 };
+let millRotors = [];
+// The sails, turning about x (millRotors, windTurn, off by default, and windSpeed): 2 crossed stocks through the middle
+// of a beveled wood hub (the beam wood shader), so each arm is one beam down its middle, with a flat cloth in the plane
+// of the stocks, straight through its beam: a trapezoid from SAIL.root to SAIL.tip half width, splayed out most near the
+// tip, in the plaster base color (plasterBase). The shader paints faint creases: short, slightly tilted ink dashes across
+// the cloth, one at most in each 10 × 7 cm cell, at random.
+const SAIL = { start: 0.22, root: 0.12, tip: 0.32 };
+const SAIL_GLSL = /* glsl */ `
+varying vec2 vSailP;
+uniform vec3 sailInk;
+uniform float sailInkWidth;
+uniform float sailSeed;
+float sailSeg(vec2 q, vec2 a, vec2 b) {
+  vec2 ba = b - a;
+  return length(q - a - ba * clamp(dot(q - a, ba) / dot(ba, ba), 0.0, 1.0));
+}
+float sailCreases() {
+  const vec2 cs = vec2(0.1, 0.07);
+  vec2 c0 = floor(vSailP / cs);
+  float d = 1e5;
+  for (int i = -1; i <= 1; i++) {
+    for (int j = -1; j <= 1; j++) {
+      vec2 cl = c0 + vec2(float(i), float(j));
+      vec3 k = vec3(cl, sailSeed);
+      if (hash3(k) > 0.5) continue;
+      vec2 at = (cl + 0.2 + 0.6 * vec2(hash3(k + 1.3), hash3(k + 2.1))) * cs;
+      float L = 0.015 + 0.03 * hash3(k + 3.7);
+      float tilt = (hash3(k + 4.9) - 0.5) * 0.3;
+      vec2 dir = vec2(cos(tilt), sin(tilt));
+      d = min(d, sailSeg(vSailP, at - L * dir, at + L * dir));
+    }
+  }
+  float px = max(length(fwidth(vSailP)), 1e-5);
+  return 1.0 - smoothstep(0.5 * sailInkWidth - 0.75, 0.5 * sailInkWidth + 0.75, d / px);
+}`;
+function sailCloth(R, seed) {
+  const r0 = SAIL.start * R;
+  const geometry = new THREE.PlaneGeometry(2, 1, 2, 6);
+  const pos = geometry.attributes.position;
+  for (let v = 0; v < pos.count; v++) {
+    const u = pos.getX(v);
+    const t = pos.getY(v) + 0.5;
+    pos.setXYZ(v, 0, r0 + t * (R - r0), u * (SAIL.root + (SAIL.tip - SAIL.root) * t ** 1.6));
+  }
+  geometry.computeVertexNormals();
+  const material = new THREE.MeshStandardMaterial({ color: settings.plasterBase, roughness: 0.95, side: THREE.DoubleSide, wireframe: settings.wireframe });
+  const uniforms = {
+    sailInk: { value: new THREE.Color(settings.lineColor) }, sailInkWidth: { value: settings.lineWidth * renderer.getPixelRatio() * 0.6 }, sailSeed: { value: seed * 7.1 },
+  };
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = 'varying vec2 vSailP;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSailP = vec2(position.z, position.y);');
+    shader.fragmentShader = GLSL_NOISE + '\n' + SAIL_GLSL + '\n' + shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, sailInk, 0.45 * sailCreases());');
+  };
+  material.customProgramCacheKey = () => 'sail';
+  const sail = new THREE.Mesh(geometry, material);
+  sail.castShadow = sail.receiveShadow = true;
+  sail.userData.outlineMaterial = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
+  return sail;
+}
+function windmillSails(seed, R) {
+  const rotor = new THREE.Group();
+  let k = seed * 53;
+  rotor.add(stick([0, -R, 0], [0, R, 0], 0.08, k++), stick([0, 0, -R], [0, 0, R], 0.07, k++));
+  const { mesh: hub } = beamMesh(settings.normals, { width: 0.24, height: 0.24, length: 0.16, bevel: 0.035, segments: 1, lengthSegments: 1 }, false, k++);
+  hub.position.set(0, 0, 0);
+  hub.rotation.y = Math.PI / 2;
+  rotor.add(hub);
+  for (let i = 0; i < 4; i++) {
+    const arm = new THREE.Group();
+    arm.add(sailCloth(R, seed + i));
+    arm.rotation.x = (i * Math.PI) / 2;
+    rotor.add(arm);
+  }
+  return rotor;
+}
+// The windmill building at the origin (see WIND), with the sails on the right gable of the tower (added to millRotors). The
+// lower part and the tower are the town's walls (townShed: vertical boards in the family color below, plaster in a timber
+// frame above, from one house spec), built at full town size and scaled by the town's inset scale, as a town house; the
+// tower story is windTowerHeight high after the scale. The sails are at world size.
+function windmillBuilding(seed) {
+  const g = new THREE.Group();
+  const lowerKit = townView.kit(seed * 7 + 9, 'vertical', familyPaint(settings.windFamily));
+  const towerKit = townView.kit(seed * 7 + 9, 'timber');
+  const k = lowerKit.k;
+  const [W, D, Wt] = [WIND.width / k, WIND.depth / k, WIND.tower / k];
+  const H1 = lowerKit.s.height;
+  const H2 = settings.windTowerHeight / k;
+  const pitch = (WIND.pitch * Math.PI) / 180;
+  const towerPitch = (WIND.towerPitch * Math.PI) / 180;
+  const door = { kind: 'door', x: W / 2 - Wt / 2, ...lowerKit.door };
+  const window = { kind: 'window', x: 0, ...HOUSEGEN.WINDOW_TYPES.standard };
+  const lower = townShed(lowerKit, seed, D, W, { pitch, eave: 0.2, gableOverhang: 0.15 }, [[], [door], [window], []], { gables: [false, true] });
+  const roof = buildRoof({ pitch, halfSpan: D / 2, eaveY: H1, eave: 0.2, length: W - Wt, gableOverhang: 0.15, covering: 'slate' });
+  roof.position.z = -Wt / 2;
+  lower.add(roof);
+  lower.rotation.y = Math.PI / 2;
+  const tall = { ...towerKit, s: { ...towerKit.s, height: H2, railY: 0.5 * H2 } };
+  const tower = townShed(tall, seed + 5, D, Wt, { pitch: towerPitch, eave: 0.18, gableOverhang: 0.12 }, [[], [], [], []], { lining: false });
+  tower.add(buildRoof({ pitch: towerPitch, halfSpan: D / 2, eaveY: H2, eave: 0.18, length: Wt, gableOverhang: 0.12, covering: 'slate' }));
+  tower.rotation.y = Math.PI / 2;
+  tower.position.set(W / 2 - Wt / 2, H1, 0);
+  const body = new THREE.Group();
+  body.add(lower, tower);
+  body.scale.setScalar(k);
+  const hubY = (H1 + H2) * k + 0.45;
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.3, 8).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: settings.toolWood, roughness: 0.9, wireframe: settings.wireframe }));
+  shaft.position.set(WIND.width / 2 + 0.12, hubY, 0);
+  const rotor = windmillSails(seed, settings.windSailLength);
+  rotor.position.set(WIND.width / 2 + 0.27, hubY, 0);
+  rotor.rotation.x = 0.3;
+  millRotors.push(rotor);
+  g.add(body, shaft, rotor);
+  return g;
+}
+// A rounded heap of loose hay for a cart bed (0.66 × 0.96 m, 30 cm high), in the hay color (farmHay): the painted mound
+// of the grain piles (moundMesh), with a rounder top and an oval footprint.
+function hayHeap(r) {
+  const g = new THREE.Group();
+  g.add(moundMesh(1, 0.3, r, settings.farmHay, { power: 2, sx: 0.33, sz: 0.48 }));
+  return g;
+}
+// 2 hand carts of loose hay side by side, with the handles away from the mill (+z).
+function hayCarts(mats, r, seed) {
+  const g = new THREE.Group();
+  for (const [x, i] of [[-0.55, 0], [0.55, 1]]) {
+    const cart = handCart(mats, r, seed * 3 + i, () => hayHeap(r));
+    cart.position.x = x;
+    cart.rotation.y = Math.PI + (r() - 0.5) * 0.3;
+    g.add(cart);
+  }
+  return g;
+}
+// A flour sack lying along z: a soft, rounded body in linen (#e2d8be, with a small lightness change), a tied neck at +z,
+// and a dark tie.
+function flourSack(r) {
+  const g = new THREE.Group();
+  const [w, h, l] = [0.3, 0.17, 0.46];
+  const linen = treeColor('#e2d8be', r);
+  const body = solidMesh({ width: w, height: h, length: l, bevel: 0.06, segments: 3, lengthSegments: 1 }, linen);
+  body.position.y = h / 2;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.06, 0.08, 8).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: linen, roughness: 0.9, wireframe: settings.wireframe }));
+  neck.position.set(0, h / 2, l / 2 + 0.03);
+  const tie = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.02, 8).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#6e5a40', roughness: 0.9, wireframe: settings.wireframe }));
+  tie.position.set(0, h / 2, l / 2 + 0.04);
+  for (const m of [neck, tie]) m.castShadow = m.receiveShadow = true;
+  g.add(body, neck, tie);
+  return g;
+}
+// A pyramid of flour sacks: rows of 4, 3, and 2, each sack moved and turned a little.
+function sackPile(r) {
+  const g = new THREE.Group();
+  [4, 3, 2].forEach((n, row) => {
+    for (let i = 0; i < n; i++) {
+      const sack = flourSack(r);
+      sack.position.set((i - (n - 1) / 2) * 0.31 + (r() - 0.5) * 0.04, row * 0.15, (r() - 0.5) * 0.08);
+      sack.rotation.y = (r() - 0.5) * 0.25;
+      g.add(sack);
+    }
+  });
+  return g;
+}
+// A tied flour sack as on the flour icon (assets/icons/flour.png): one linen body around its axis (y, standing) from a
+// profile with a flat bottom, the belly (sackBelly), the neck at SACK_NECK of the height (sackNeck), and the ruffle
+// above it (sackTop), folded back into the dark inside of the open top; a rope tied twice around the neck, with a knot
+// and 2 hanging ends. Folds: sackFolds valleys run from the tie down the belly, each with its own angle, bend, and
+// length, and push the cloth in (sackFoldDepth, deepest at the tie); the ruffle has 9 pleats (sackRuffle) and a wavy
+// rim. The shader paints an ink line down each valley, tapered toward its lower end. A lying sack is the same mesh
+// turned onto its side along z, squashed, and flat under; the shader uses the standing position (sackP).
+const SACK_NECK = 0.76;
+const SACK_GLSL = /* glsl */ `
+varying vec3 vSackP;
+varying float vSackIn;
+uniform vec4 sackV[8];
+uniform float sackN;
+uniform float sackH;
+uniform vec3 sackInk;
+uniform float sackInkPx;
+uniform float sackInkAmount;
+uniform float sackSeed;
+vec3 sackColor(vec3 c) {
+  float t = vSackP.y / sackH;
+  float a = atan(vSackP.z, vSackP.x);
+  float rad = length(vSackP.xz);
+  c *= (0.95 + 0.1 * fbm3(vSackP * 12.0 + sackSeed)) * mix(1.0, 0.4, vSackIn);
+  float px = max(length(fwidth(vSackP)), 1e-5);
+  float ink = 0.0;
+  for (int k = 0; k < 8; k++) {
+    if (float(k) >= sackN) break;
+    vec4 v = sackV[k];
+    float s = (v.z - t) / (v.z - v.w);
+    if (s < 0.0 || s > 1.0) continue;
+    float da = abs(mod(a - v.x - v.y * s * s + 3.14159265, 6.28318531) - 3.14159265) * rad;
+    float d = da / px - sackInkPx * pow(1.0 - s, 0.8);
+    ink = max(ink, (1.0 - smoothstep(-0.7, 0.7, d)) * (1.0 - smoothstep(0.8, 1.0, s)));
+  }
+  float detail = smoothstep(1.0, 3.0, 0.03 / px);
+  return mix(c, sackInk, sackInkAmount * ink * detail * (1.0 - vSackIn));
+}`;
+function tiedSack(seed, { scale = 1, lying = false } = {}) {
+  const r = WHEAT.random(seed * 31 + 17);
+  const ease = THREE.MathUtils.smoothstep;
+  const k = scale * (0.94 + 0.12 * r());
+  const H = settings.sackHeight * k;
+  const B = settings.sackBelly * k * (0.94 + 0.12 * r());
+  const n = settings.sackNeck * k;
+  const f = settings.sackTop * k * (0.9 + 0.2 * r());
+  const tn = SACK_NECK;
+  const v = (x, y) => new THREE.Vector3(x, y, 0);
+  const curve = (pts, count) => new THREE.CatmullRomCurve3(pts, false, 'centripetal').getSpacedPoints(count);
+  const bottom = lying ? [v(0, -0.08 * H), v(0.6 * B, -0.05 * H)] : [v(0, 0), v(0.82 * B, 0)];
+  const outer = curve([...bottom, v(0.98 * B, 0.06 * H), v(B, 0.22 * H), v(0.9 * B, 0.45 * H), v(0.4 * B + 0.6 * n, 0.64 * H), v(n, tn * H),
+    v(1.25 * n, (tn + 0.05) * H), v(0.85 * f, 0.92 * H), v(f, H)], 40);
+  const inner = curve([v(f, H), v(0.8 * f, 0.985 * H), v(0.45 * f, 0.94 * H), v(0, 0.9 * H)], 6).slice(1);
+  const profile = [...outer, ...inner];
+  const N = 36;
+  const folds = Math.max(0, Math.min(8, Math.round(settings.sackFolds)));
+  const valleys = Array.from({ length: folds }, (_, i) => [((i + 0.2 + 0.6 * r()) / folds) * 2 * Math.PI, (r() - 0.5) * 1.6, tn + 0.03, tn - 0.18 - 0.4 * r()]);
+  const [p1, p2, p3] = [r() * 6.28, r() * 6.28, r() * 6.28];
+  const lean = (r() - 0.5) * 0.15;
+  const slump = r() * 6.28;
+  const pos = [];
+  const standing = [];
+  const inside = [];
+  profile.forEach((p, j) => {
+    const y0 = lying ? p.y : Math.max(0, p.y);
+    const t = Math.max(0, y0) / H;
+    const inn = j >= outer.length ? 1 : 0;
+    const body = 1 - ease(t, tn - 0.12, tn);
+    const top = ease(t, tn, 1);
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * 2 * Math.PI;
+      const pleat = Math.cos(7 * a + p1) * (0.8 + 0.2 * Math.sin(3 * a + p2));
+      let rad = p.x * (1 + body * (0.06 * Math.sin(2 * a + p2) + 0.04 * Math.sin(3 * a + p3) + 0.08 * Math.cos(a - slump) * Math.sin(Math.PI * Math.min(1, t / tn)))
+        + settings.sackRuffle * top * pleat);
+      for (const [th, bend, tt, tb] of inn ? [] : valleys) {
+        const s = (tt - t) / (tt - tb);
+        if (s < 0 || s > 1) continue;
+        const d = Math.atan2(Math.sin(a - th - bend * s * s), Math.cos(a - th - bend * s * s)) * rad;
+        rad -= settings.sackFoldDepth * k * (1 - s) ** 1.2 * Math.exp(-((d / (0.028 * k)) ** 2));
+      }
+      const y = y0 + 0.025 * H * top * pleat;
+      const [x, z] = [rad * Math.cos(a), rad * Math.sin(a)];
+      standing.push(x, y, z);
+      pos.push(x + lean * H * t * t, y, z);
+      inside.push(inn);
+    }
+  });
+  const index = [];
+  for (let j = 0; j < profile.length - 1; j++) {
+    for (let i = 0; i < N; i++) {
+      const [a0, b0, a1, b1] = [j * N + i, j * N + ((i + 1) % N), (j + 1) * N + i, (j + 1) * N + ((i + 1) % N)];
+      index.push(a0, a1, b0, b0, a1, b1);
+    }
+  }
+  const flat = 0.8 * B * 0.62;
+  const lay = ([x, y, z]) => (lying ? [x, Math.max(-z * 0.62, -flat) + flat, y - 0.45 * H] : [x, y, z]);
+  const laid = [];
+  for (let i = 0; i < pos.length; i += 3) laid.push(...lay(pos.slice(i, i + 3)));
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(laid, 3));
+  geometry.setAttribute('sackP', new THREE.Float32BufferAttribute(standing, 3));
+  geometry.setAttribute('sackIn', new THREE.Float32BufferAttribute(inside, 1));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  const material = new THREE.MeshStandardMaterial({ color: treeColor(settings.sackColor, r), roughness: 1, wireframe: settings.wireframe });
+  const uniforms = {
+    sackV: { value: Array.from({ length: 8 }, (_, i) => new THREE.Vector4(...(valleys[i] ?? [0, 0, 0, 0]))) }, sackN: { value: folds }, sackH: { value: H },
+    sackInk: { value: new THREE.Color(settings.lineColor) }, sackInkPx: { value: 0.5 * settings.sackInkWidth * settings.lineWidth * renderer.getPixelRatio() },
+    sackInkAmount: { value: settings.sackInk }, sackSeed: { value: r() * 50 },
+  };
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = 'attribute vec3 sackP;\nattribute float sackIn;\nvarying vec3 vSackP;\nvarying float vSackIn;\n'
+      + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSackP = sackP;\nvSackIn = sackIn;');
+    shader.fragmentShader = GLSL_NOISE + '\n' + SACK_GLSL + '\n' + shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = sackColor(diffuseColor.rgb);');
+  };
+  material.customProgramCacheKey = () => 'sack';
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(geometry, material);
+  body.castShadow = body.receiveShadow = true;
+  g.add(body);
+  const w = settings.sackRopeWidth * k;
+  const at = (x, t, z) => new THREE.Vector3(x + lean * H * t * t, t * H, z);
+  const radiusAt = (t) => 1.08 * (outer.find((p) => p.y >= t * H) ?? outer[outer.length - 1]).x;
+  const knot = at(n + 1.2 * w, tn, 0);
+  const tail = (dz, drop) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([knot, at(n + 2.5 * w, tn - 0.4 * drop, dz * 0.5), at(radiusAt(tn - drop) + 1.2 * w, tn - drop, dz)]), 10, 0.8 * w, 5);
+  const ropes = [
+    ...[-1, 1].map((sgn) => new THREE.TorusGeometry(n + 0.3 * w, w, 6, 32).rotateX(Math.PI / 2).translate(lean * H * tn * tn, tn * H + sgn * 1.1 * w, 0)),
+    tail(0.03 * k, 0.13), tail(-0.025 * k, 0.09), new THREE.SphereGeometry(1.7 * w, 8, 6).translate(knot.x, knot.y, knot.z),
+  ];
+  const ropeMaterial = new THREE.MeshStandardMaterial({ color: treeColor(settings.sackRopeColor, r), roughness: 1, wireframe: settings.wireframe });
+  for (const rope of ropes) {
+    const a = rope.attributes.position;
+    for (let i = 0; i < a.count; i++) a.setXYZ(i, ...lay([a.getX(i), a.getY(i), a.getZ(i)]));
+    rope.computeVertexNormals();
+    const m = new THREE.Mesh(rope, ropeMaterial);
+    m.castShadow = m.receiveShadow = true;
+    g.add(m);
+  }
+  return g;
+}
+// The flour sacks on one neighbor point (sackPile): 'group', 3 standing sacks and one lying in front, with a little
+// spilled flour; 'stack', lying sacks in rows of 3 and 2, the tied ends to the front; 'old', the first boxy pile.
+function flourPile(style, seed, r) {
+  if (style === 'old') return sackPile(r);
+  const g = new THREE.Group();
+  if (style === 'stack') {
+    const scale = 0.9;
+    const width = 2.05 * settings.sackBelly * scale;
+    const height = 1.8 * settings.sackBelly * 0.62 * scale;
+    [3, 2].forEach((count, row) => {
+      for (let i = 0; i < count; i++) {
+        const sack = tiedSack(seed * 13 + row * 5 + i, { scale, lying: true });
+        sack.position.set((i - (count - 1) / 2) * width, row * 0.88 * height, (r() - 0.5) * 0.06);
+        sack.rotation.y = (r() - 0.5) * 0.25;
+        g.add(sack);
+      }
+    });
+    return g;
+  }
+  [[-0.22, -0.12, 1], [0.22, -0.1, 0.88], [0, 0.25, 0.76]].forEach(([x, z, scale], i) => {
+    const sack = tiedSack(seed * 13 + i, { scale });
+    sack.position.set(x, 0, z);
+    sack.rotation.y = r() * 2 * Math.PI;
+    g.add(sack);
+  });
+  const lying = tiedSack(seed * 13 + 5, { scale: 0.8, lying: true });
+  lying.position.set(-0.42, 0, 0.34);
+  lying.rotation.y = 0.5 + (r() - 0.5) * 0.4;
+  const spill = moundMesh(0.1, 0.03, r, settings.sackFlour, { sx: 1.3, sz: 0.8 });
+  spill.position.set(0.34, 0, 0.3);
+  spill.rotation.y = r() * Math.PI;
+  g.add(lying, spill);
+  return g;
+}
+// The windmill at the origin, its front turned by `turn`: the building, 2 grain piles at the front wall, and on the free
+// neighbor points (dirs) 2 hay carts and the flour sacks.
+function windmill(seed, U, dirs, turn = 0) {
+  const r = WHEAT.random(seed * 23 + 7);
+  const mats = logMaterials(r);
+  const g = new THREE.Group();
+  g.add(windmillBuilding(seed));
+  for (const [x, dz, radius, h] of [[-0.75, 0.25, 0.2, 0.15], [-0.35, 0.33, 0.16, 0.12]]) {
+    const pile = sawdustPile(radius, h, r, '#cfa64f');
+    pile.position.x = x;
+    pile.position.z = WIND.depth / 2 + dz;
+    g.add(pile);
+  }
+  g.rotation.y = turn;
+  const out = new THREE.Group();
+  out.add(g);
+  const props = [() => hayCarts(mats, r, seed), () => flourPile(settings.sackPile, seed, r)];
+  dirs.slice(0, props.length).forEach(([dx, dz], i) => {
+    const prop = props[i]();
+    prop.position.set(dx * 0.8 * U, 0, dz * 0.8 * U);
+    prop.rotation.y = Math.atan2(dx, dz) + (r() - 0.5) * 0.3;
+    out.add(prop);
+  });
+  return out;
+}
+// The bakery (TOWN.BAKERY), the last building of the grain chain (flour → bread), as on the bakery of the toy diorama
+// reference: on the left of its square a small shed of the town's timber walls with plaster panels and a slate roof
+// (ridge along x), with a counter opening in the front wall (loaves on a counter board through it) and a closed town
+// door in the left gable wall; on the right a bread oven against the right gable wall, a baker with a peel at the oven
+// mouth, and smoke over the chimney. The flour sacks (the input) and a table of loaves (the output) go on the neighbor
+// points. Before the turn the bakery faces +z. counter: [width, height, sill] of the counter opening (m, after the scale).
+const BAKE = { shedZ: -0.15, margin: 0.12, gap: 0.06, counter: [0.9, 0.5, 0.55], baseH: 0.42, baseD: 0.95, domeH: 0.5, chimney: 2.05, peel: 0.5 };
+// The ground plan of a bakery in a square U wide, before the turn: the shed (W × D, center), its front wall (z), the
+// oven base (baseW wide, center), and the box [x0, x1, z0, z1] around both.
+function bakeryPlan(U) {
+  const [W, D] = [settings.bakeryShedWidth, settings.bakeryShedDepth];
+  const shed = [-U / 2 + BAKE.margin + W / 2, BAKE.shedZ];
+  const x0 = shed[0] + W / 2 + BAKE.gap;
+  const baseW = Math.max(0.5, Math.min(0.85, U / 2 - 0.08 - x0));
+  const oven = [x0 + baseW / 2, BAKE.shedZ];
+  return { shed, W, D, front: BAKE.shedZ + D / 2, oven, baseW, box: [shed[0] - W / 2, x0 + baseW, BAKE.shedZ - D / 2, BAKE.shedZ + D / 2] };
+}
+// The shed: the town's walls (townShed) in the timber style, built at full town size and scaled by the town's inset
+// scale, as a town house, with the ridge along x (built along z and turned by 90°, as millShed). The counter is an open
+// window (no sash). Returns the group and the counter height (the bottom of the opening, after the scale).
+function bakeryShed(seed, plan) {
+  const kit = townView.kit(seed * 7 + 11, 'timber');
+  const k = kit.k;
+  const [w, d] = [plan.D / k, plan.W / k];
+  const H = kit.s.height;
+  const pitch = (settings.bakeryRoofPitch * Math.PI) / 180;
+  const [cw, ch, cs] = BAKE.counter;
+  const counter = { kind: 'window', x: 0, width: cw / k, height: ch / k, sill: cs / k, open: true };
+  const door = { kind: 'door', x: 0, ...kit.door };
+  const g = townShed(kit, seed, w, d, { pitch, eave: 0.2, gableOverhang: 0.15 }, [[], [counter], [], [door]]);
+  g.add(buildRoof({ pitch, halfSpan: w / 2, eaveY: H, eave: 0.2, length: d, gableOverhang: 0.15, covering: 'slate' }));
+  g.scale.setScalar(k);
+  const turn = new THREE.Group();
+  turn.add(g);
+  turn.rotation.y = Math.PI / 2;
+  return { group: turn, counterY: (kit.s.sill + townView.windowSill(kit.s, kit.spec, counter)) * k };
+}
+// A loaf: the mound shape (moundGeometry, a rounder top, an oval footprint) in the crust color (bakeryCrust), darker
+// toward the bottom, with a painted cross score on top as on the bread icon: 2 slashes that taper to their ends, in a
+// pale dough color with an ink rim. In the outline pass it has the mound outline material, so the outline goes around
+// the whole loaf.
+const LOAF_GLSL = /* glsl */ `
+varying vec3 vLoafP;
+uniform vec3 loafScore;
+uniform vec3 loafInk;
+uniform vec2 loafSize;
+uniform float loafH;
+vec3 loafColor(vec3 c) {
+  float up = clamp(vLoafP.y / loafH, 0.0, 1.0);
+  c *= (0.78 + 0.3 * up) * (0.94 + 0.12 * noise3(vLoafP * 40.0));
+  vec2 q = vLoafP.xz / loafSize;
+  float d = min(abs(q.x + q.y), abs(q.x - q.y)) * 0.7071;
+  float s = d - 0.1 * (1.0 - smoothstep(0.2, 0.62, length(q)));
+  float px = max(fwidth(s), 1e-5);
+  float top = smoothstep(0.45, 0.6, up) * step(length(q), 0.62);
+  c = mix(c, loafScore, top * (1.0 - smoothstep(-0.5 * px, 0.5 * px, s)));
+  return mix(c, loafInk, 0.85 * top * (1.0 - smoothstep(0.6 * px, 1.4 * px, abs(s))));
+}`;
+function loafMesh(radius, height, r, { sx = 1, sz = 1 } = {}) {
+  const geometry = moundGeometry(radius, height, r() * 50, { power: 2, sx, sz });
+  const material = new THREE.MeshStandardMaterial({ color: treeColor(settings.bakeryCrust, r), roughness: 0.9, wireframe: settings.wireframe });
+  const uniforms = {
+    loafScore: { value: new THREE.Color(WOODPALETTE.shade(settings.bakeryCrust, 0.18)) }, loafInk: { value: new THREE.Color(settings.lineColor) },
+    loafSize: { value: new THREE.Vector2(radius * sx, radius * sz) }, loafH: { value: height },
+  };
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = 'varying vec3 vLoafP;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLoafP = position;');
+    shader.fragmentShader = GLSL_NOISE + '\n' + LOAF_GLSL + '\n' + shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = loafColor(diffuseColor.rgb);');
+  };
+  material.customProgramCacheKey = () => 'loaf';
+  const m = new THREE.Mesh(geometry, material);
+  m.castShadow = m.receiveShadow = true;
+  m.userData.outlineMaterial = moundOutlineMaterial;
+  return m;
+}
+// The oven dome: a lathe in the clay color (bakeryClay), R wide and h high, with soft blotches and faint brick courses
+// painted as broken ink dashes (in the outline color and width, as the sail creases): a line along each course and a
+// short joint between the bricks, each course shifted by half a brick. The joints follow the arc length around the dome;
+// their seam is on the -x side, against the shed.
+const OVEN_GLSL = /* glsl */ `
+varying vec3 vOvenP;
+uniform vec3 ovenInk;
+uniform float ovenInkWidth;
+uniform float ovenSeed;
+vec3 ovenColor(vec3 c) {
+  c *= 0.9 + 0.2 * fbm3(vOvenP * 7.0 + ovenSeed);
+  const float row = 0.07;
+  const float brick = 0.13;
+  float y = vOvenP.y;
+  float u = atan(vOvenP.z, vOvenP.x) * max(length(vOvenP.xz), 0.05);
+  float k = floor(y / row);
+  float dy = abs(fract(y / row + 0.5) - 0.5) * row;
+  float du = abs(fract(u / brick + 0.5 * mod(k, 2.0) + 0.5) - 0.5) * brick;
+  float w = 0.5 * ovenInkWidth;
+  float course = 1.0 - smoothstep(w - 0.75, w + 0.75, dy / max(fwidth(y), 1e-5));
+  float joint = 1.0 - smoothstep(w - 0.75, w + 0.75, du / max(fwidth(u), 1e-5));
+  float keep = smoothstep(0.35, 0.45, noise3(vOvenP * 12.0 + ovenSeed));
+  return mix(c, ovenInk, 0.45 * keep * max(course, joint));
+}`;
+function ovenDome(R, h, seed) {
+  const profile = Array.from({ length: 11 }, (_, i) => {
+    const t = (i / 10) * (Math.PI / 2);
+    return new THREE.Vector2(i === 10 ? 0 : R * Math.cos(t), h * Math.sin(t));
+  });
+  const geometry = new THREE.LatheGeometry(profile, 24);
+  const material = new THREE.MeshStandardMaterial({ color: settings.bakeryClay, roughness: 0.95, wireframe: settings.wireframe });
+  const uniforms = {
+    ovenInk: { value: new THREE.Color(settings.lineColor) }, ovenInkWidth: { value: settings.lineWidth * renderer.getPixelRatio() * 0.6 }, ovenSeed: { value: seed * 3.7 },
+  };
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = 'varying vec3 vOvenP;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvOvenP = position;');
+    shader.fragmentShader = GLSL_NOISE + '\n' + OVEN_GLSL + '\n' + shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = ovenColor(diffuseColor.rgb);');
+  };
+  material.customProgramCacheKey = () => 'ovenDome';
+  const m = new THREE.Mesh(geometry, material);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+// The oven mouth: an arch (w wide, h high, a half circle on a rectangle) painted on a quad in front of the stone rim, as
+// a decal: dark inside, with the fire glow (bakeryFire) at the bottom, and an ink rim. Unlit, so the glow reads in shade.
+function ovenMouth(w, h) {
+  const geometry = new THREE.PlaneGeometry(w + 0.04, h + 0.04);
+  geometry.translate(0, h / 2, 0);
+  const material = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, wireframe: settings.wireframe });
+  const uniforms = {
+    mouthFire: { value: new THREE.Color(settings.bakeryFire) }, mouthDark: { value: new THREE.Color('#2a1c16') }, mouthInk: { value: new THREE.Color(settings.lineColor) },
+    mouthHalf: { value: w / 2 }, mouthRect: { value: h - w / 2 }, mouthTop: { value: h }, mouthInkWidth: { value: settings.lineWidth * renderer.getPixelRatio() * 1.5 },
+  };
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = 'varying vec2 vMouthP;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMouthP = position.xy;');
+    shader.fragmentShader = 'varying vec2 vMouthP;\nuniform vec3 mouthFire;\nuniform vec3 mouthDark;\nuniform vec3 mouthInk;\nuniform float mouthHalf;\nuniform float mouthRect;\nuniform float mouthTop;\nuniform float mouthInkWidth;\n'
+      + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+vec2 mp = vMouthP;
+float sd = mp.y < mouthRect ? max(abs(mp.x) - mouthHalf, -mp.y) : length(mp - vec2(0.0, mouthRect)) - mouthHalf;
+float mpx = max(fwidth(sd), 1e-5);
+float fill = 1.0 - smoothstep(-0.5 * mpx, 0.5 * mpx, sd);
+float ink = 1.0 - smoothstep(0.5 * mouthInkWidth - 0.75, 0.5 * mouthInkWidth + 0.75, abs(sd) / mpx);
+vec3 inside = mix(mouthFire, mouthDark, smoothstep(0.0, 0.7 * mouthTop, mp.y));
+diffuseColor = vec4(mix(inside, mouthInk, ink), max(fill, ink));
+if (diffuseColor.a < 0.01) discard;`);
+  };
+  material.customProgramCacheKey = () => 'ovenMouth';
+  const m = new THREE.Mesh(geometry, material);
+  m.userData.decal = true;
+  return m;
+}
+// Smoke over a chimney: 6 pale gray puffs on a curve that rises and leans with the wind (toward world +x: wind is the
+// local direction of world +x after the bakery turn), each higher puff larger, a little flat, and moved a little to the
+// side, and the last ones smaller as they fade. They stand still at their places (time 0) until bakerySmoke is on; then
+// each rises, grows, and starts again at the chimney (bakerySmokeSpeed, rounds per second; bakerySmokes, the loop).
+let bakerySmokes = [];
+function chimneySmoke(seed, turn) {
+  const g = new THREE.Group();
+  const geometry = new THREE.IcosahedronGeometry(1, 2);
+  const material = new THREE.MeshStandardMaterial({ color: '#d6d2ca', roughness: 1, wireframe: settings.wireframe });
+  const n = 6;
+  const puffs = Array.from({ length: n }, (_, i) => {
+    const m = new THREE.Mesh(geometry, material);
+    m.receiveShadow = true;
+    m.rotation.y = hash1(seed + i * 3.1) * Math.PI;
+    g.add(m);
+    return { m, side: (hash1(seed + i * 5.3) - 0.5) * 0.16, grow: 0.85 + 0.3 * hash1(seed + i * 7.7) };
+  });
+  const wind = [Math.cos(turn), Math.sin(turn)];
+  const lean = 0.7 + 0.2 * hash1(seed);
+  const { smoothstep } = THREE.MathUtils;
+  const place = (time) => puffs.forEach(({ m, side, grow }, i) => {
+    const t = ((((i + 0.5) / n + time) % 1) + 1) % 1;
+    const size = grow * (0.06 + 0.2 * t) * smoothstep(t, 0, 0.1) * (1 - smoothstep(t, 0.8, 1));
+    const out = lean * t ** 1.3;
+    m.position.set(wind[0] * out - wind[1] * side * t, 0.05 + 0.9 * t, wind[1] * out + wind[0] * side * t);
+    m.scale.set(size * 1.15, size * 0.8, size);
+    m.visible = size > 0.01;
+  });
+  place(0);
+  bakerySmokes.push({ time: 0, place });
+  return g;
+}
+// The bread oven at the origin (the base on the ground, the mouth toward +z): a stone base (the stone blocks of
+// block.js), the clay dome, a stone rim with the mouth, a square stone chimney on the back of the dome up to
+// BAKE.chimney with a cap and the smoke, and a small pile of firewood in front of the base on the right. Returns the
+// group and the z of the front of the mouth.
+function breadOven(seed, baseW, r, mats, turn) {
+  const g = new THREE.Group();
+  const [H, D] = [BAKE.baseH, BAKE.baseD];
+  const base = blockMesh({ width: baseW, height: H, length: D, bevel: 0.02, segments: 2, lengthSegments: 1 }, [0, 0], seed * 3 + 1);
+  base.position.y = H / 2;
+  const R = Math.min(0.36, baseW / 2 - 0.05);
+  const domeZ = -0.05;
+  const dome = ovenDome(R, BAKE.domeH, seed);
+  dome.position.set(0, H, domeZ);
+  const [rimW, rimH, rimD] = [0.42, 0.34, 0.14];
+  const rimZ = domeZ + R + rimD / 2 - 0.1;
+  const rim = stoneMesh({ width: rimW, height: rimH, length: rimD, bevel: 0.025, segments: 1, lengthSegments: 1 }, seed * 3 + 2);
+  rim.position.set(0, H + rimH / 2, rimZ);
+  const mouth = ovenMouth(0.24, 0.24);
+  mouth.position.set(0, H + 0.035, rimZ + rimD / 2 + 0.002);
+  const chimneyZ = domeZ - 0.12;
+  const y0 = H + 0.3;
+  const stack = stoneMesh({ width: 0.22, height: BAKE.chimney - y0, length: 0.22, bevel: 0.02, segments: 1, lengthSegments: 1 }, seed * 3 + 4);
+  stack.position.set(0, (y0 + BAKE.chimney) / 2, chimneyZ);
+  const cap = stoneMesh({ width: 0.3, height: 0.06, length: 0.3, bevel: 0.015, segments: 1, lengthSegments: 1 }, seed * 3 + 5);
+  cap.position.set(0, BAKE.chimney + 0.03, chimneyZ);
+  const smoke = chimneySmoke(seed, turn);
+  smoke.position.set(0, BAKE.chimney + 0.06, chimneyZ);
+  const wood = logPile([2, 1], 0.5, 0.055, mats, r);
+  wood.position.set(baseW / 2 - 0.12, 0, D / 2 + 0.2);
+  g.add(base, dome, rim, mouth, stack, cap, smoke, wood);
+  return { group: g, mouthZ: rimZ + rimD / 2 };
+}
+// A bread peel for a town meeple, from its hands (the origin) along -z: a long handle in tool wood (BAKE.peel), a flat
+// paddle a little lighter, and a loaf on the paddle. A little larger than true scale, so the trade shows.
+function meeplePeel(r) {
+  const g = new THREE.Group();
+  const L = BAKE.peel;
+  const handle = solidMesh({ width: 0.028, height: 0.028, length: L, bevel: 0.008, segments: 1, lengthSegments: 1 }, settings.toolWood);
+  handle.position.z = -L / 2;
+  const blade = solidMesh({ width: 0.2, height: 0.014, length: 0.22, bevel: 0.005, segments: 1, lengthSegments: 1 }, WOODPALETTE.shade(settings.toolWood, 0.06));
+  blade.position.z = -L - 0.1;
+  const loaf = loafMesh(0.085, 0.07, r, { sz: 0.75 });
+  loaf.position.set(0, 0.007, -L - 0.1);
+  g.add(handle, blade, loaf);
+  return g;
+}
+// The output: a table of the furniture shop with 5 loaves on it, at FURNITURE_SCALE.
+function breadTable(seed, r) {
+  const g = new THREE.Group();
+  g.add(table(seed, woodColors(settings.furnitureWood)));
+  [[-0.32, -0.15], [0.02, -0.17], [0.34, -0.12], [-0.17, 0.15], [0.19, 0.16]].forEach(([x, z]) => {
+    const loaf = loafMesh(0.15, 0.11, r, { sz: 0.72 });
+    loaf.position.set(x, 0.72, z);
+    loaf.rotation.y = (r() - 0.5) * 0.8;
+    g.add(loaf);
+  });
+  g.scale.setScalar(FURNITURE_SCALE);
+  return g;
+}
+// The bakery at the origin, its front turned by `turn` (industryLayout): the shed with the counter board and 3 loaves
+// through the counter opening, the oven, and the baker (town height, bakeryFamily) behind the oven mouth, facing it,
+// with the peel in its hands and its paddle just in front of the mouth; on the free neighbor points (dirs) the flour
+// sacks and the table of loaves.
+function bakery(seed, U, dirs, turn = 0) {
+  const r = WHEAT.random(seed * 29 + 11);
+  const mats = logMaterials(r);
+  const plan = bakeryPlan(U);
+  const g = new THREE.Group();
+  const { group: shed, counterY } = bakeryShed(seed, plan);
+  shed.position.set(plan.shed[0], 0, plan.shed[1]);
+  const [cw] = BAKE.counter;
+  const { mesh: counter } = beamMesh(settings.normals, { width: cw - 0.06, height: 0.035, length: 0.44, bevel: 0.008, segments: 1, lengthSegments: 1 }, false, seed * 5 + 3);
+  counter.position.set(plan.shed[0], counterY + 0.0225, plan.front);
+  g.add(shed, counter);
+  [-0.27, 0, 0.27].forEach((dx) => {
+    const loaf = loafMesh(0.1, 0.08, r, { sz: 0.75 });
+    loaf.position.set(plan.shed[0] + dx, counterY + 0.04, plan.front + 0.08);
+    loaf.rotation.y = (r() - 0.5) * 0.6;
+    g.add(loaf);
+  });
+  const { group: oven, mouthZ } = breadOven(seed, plan.baseW, r, mats, turn);
+  oven.position.set(plan.oven[0], 0, plan.oven[1]);
+  g.add(oven);
+  const H = settings.townPeopleHeight;
+  const hands = plan.oven[1] + mouthZ + 0.01 + BAKE.peel + 0.21;
+  const baker = new THREE.Group();
+  baker.add(meepleMesh(meepleGeometry(H), settings[FAMILY_KEYS[(Math.round(settings.bakeryFamily) - 1 + FAMILY_KEYS.length) % FAMILY_KEYS.length]], 711, H));
+  baker.rotation.y = Math.PI;
+  baker.position.set(plan.oven[0], 0.002, hands + 0.02 + (MEEPLE.DEPTH / 2) * H);
+  const peel = meeplePeel(r);
+  peel.position.set(plan.oven[0], 0.58 * H, hands);
+  g.add(baker, peel);
+  g.rotation.y = turn;
+  const out = new THREE.Group();
+  out.add(g);
+  const props = [() => flourPile(settings.sackPile, seed, r), () => breadTable(seed, r)];
+  dirs.slice(0, props.length).forEach(([dx, dz], i) => {
+    const prop = props[i]();
+    prop.position.set(dx * 0.8 * U, 0, dz * 0.8 * U);
+    prop.rotation.y = Math.atan2(dx, dz) + (r() - 0.5) * 0.3;
+    out.add(prop);
+  });
+  return out;
+}
+// The industries of the town (TOWN.industries): each industry point, its kind, its seed (from the seed setting of its
+// kind), its position (m), the direction of its front (dir) and of its prop points (dirs), in grid units, and its ground
+// plan (industryLayout, facing dir).
+const INDUSTRY_SEEDS = { [TOWN.LUMBER]: 'lumberSeed', [TOWN.SAWMILL]: 'millSeed', [TOWN.SHOP]: 'shopSeed', [TOWN.MILL]: 'windSeed', [TOWN.BAKERY]: 'bakerySeed' };
+function townIndustrySites(board) {
   const U = settings.townUnit;
   const grid = board.grid;
-  const camps = TOWN.camps(board);
-  for (const p of camps) {
+  return TOWN.industries(board).map(({ p, kind, front, props }) => {
     const [px, pz] = grid.points[p];
-    const dirs = grid.neighbors[p].filter((q) => GRID.fillable(grid, q) && board.key(q) === null).map((q) => [grid.points[q][0] - px, grid.points[q][1] - pz]);
-    const camp = lumberCamp(settings.lumberSeed * 1000 + p, U, dirs);
-    camp.position.set(px * U, 0, pz * U);
-    g.add(camp);
+    const off = (q) => [grid.points[q][0] - px, grid.points[q][1] - pz];
+    const seed = settings[INDUSTRY_SEEDS[kind]] * 1000 + p;
+    const at = [px * U, pz * U];
+    return { p, kind, seed, at, dir: off(front), dirs: props.map(off), layout: industryLayout(kind, seed, at, off(front)) };
+  });
+}
+// The industries of the town, each turned to its front, with its props on the free points next to it.
+function buildTownIndustries(board) {
+  const g = new THREE.Group();
+  const U = settings.townUnit;
+  const sites = townIndustrySites(board);
+  for (const s of sites) {
+    const turn = s.layout.turn;
+    const build = {
+      [TOWN.LUMBER]: () => lumberCamp(s.seed, U, s.dirs, s.dir),
+      [TOWN.SAWMILL]: () => sawmill(s.seed, U, s.dirs, turn),
+      [TOWN.SHOP]: () => furnitureShop(s.seed, U, s.dirs, turn),
+      [TOWN.MILL]: () => windmill(s.seed, U, s.dirs, turn),
+      [TOWN.BAKERY]: () => bakery(s.seed, U, s.dirs, turn),
+    }[s.kind];
+    const it = build();
+    it.position.set(s.at[0], 0, s.at[1]);
+    g.add(it);
   }
-  return { group: g, count: camps.length };
+  return { group: g, count: sites.length };
 }
 
 // The trees of the town (TOWN.trees): 1 or 2 trees near each tree point, a little moved, turned, and scaled.
@@ -2661,8 +3835,7 @@ function buildTownTrees(board) {
   return { group: g, count };
 }
 
-// A stack of 2 hay bales against each barn, on a wall with no door that faces open ground (townview baleSpots), as
-// beside the farm barn.
+// A stack of 2 hay bales against each barn, on a wall with no door that faces open ground (townview baleSpots).
 function townBarnBales(spots) {
   const g = new THREE.Group();
   for (const spot of spots) {
@@ -2764,7 +3937,8 @@ function clutterPile(pile, flatFrame = false) {
 
 // Crates and barrels in the town (CLUTTER.scatter): townClutterDensity piles per building, 3 in 4 against walls that
 // face an empty point (4 cm out, plus the footer), the rest on empty points next to a building. They stay clear of
-// the ground in front of doors, the paths (with their edge noise), the wheat fields, the hay bales, and every wall.
+// the ground in front of doors, the paths (with their edge noise), the wheat fields, the hay bales, the industry props,
+// and every wall.
 function buildTownClutter(board, built) {
   const g = new THREE.Group();
   if (!settings.townClutter) return { group: g, piles: [] };
@@ -2790,8 +3964,13 @@ function buildTownClutter(board, built) {
     const r = BALE.length / 2 + 0.1;
     return [x - r, z - r, x + r, z + r];
   });
+  const propBoxes = townIndustrySites(board).flatMap((s) => s.dirs.map(([dx, dz]) => {
+    const [x, z] = [s.at[0] + dx * 0.8 * U, s.at[1] + dz * 0.8 * U];
+    const r = 0.35 * U;
+    return [x - r, z - r, x + r, z + r];
+  }));
   const B = built.town.plan.buildings.length;
-  const piles = CLUTTER.scatter({ walls, spots, doors: built.doors, segments, boxes: [...fieldBoxes, ...baleBoxes] }, settings.townSeed * 31 + 7, {
+  const piles = CLUTTER.scatter({ walls, spots, doors: built.doors, segments, boxes: [...fieldBoxes, ...baleBoxes, ...propBoxes] }, settings.townSeed * 31 + 7, {
     wallPiles: Math.round(settings.townClutterDensity * 0.75 * B), freePiles: Math.round(settings.townClutterDensity * 0.25 * B),
   });
   piles.forEach((p) => g.add(clutterPile(p, settings.clutterFlatFrame)));
@@ -2800,8 +3979,9 @@ function buildTownClutter(board, built) {
 }
 
 // The center lines of the town paths (PATHS.curvedLines): off the grid by smooth noise and joined by splines, never
-// closer than the roof overhang plus 15 cm to a building, field, tree, or camp square; and a curved branch from each
-// door near them. The grass floor and the crates and barrels use the same lines.
+// closer than the roof overhang plus 15 cm to a building, field, tree, or industry square; a curved branch from each
+// door near them (house doors and the doors of the industries); and the dirt yards of the industries.
+// The grass floor, the crates and barrels, and the meeples use the same lines.
 function townPathLines(board, doors) {
   const U = settings.townUnit;
   const net = TOWN.paths(board);
@@ -2810,22 +3990,19 @@ function townPathLines(board, doors) {
     r: settings.pathWidth / 2, bend: settings.pathBend, scale: settings.pathBendScale, mid: settings.pathMid,
     seed: settings.townSeed, blocked, keep: settings.townOverhang + 0.15,
   });
-  const branches = PATHS.doorLines(doors, lines, { reach: settings.pathReach * U, r: settings.pathBranchWidth / 2, out: settings.pathDoorOut });
-  return { net, lines, branches };
+  const plans = townIndustrySites(board).map((s) => s.layout);
+  const branches = PATHS.doorLines([...doors, ...plans.map((c) => c.door)], lines, { reach: settings.pathReach * U, r: settings.pathBranchWidth / 2, out: settings.pathDoorOut });
+  return { net, lines, branches, yards: plans.map((c) => c.yard) };
 }
 
-// The ground plane is hidden under it (render): 2 mm apart, the two fight in the depth buffer at town distances.
-// The paths (townPathLines) are painted into its top from a distance field.
+// A grass floor over bounds ({ x0, z0, x1, z1 }, m) with dirt painted into its top from a distance field of shapes
+// (PATHS.bake: path lines, door branches, dirt yards). The ground plane is hidden under it (render): 2 mm apart, the
+// two fight in the depth buffer at town distances.
 let pathTexture = null;
-function townGrass(board, doors) {
-  const U = settings.townUnit;
-  const xs = board.grid.points.map((p) => p[0]);
-  const zs = board.grid.points.map((p) => p[1]);
-  const [x0, x1, z0, z1] = [(Math.min(...xs) - 1) * U, (Math.max(...xs) + 1) * U, (Math.min(...zs) - 1) * U, (Math.max(...zs) + 1) * U];
-  const { net, lines, branches } = townPathLines(board, doors);
+function pathGrass({ x0, z0, x1, z1 }, shapes) {
   let path = null;
-  if (net.points.length) {
-    const field = PATHS.bake([...lines, ...branches], { x0, z0, x1, z1 }, settings.pathRes, { round: settings.pathRound });
+  if (shapes.length) {
+    const field = PATHS.bake(shapes, { x0, z0, x1, z1 }, settings.pathRes, { round: settings.pathRound });
     pathTexture?.dispose();
     pathTexture = new THREE.DataTexture(Uint16Array.from(field.data, (v) => THREE.DataUtils.toHalfFloat(v)), field.nx, field.nz, THREE.RedFormat, THREE.HalfFloatType);
     pathTexture.minFilter = pathTexture.magFilter = THREE.LinearFilter;
@@ -2836,8 +4013,44 @@ function townGrass(board, doors) {
   block.position.set((x0 + x1) / 2, 0.002 - settings.grassHeight, (z0 + z1) / 2);
   return block;
 }
+function townGrass(board, doors) {
+  const U = settings.townUnit;
+  const xs = board.grid.points.map((p) => p[0]);
+  const zs = board.grid.points.map((p) => p[1]);
+  const { lines, branches, yards } = townPathLines(board, doors);
+  const bounds = { x0: (Math.min(...xs) - 1) * U, x1: (Math.max(...xs) + 1) * U, z0: (Math.min(...zs) - 1) * U, z1: (Math.max(...zs) + 1) * U };
+  return pathGrass(bounds, [...lines, ...branches, ...yards]);
+}
 
+// The floor of the lumber view: the path grass (with the path shapes, if any) over 4.5 × 4.5 units, and the
+// town grid lines around the points (half a unit off the points, townUnit apart), so the building stands in the middle
+// of its square and each prop in the middle of the square next to it, as in the town. The lines are hidden in the
+// outline pass (townLines), and with lumberGrid off.
+function campFloor(U, shapes) {
+  const g = new THREE.Group();
+  g.add(pathGrass({ x0: -2.25 * U, z0: -2.25 * U, x1: 2.25 * U, z1: 2.25 * U }, shapes));
+  const pos = [];
+  for (const k of [-1.5, -0.5, 0.5, 1.5]) pos.push(k * U, 0.01, -2.2 * U, k * U, 0.01, 2.2 * U, -2.2 * U, 0.01, k * U, 2.2 * U, 0.01, k * U);
+  const lineGeometry = new THREE.BufferGeometry();
+  lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  townLines = new THREE.LineSegments(lineGeometry, new THREE.LineBasicMaterial({ color: '#97a3ae' }));
+  townLines.visible = settings.lumberGrid;
+  g.add(townLines);
+  return g;
+}
+
+// With the wood palette on (woodPalette), the bark, end grain, sawn boards, furniture, and tool wood (the plank color:
+// handles and the plane) of every view are built in the palette colors; the other wood colors are set every frame
+// (render). view=woodpalette sets its own, so its chips can show the old colors.
+const builtWoodColors = (roles) => ({ treeTrunk: roles.bark, lumberEnd: roles.end, sawnWood: roles.sawn, furnitureWood: roles.furniture, toolWood: roles.plank });
 function rebuild() {
+  townWalkers = null;
+  millRotors = [];
+  bakerySmokes = [];
+  const on = settings.woodPalette && settings.view !== 'woodpalette';
+  withSettings(on ? builtWoodColors(woodPaletteRoles()) : {}, rebuildScene);
+}
+function rebuildScene() {
   scene.remove(group);
   group.traverse((o) => {
     o.geometry?.dispose();
@@ -2847,34 +4060,18 @@ function rebuild() {
     if (o.element) o.element.remove();
   });
   group = new THREE.Group();
-  if (settings.view === 'farm') {
-    const farm = buildFarm();
-    group.add(farm.group);
-    scene.add(group);
-    document.getElementById('info').textContent = farm.info;
-    render();
-    return;
-  }
   if (settings.view === 'lumber') {
     const U = settings.townUnit;
-    const lawn = grassBlock(settings.grassSeed * 31, 4.5 * U, 4.5 * U, 0);
-    lawn.position.y = 0.002 - settings.grassHeight;
-    group.add(lawn);
-    // The town grid lines around the points (half a unit off the points, townUnit apart), so the camp stands in the
-    // middle of its square and each prop in the middle of the square next to it, as in the town. Hidden in the outline
-    // pass (townLines), and with lumberGrid off.
-    const pos = [];
-    for (const k of [-1.5, -0.5, 0.5, 1.5]) pos.push(k * U, 0.01, -2.2 * U, k * U, 0.01, 2.2 * U, -2.2 * U, 0.01, k * U, 2.2 * U, 0.01, k * U);
-    const lineGeometry = new THREE.BufferGeometry();
-    lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    townLines = new THREE.LineSegments(lineGeometry, new THREE.LineBasicMaterial({ color: '#97a3ae' }));
-    townLines.visible = settings.lumberGrid;
-    group.add(townLines);
-    group.add(lumberCamp(settings.lumberSeed, U, [[0, 1], [1, 0], [-1, 0], [0, -1]]));
+    // A sample path along the row of points in front of the camp, and the camp yard and doorway branch, as in the town.
+    const layout = industryLayout(TOWN.LUMBER, settings.lumberSeed, [0, 0], [0, 1]);
+    const road = [{ a: [-2.25 * U, 2 * U], b: [2.25 * U, 2 * U], r: settings.pathWidth / 2 }];
+    const branch = PATHS.doorLines([layout.door], road, { reach: settings.pathReach * U, r: settings.pathBranchWidth / 2, out: settings.pathDoorOut });
+    group.add(campFloor(U, [...road, ...branch, layout.yard]));
+    group.add(lumberCamp(settings.lumberSeed, U, [[-1, 0], [0, -1], [1, -1]], [0, 1]));
     const H = settings.townPeopleHeight;
     const meeple = new THREE.Group();
     meeple.add(meepleMesh(meepleGeometry(H), settings.family1, 700, H), meepleAxe(H));
-    meeple.position.set(1.45, 0.002, 1.35);
+    meeple.position.set(0.95, 0.002, 1.6);
     meeple.rotation.y = 0.6;
     group.add(meeple);
     [[-3.6, -3.4], [-1.8, -4.2], [3.4, -3.8], [4.2, -2.2]].forEach(([x, z], i) => {
@@ -2883,7 +4080,36 @@ function rebuild() {
       group.add(tree);
     });
     scene.add(group);
-    document.getElementById('info').textContent = `lumber camp: an open shed with a log pile, and a log pile, a sawhorse, a hand cart, and stumps on the points next to it, and a woodcutter meeple with an axe (${settings.townPeopleHeight} m, as in the town) (GUI: Lumber camp)`;
+    document.getElementById('info').textContent = `lumber camp: a shed with board walls in a family color, open doorways, and logs through a side opening, and a log pile, a sawhorse, a hand cart, and stumps on the points next to it, and a woodcutter meeple with an axe (${settings.townPeopleHeight} m, as in the town) (GUI: Lumber camp)`;
+    render();
+    return;
+  }
+  if (settings.view === 'sacks') {
+    const lawn = grassBlock(settings.grassSeed * 31, 7.5, 3.6, 0);
+    lawn.position.y = 0.002 - settings.grassHeight;
+    group.add(lawn);
+    const seed = settings.sackSeed;
+    const r = WHEAT.random(seed * 7 + 1);
+    const items = [['old pile', sackPile(r)], ['standing sack', tiedSack(seed)], ['lying sack', tiedSack(seed + 1, { lying: true })],
+      ['group', flourPile('group', seed, r)], ['stack', flourPile('stack', seed + 2, r)]];
+    items.forEach(([name, item], i) => {
+      const x = (i - 2) * 1.1;
+      item.position.x += x;
+      group.add(item);
+      const div = document.createElement('div');
+      div.className = 'label';
+      div.textContent = name;
+      const label = new CSS2DObject(div);
+      label.position.set(x, 0.85, 0);
+      group.add(label);
+    });
+    const H = settings.townPeopleHeight;
+    const meeple = new THREE.Group();
+    meeple.add(meepleMesh(meepleGeometry(H), settings.family1, 702, H));
+    meeple.position.set(1.1, 0.002, -0.62);
+    group.add(meeple);
+    scene.add(group);
+    document.getElementById('info').textContent = `flour sacks: the old pile, a tied sack standing and lying, and the 2 new piles, with a town meeple (${H} m) for scale · the windmill and the bakery use sackPile = ${settings.sackPile} (GUI: Flour sacks)`;
     render();
     return;
   }
@@ -3004,15 +4230,13 @@ function rebuild() {
     left.position.x = -2.1;
     const right = foot(timber, (drop) => buildHouse(settings.tileRoof === 'rows' ? 'tiles' : 'slate', 40, { drop }), 40);
     right.position.x = 2.1;
-    const barn = foot(all, (drop) => buildBarn(70, drop), 70, WALL.BARN.width, 3.8, WALL.BARN.depth);
-    barn.position.x = 6.5;
     const boards = foot(all, (drop) => buildBoardHouse(110, boardUniforms, drop), 110);
     boards.position.x = -6.3;
     const cute = foot(all, (drop) => buildHouse('cute', 150, { simple: true, wallHeight: settings.cuteWallHeight, drop }), 150);
     cute.position.x = -10.5;
-    group.add(cute, boards, left, right, barn);
+    group.add(cute, boards, left, right);
     scene.add(group);
-    document.getElementById('info').textContent = `left to right: cute house (big shingles, short simple walls), board house, timber-framed house (${settings.house1Roof === 'shingle' ? 'shingles' : 'planks'}), timber-framed house (slate), barn · houses 2.6 × ${settings.houseDepth} m`;
+    document.getElementById('info').textContent = `left to right: cute house (big shingles, short simple walls), board house, timber-framed house (${settings.house1Roof === 'shingle' ? 'shingles' : 'planks'}), timber-framed house (slate) · houses 2.6 × ${settings.houseDepth} m`;
     render();
     return;
   }
@@ -3069,15 +4293,16 @@ function rebuild() {
     const fields = buildTownFields(townBoard());
     townLines = built.lines;
     const trees = buildTownTrees(townBoard());
-    const camps = buildTownCamps(townBoard());
+    const industries = buildTownIndustries(townBoard());
     const clutter = buildTownClutter(townBoard(), built);
-    const people = buildTownPeople(townBoard(), clutter.piles.map((p) => p.box));
-    group.add(built.group, fields.group, townBarnBales(built.baleSpots), trees.group, camps.group, people.group, clutter.group);
+    const people = buildTownWalkers(townBoard(), built, clutter.piles);
+    townWalkers = people;
+    group.add(built.group, fields.group, townBarnBales(built.baleSpots), trees.group, industries.group, people.group, clutter.group);
     if (settings.townGrass) group.add(townGrass(townBoard(), built.doors));
     scene.add(group);
     const items = clutter.piles.flatMap((p) => p.items);
     const crates = items.filter((i) => i.type === 'crate').length;
-    document.getElementById('info').textContent = `${built.info} · ${fields.count} wheat fields (${Math.round(fields.triangles / 1000)}k triangles, ${fields.bales} bale piles) · ${TOWN.paths(townBoard()).points.length} path points · ${trees.count} trees · ${camps.count} lumber camps · ${people.count} meeples · ${clutter.piles.length} crate and barrel piles (${crates} crates, ${items.length - crates} barrels) · building: ${settings.townBuild}`;
+    document.getElementById('info').textContent = `${built.info} · ${fields.count} wheat fields (${Math.round(fields.triangles / 1000)}k triangles, ${fields.bales} bale piles) · ${TOWN.paths(townBoard()).points.length} path points · ${trees.count} trees · ${industries.count} industries · ${people.count} meeples · ${clutter.piles.length} crate and barrel piles (${crates} crates, ${items.length - crates} barrels) · building: ${settings.townBuild}`;
     render();
     return;
   }
@@ -3103,17 +4328,15 @@ function rebuild() {
   }
   if (settings.view === 'woodpalette') {
     const roles = woodPaletteRoles();
-    withSettings({ treeTrunk: roles.bark, lumberEnd: roles.end }, () => {
+    withSettings(builtWoodColors(roles), () => {
       const lawn = grassBlock(settings.grassSeed * 31, 26, 17, 0);
       lawn.position.set(0, 0.002 - settings.grassHeight, 0.5);
       group.add(lawn);
       const house = buildHouse('shingle', 0);
       house.position.set(-7.2, 0, -1.5);
-      const barn = buildBarn(70);
-      barn.position.set(7.2, 0, -1.5);
       const camp = lumberCamp(settings.lumberSeed, 2.8, [[0, 1], [1, 0], [-1, 0], [0, -1]]);
       camp.position.set(0, 0, -1.8);
-      group.add(house, barn, camp);
+      group.add(house, camp);
       [[-10.8, -5.6, 0], [-4, -6.4, 1], [4, -6.6, 0], [10.8, -5.8, 1]].forEach(([x, z, blocky], i) => {
         const tree = blocky ? blockyTree(settings.treeSeed * 100 + 70 + i) : pineTree(settings.treeSeed * 100 + 70 + i);
         tree.position.set(x, 0, z);
@@ -3126,13 +4349,14 @@ function rebuild() {
       barrel.position.set(-4.4, 0.002, 2.4);
       group.add(crate, barrel);
     });
-    // 2 rows of flat chips, unlit and not tone mapped, so they show the exact colors: the colors now (front left as
-    // they are in the other views) and the palette.
-    const now = { end: settings.lumberEnd, shingle: settings.shingleColor, plank: settings.woodBase, frame: settings.woodBase, bark: settings.treeTrunk, dark: settings.grainColor };
-    [['now', now, 4.6], [`palette (${settings.wpMode})`, roles, 6.2]].forEach(([name, colors, z]) => {
+    // 2 rows of flat chips, unlit and not tone mapped, so they show the exact colors: the old colors (the separate wood
+    // settings, used with woodPalette off) and the palette.
+    const old = { sawn: settings.sawnWood, end: settings.lumberEnd, furniture: settings.furnitureWood, shingle: settings.shingleColor, plank: settings.woodBase, frame: settings.woodBase, bark: settings.treeTrunk, dark: settings.grainColor };
+    const chipX = (i) => (i - (WOODPALETTE.ROLES.length - 1) / 2) * 1.7;
+    [['old colors', old, 4.6], [`palette (${settings.wpMode})`, roles, 6.2]].forEach(([name, colors, z]) => {
       WOODPALETTE.ROLES.forEach((k, i) => {
         const chip = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.06, 0.9), new THREE.MeshBasicMaterial({ color: colors[k], toneMapped: false }));
-        chip.position.set((i - 2.5) * 1.7, 0.03, z);
+        chip.position.set(chipX(i), 0.03, z);
         group.add(chip);
         const div = document.createElement('div');
         div.className = 'label';
@@ -3145,11 +4369,11 @@ function rebuild() {
       div.className = 'label';
       div.textContent = name;
       const label = new CSS2DObject(div);
-      label.position.set(-6.2, 0.25, z);
+      label.position.set(chipX(-1) - 0.5, 0.25, z);
       group.add(label);
     });
     scene.add(group);
-    document.getElementById('info').textContent = `wood palette (${settings.wpMode}): the palette only shows in this view · a timber house with shingles, a barn (planks), the lumber camp (bark and end grain), trees, a crate and a barrel · chips: now (back) and the palette (front) · GUI: Wood palette`;
+    document.getElementById('info').textContent = `wood palette (${settings.wpMode}, ${settings.woodPalette ? 'used in all views' : 'off in the other views'}): a timber house with shingles, the lumber camp (bark and end grain), trees, a crate and a barrel (planks) · chips: the old colors (back) and the palette (front) · GUI: Wood palette`;
     render();
     return;
   }
@@ -3292,20 +4516,20 @@ const TONE_MAPPING = { neutral: THREE.NeutralToneMapping, aces: THREE.ACESFilmic
 
 function render(now = 0) {
   addUnlit(scene);
-  ground.visible = settings.view !== 'clutter' && settings.view !== 'trees' && settings.view !== 'lumber' && settings.view !== 'woodpalette' && !(settings.view === 'town' && settings.townGrass);
+  const camp = settings.view === 'lumber';
+  ground.visible = settings.view !== 'clutter' && settings.view !== 'trees' && settings.view !== 'sacks' && !camp && settings.view !== 'woodpalette' && !(settings.view === 'town' && settings.townGrass);
   unlitUniform.value = settings.lighting === 'unlit' ? 1 : 0;
   renderer.toneMapping = settings.lighting === 'unlit' ? THREE.NoToneMapping : TONE_MAPPING[settings.toneMapping];
   renderer.toneMappingExposure = settings.lighting === 'unlit' ? 1 : settings.exposure;
   const time = settings.boil ? Math.floor((now / 1000) * settings.boilFps) * 1.37 : 0;
   updateLines(time);
-  withSettings(settings.view === 'farm' ? farmPalette() : settings.view === 'woodpalette' ? woodPaletteOverrides() : {}, () => {
+  withSettings(settings.woodPalette || settings.view === 'woodpalette' ? woodPaletteOverrides() : {}, () => {
     updateWood();
     updatePlaster();
     updateTile();
     updateSlate();
     updateStone();
   });
-  if (settings.view === 'farm') slateUniforms.slateLineColor.value.set(settings.farmRoofLine);
   updateBlock();
   updatePath();
   updateIron();
@@ -3330,16 +4554,12 @@ function render(now = 0) {
     renderer.setClearColor(0x8080ff, 1);
     renderer.setRenderTarget(normalTarget);
     renderer.clear();
-    townView.stencilHoles(renderer, scene, camera);
-    const stencil = renderer.autoClearStencil;
-    renderer.autoClearStencil = false;
     renderer.render(scene, camera);
-    renderer.autoClearStencil = stencil;
     renderer.setRenderTarget(null);
     for (const o of decals) o.visible = true;
     for (const [o, material] of swapped) o.material = material;
-    grid.visible = settings.view !== 'town' && settings.view !== 'clutter' && settings.view !== 'trees' && settings.view !== 'lumber' && settings.view !== 'woodpalette';
-    if (townLines) townLines.visible = settings.view === 'lumber' ? settings.lumberGrid : settings.townGridLines;
+    grid.visible = settings.view !== 'town' && settings.view !== 'clutter' && settings.view !== 'trees' && settings.view !== 'sacks' && !camp && settings.view !== 'woodpalette';
+    if (townLines) townLines.visible = camp ? settings.lumberGrid : settings.townGridLines;
     scene.background = background;
     composer.render();
   } else {
@@ -3374,8 +4594,8 @@ function applyView() {
     camera.position.set(0, 1.3, 1.5);
     controls.target.set(0, 0, 0);
   } else if (settings.view === 'town' && settings.townScene === 'unit') {
-    camera.position.set(15, 13, 23);
-    controls.target.set(0, 1.2, 0);
+    camera.position.set(22, 22, 36);
+    controls.target.set(3.5, 0, 8);
   } else if (settings.view === 'town') {
     camera.position.set(17, 21, 29);
     controls.target.set(0, 1, 0);
@@ -3403,15 +4623,15 @@ function applyView() {
   } else if (settings.view === 'tiles') {
     camera.position.set(0, 2.4, 0.001);
     controls.target.set(0, 0, 0);
-  } else if (settings.view === 'farm') {
-    camera.position.set(...[1.05, 1.0, 1.2].map((v) => v * settings.farmTile * (settings.farmGrass ? 4.4 : 3)));
-    controls.target.set(0, 0.4, 0);
   } else if (settings.view === 'woodpalette') {
     camera.position.set(1.5, 9, 18);
     controls.target.set(0, 0.9, 0.5);
   } else if (settings.view === 'lumber') {
     camera.position.set(7.5, 7, 10.5);
     controls.target.set(0, 0.8, 0);
+  } else if (settings.view === 'sacks') {
+    camera.position.set(0.3, 1.9, 5.3);
+    controls.target.set(0, 0.25, 0);
   } else if (settings.view === 'trees') {
     camera.position.set(7.5, 6.5, 11);
     controls.target.set(0, 1.6, 0);
@@ -3453,7 +4673,7 @@ function exportSettings() {
   window.prompt('Settings URL (also in the address bar and the clipboard):', link);
 }
 gui.add({ exportSettings }, 'exportSettings').name('export changed settings (URL)');
-gui.add(settings, 'view', ['beam', 'plank', 'roof', 'panel', 'wall', 'house', 'families', 'random', 'town', 'tile', 'tiles', 'slate', 'door', 'wheat', 'stubble', 'grass', 'trees', 'lumber', 'farm', 'window', 'stone', 'clutter', 'meeple', 'woodpalette']).onChange(() => (applyView(), rebuild()));
+gui.add(settings, 'view', ['beam', 'plank', 'roof', 'panel', 'wall', 'house', 'families', 'random', 'town', 'tile', 'tiles', 'slate', 'door', 'wheat', 'stubble', 'grass', 'trees', 'sacks', 'lumber', 'window', 'stone', 'clutter', 'meeple', 'woodpalette']).onChange(() => (applyView(), rebuild()));
 gui.add(settings, 'lighting', ['lit', 'unlit']).name('lighting');
 gui.add(settings, 'toneMapping', ['neutral', 'aces', 'none']).name('tone mapping (lit)');
 gui.add(settings, 'exposure', 0.3, 3, 0.05).name('exposure (lit)');
@@ -3632,15 +4852,12 @@ slate.add(settings, 'slateCracks', 0, 1, 0.01).name('tiles with a crack');
 slate.add(settings, 'slateCrackStrength', 0, 1, 0.01).name('crack darkness');
 const barnFolder = gui.addFolder('Barn');
 barnFolder.add(settings, 'barnPitch', 30, 65, 1).name('pitch (°)').onChange(rebuild);
-barnFolder.add(settings, 'barnSag', 0, 0.25, 0.005).name('ridge sag (m)').onChange(rebuild);
 barnFolder.add(settings, 'barnBoardWidth', 0.08, 0.4, 0.005).name('board width (m)');
 barnFolder.add(settings, 'barnBoardVar', 0, 0.4, 0.005).name('board lightness change');
 barnFolder.add(settings, 'barnLightBoards', 0, 1, 0.01).name('share of lighter boards');
 barnFolder.add(settings, 'barnLightAmount', 0, 1, 0.01).name('lighter boards: amount');
 barnFolder.add(settings, 'barnRough', 0, 0.04, 0.001).name('rough beams (m)').onChange(rebuild);
 barnFolder.add(settings, 'sills').name('bottom beams (all walls)').onChange(rebuild);
-barnFolder.add(settings, 'barnBarge').name('barge boards').onChange(rebuild);
-barnFolder.addColor(settings, 'barnBargeColor').name('barge board color').onChange(rebuild);
 const caps = gui.addFolder('Ridge');
 caps.add(settings, 'ridgeType', ['half-round', 'angled', 'comb', 'stone', 'none']).name('type (slate roofs)').onChange(rebuild);
 caps.add(settings, 'capShade', 0.5, 1.3, 0.01).name('shade (× slate lightness)');
@@ -3697,24 +4914,13 @@ stubbleFolder.add(settings, 'stubbleClusterScale', 0.05, 3, 0.05).name('cluster 
 stubbleFolder.add(settings, 'stubbleBig', 0, 0.4, 0.01).name('large color patches').onChange(rebuild);
 stubbleFolder.add(settings, 'stubbleBigScale', 0.02, 1, 0.01).name('patch frequency (per m)').onChange(rebuild);
 stubbleFolder.add(settings, 'stubbleSeed', 0, 50, 1).name('seed').onChange(rebuild);
-const paletteFolder = gui.addFolder('Farm palette (view=farm)');
-paletteFolder.addColor(settings, 'farmWood').name('wood');
-paletteFolder.addColor(settings, 'farmWoodDark').name('wood dark');
-paletteFolder.addColor(settings, 'farmRoof').name('roof light');
-paletteFolder.addColor(settings, 'farmRoofDark').name('roof dark');
-paletteFolder.addColor(settings, 'farmRoofLine').name('roof lines and gaps');
-paletteFolder.addColor(settings, 'farmWheat').name('wheat tiles').onChange(rebuild);
-paletteFolder.addColor(settings, 'farmHay').name('hay tiles').onChange(rebuild);
-paletteFolder.add(settings, 'farmHayShare', 0, 1, 0.01).name('share of hay tiles').onChange(rebuild);
-paletteFolder.addColor(settings, 'farmTwine').name('bale twine').onChange(rebuild);
-paletteFolder.add(settings, 'farmBales', 0, 30, 1).name('bale piles').onChange(rebuild);
-paletteFolder.add(settings, 'farmBaleSeed', 0, 50, 1).name('bale seed').onChange(rebuild);
 const wheatFolder = gui.addFolder('Wheat');
-wheatFolder.add(settings, 'farmTile', 2, 8, 0.1).name('farm: tile size (m)').onChange(() => (applyView(), rebuild()));
-wheatFolder.add(settings, 'farmFill', { mixed: 'mixed', ...Object.fromEntries(FARM_FIELDS.map((f, i) => [`${i + 1} · ${f.name}`, String(i + 1)])) }).name('farm: wheat tiles').onChange(rebuild);
-wheatFolder.add(settings, 'farmFence').name('farm: fences').onChange(rebuild);
-wheatFolder.add(settings, 'farmGrass').name('farm: grass around').onChange(() => (applyView(), rebuild()));
-wheatFolder.add(settings, 'farmFurrow', 0, 1, 0.01).name('farm: furrow width (m)').onChange(rebuild);
+wheatFolder.add(settings, 'farmFill', { mixed: 'mixed', ...Object.fromEntries(FARM_FIELDS.map((f, i) => [`${i + 1} · ${f.name}`, String(i + 1)])) }).name('town fields: look').onChange(rebuild);
+wheatFolder.add(settings, 'farmFence').name('town fields: fences').onChange(rebuild);
+wheatFolder.add(settings, 'fieldBales', 0, 0.2, 0.005).name('town fields: bale piles per m²').onChange(rebuild);
+wheatFolder.add(settings, 'farmBaleSeed', 0, 50, 1).name('bale seed').onChange(rebuild);
+wheatFolder.addColor(settings, 'farmHay').name('hay color').onChange(rebuild);
+wheatFolder.addColor(settings, 'farmTwine').name('bale twine').onChange(rebuild);
 wheatFolder.add(settings, 'wheatMode', ['stalk', 'patch']).name('one stalk or a field').onChange(() => (applyView(), rebuild()));
 wheatFolder.add(settings, 'wheatLook', ['all', 'loaf', 'stalks', 'both']).name('field look').onChange(() => (applyView(), rebuild()));
 wheatFolder.add(settings, 'wheatShape', ['ribbon', 'blade', 'spike', 'all']).name('stalk shape').onChange(() => (applyView(), rebuild()));
@@ -3854,14 +5060,15 @@ boardFolder.addColor(settings, 'boardLight').name('board light smear');
 boardFolder.addColor(settings, 'boardDark').name('board dark smear');
 boardFolder.add(settings, 'boardWidth', 0.08, 0.4, 0.005).name('board width (m)');
 boardFolder.add(settings, 'boardGrain', 0, 1, 0.01).name('board grain strokes');
+// Town view: a click (no drag) fills the nearest grid point with the click family and what to build (a house, a
+// barn, a wheat field, a path, a tree, or an industry: the kind in the low 4 bits of the key); a right click empties it.
+const BUILD_KINDS = {
+  house: 0, barn: TOWN.BARN, 'wheat field': TOWN.FIELD, path: TOWN.PATH, 'pine tree': TOWN.PINE, 'blocky tree': TOWN.BLOCKY,
+  'lumber camp': TOWN.LUMBER, sawmill: TOWN.SAWMILL, 'furniture shop': TOWN.SHOP, windmill: TOWN.MILL, bakery: TOWN.BAKERY,
+};
 const townFolder = gui.addFolder('Town');
 townFolder.add(settings, 'townGrass').name('grass floor').onChange(rebuild);
 townFolder.add(settings, 'townScene', ['unit', 'demo', 'test']).name('scene').onChange(() => (applyView(), rebuild()));
-townFolder.add(settings, 'townGrid', ['square', 'warped', 'townscaper']).name('grid (demo)').onChange(rebuild);
-townFolder.add(settings, 'townWalls', ['face', 'half']).name('wall pieces').onChange(rebuild);
-townFolder.add(settings, 'warpAmount', 0, 1.5, 0.01).name('warp: largest move (units)').onChange(rebuild);
-townFolder.add(settings, 'warpScale', 3, 30, 0.5).name('warp: wavelength (units)').onChange(rebuild);
-townFolder.add(settings, 'gridSeed', 1, 50, 1).name('grid seed').onChange(rebuild);
 const townSeedControl = townFolder.add(settings, 'townSeed', 1, 1000, 1).name('town seed').onChange(rebuild);
 townFolder.add({ next: () => {
   settings.townSeed++;
@@ -3869,13 +5076,14 @@ townFolder.add({ next: () => {
   rebuild();
 } }, 'next').name('new town');
 townFolder.add(settings, 'townUnit', 1, 4.5, 0.05).name('grid unit (m)').onChange(rebuild);
+townFolder.add(settings, 'townInset', 0, 0.6, 0.01).name('inset (m)').onChange(rebuild);
+townFolder.add(settings, 'townTurn', 0, 15, 0.5).name('turn: largest (°)').onChange(rebuild);
 townFolder.add(settings, 'townWallHeight', 1.2, 3, 0.05).name('wall height (m)').onChange(rebuild);
 townFolder.add(settings, 'townPostScale', 0.5, 2.5, 0.05).name('beam size ×').onChange(rebuild);
 townFolder.add(settings, 'townPitchMin', 20, 60, 1).name('roof pitch at least (°)').onChange(rebuild);
 townFolder.add(settings, 'townPosts', ['every', 'alternate', 'none']).name('posts at straight joints').onChange(rebuild);
 townFolder.add(settings, 'postBend', 0, 45, 1).name('post where the wall bends more than (°)').onChange(rebuild);
 townFolder.add(settings, 'windowChance', 0, 1, 0.01).name('window on a face').onChange(rebuild);
-townFolder.add(settings, 'townHoles', ['stencil', 'none']).name('door and window holes').onChange(rebuild);
 townFolder.add(settings, 'townOverhang', 0, 0.6, 0.01).name('roof overhang: eaves (m)').onChange(rebuild);
 townFolder.add(settings, 'townGableOverhang', 0, 0.6, 0.01).name('roof overhang: gables (m)').onChange(rebuild);
 townFolder.add(settings, 'townDoorScale', 0.5, 1.2, 0.01).name('door size ×').onChange(rebuild);
@@ -3883,11 +5091,13 @@ townFolder.add(settings, 'townFootChance', 0, 1, 0.01).name('stone footer: share
 townFolder.add(settings, 'townRoofBevel', 0, 0.07, 0.005).name('roof edge bevel (m)').onChange(rebuild);
 townFolder.add(settings, 'partyRise', 0, 0.5, 0.01).name('party wall over the roof (m)').onChange(rebuild);
 townFolder.add(settings, 'townGridLines').name('grid lines').onChange(rebuild);
-townFolder.add(settings, 'townBuild', ['house', 'barn', 'wheat field', 'path', 'pine tree', 'blocky tree', 'lumber camp']).name('click: build').onChange(rebuild);
+townFolder.add(settings, 'townBuild', Object.keys(BUILD_KINDS)).name('click: build').onChange(rebuild);
 townFolder.add(settings, 'townFamily', 0, 7, 1).name('click: family');
 townFolder.add(settings, 'townBarnHeight', 1.6, 3.2, 0.05).name('barn wall height (m)').onChange(rebuild);
 townFolder.add(settings, 'townPeople', 0, 100, 1).name('meeples').onChange(rebuild);
 townFolder.add(settings, 'townPeopleHeight', 0.3, 1.6, 0.05).name('meeple height (m)').onChange(rebuild);
+townFolder.add(settings, 'townWalk').name('meeples walk');
+townFolder.add(settings, 'townWalkSpeed', 0.1, 2, 0.05).name('meeple walk speed (m/s)');
 townFolder.add(settings, 'townClutter').name('crates and barrels').onChange(rebuild);
 townFolder.add(settings, 'townClutterDensity', 0, 6, 0.25).name('crates and barrels: piles per building').onChange(rebuild);
 const treeFolder = gui.addFolder('Trees');
@@ -3898,6 +5108,8 @@ treeFolder.add(settings, 'treePineTiersMax', 2, 7, 1).name('pine tiers: most').o
 treeFolder.add(settings, 'treePineTrunk', 0.05, 0.6, 0.01).name('pine trunk: radius (× lowest tier)').onChange(rebuild);
 treeFolder.add(settings, 'treeBlockHeight', 1, 8, 0.05).name('blocky height (m)').onChange(rebuild);
 treeFolder.add(settings, 'treeBlockWidth', 0.4, 3, 0.05).name('blocky width (m)').onChange(rebuild);
+treeFolder.add(settings, 'treeBlockTrunkHeight', 0.1, 0.6, 0.01).name('blocky trunk: height (× blocky height)').onChange(rebuild);
+treeFolder.add(settings, 'treeBlockTrunkWidth', 0.1, 0.6, 0.01).name('blocky trunk: width (m)').onChange(rebuild);
 treeFolder.add(settings, 'treeBlockBevel', 0.005, 0.2, 0.005).name('blocky: bevel (m)').onChange(rebuild);
 treeFolder.add(settings, 'treeBlockOverlap', 0, 0.8, 0.01).name('blocky: overlap (× box height)').onChange(rebuild);
 treeFolder.add(settings, 'treeBlockSizeVar', 0, 2.5, 0.05).name('blocky: size randomness').onChange(rebuild);
@@ -3917,20 +5129,73 @@ const lumberFolder = gui.addFolder('Lumber camp');
 lumberFolder.add(settings, 'lumberSeed', 0, 50, 1).name('seed').onChange(rebuild);
 lumberFolder.add(settings, 'lumberGrid').name('grid lines').onChange(rebuild);
 lumberFolder.addColor(settings, 'lumberEnd').name('end grain').onChange(rebuild);
-lumberFolder.add(settings, 'lumberShedWidth', 1.2, 2.8, 0.05).name('shed width (m)').onChange(rebuild);
-lumberFolder.add(settings, 'lumberShedDepth', 1.0, 2.8, 0.05).name('shed depth (m)').onChange(rebuild);
-lumberFolder.add(settings, 'lumberPostHeight', 1.2, 2.6, 0.05).name('post height (m)').onChange(rebuild);
+lumberFolder.add(settings, 'lumberFamily', 1, 8, 1).name('shed family color').onChange(rebuild);
+lumberFolder.add(settings, 'lumberShedWidth', 1.6, 2.8, 0.05).name('shed width (m)').onChange(rebuild);
+lumberFolder.add(settings, 'lumberShedDepth', 1.5, 2.8, 0.05).name('shed depth (m)').onChange(rebuild);
 lumberFolder.add(settings, 'lumberRoofPitch', 15, 55, 1).name('roof pitch (°)').onChange(rebuild);
 lumberFolder.add(settings, 'lumberLogRadius', 0.06, 0.3, 0.005).name('log radius (m)').onChange(rebuild);
 lumberFolder.add(settings, 'lumberStumps', 0, 4, 0.1).name('stumps per prop (mean)').onChange(rebuild);
 lumberFolder.add(settings, 'lumberRoots', 0, 2.5, 0.05).name('stump roots: length ×').onChange(rebuild);
 lumberFolder.add(settings, 'lumberNormalBlend', 0, 1, 0.01).name('logs and stumps: normal blend').onChange(rebuild);
-const wpFolder = gui.addFolder('Wood palette (view=woodpalette)');
+const millFolder = gui.addFolder('Sawmill (the shed sizes also set the furniture shop)');
+millFolder.add(settings, 'millSeed', 0, 50, 1).name('seed').onChange(rebuild);
+millFolder.add(settings, 'millFamily', 1, 8, 1).name('shed family color').onChange(rebuild);
+millFolder.add(settings, 'millWidth', 1.6, 2.6, 0.05).name('shed width (m)').onChange(rebuild);
+millFolder.add(settings, 'millDepth', 1.2, 2.0, 0.05).name('shed depth (m)').onChange(rebuild);
+millFolder.add(settings, 'millRoofPitch', 20, 55, 1).name('roof pitch (°)').onChange(rebuild);
+millFolder.add(settings, 'millDeck', 0.6, 1.3, 0.05).name('deck depth (m)').onChange(rebuild);
+millFolder.add(settings, 'millChips', 0, 1, 0.01).name('wood chips on the grass (share of 20 cm cells)').onChange(rebuild);
+millFolder.add(settings, 'millSawdust').name('sawdust and shavings').onChange(rebuild);
+const shopFolder = gui.addFolder('Furniture shop');
+shopFolder.add(settings, 'shopSeed', 0, 50, 1).name('seed').onChange(rebuild);
+shopFolder.add(settings, 'shopFamily', 1, 8, 1).name('shed family color').onChange(rebuild);
+shopFolder.add(settings, 'shopShavings').name('shavings on the deck').onChange(rebuild);
+shopFolder.addColor(settings, 'sawnWood').name('sawn boards (wood palette off)').onChange(rebuild);
+shopFolder.addColor(settings, 'furnitureWood').name('furniture (wood palette off)').onChange(rebuild);
+shopFolder.addColor(settings, 'toolWood').name('tool wood (wood palette off)').onChange(rebuild);
+const windFolder = gui.addFolder('Windmill');
+windFolder.add(settings, 'windSeed', 0, 50, 1).name('seed').onChange(rebuild);
+windFolder.add(settings, 'windFamily', 1, 8, 1).name('shed family color').onChange(rebuild);
+windFolder.add(settings, 'windTowerHeight', 0.6, 1.8, 0.05).name('tower story height (m)').onChange(rebuild);
+windFolder.add(settings, 'windSailLength', 1, 2.2, 0.05).name('sail length (m, from the hub)').onChange(rebuild);
+windFolder.add(settings, 'windTurn').name('sails turn');
+windFolder.add(settings, 'windSpeed', 0, 3, 0.05).name('sail speed (rad/s)');
+const sackFolder = gui.addFolder('Flour sacks (view=sacks)');
+sackFolder.add(settings, 'sackPile', ['group', 'stack', 'old']).name('pile at the windmill and bakery').onChange(rebuild);
+sackFolder.add(settings, 'sackSeed', 0, 50, 1).name('seed').onChange(rebuild);
+sackFolder.add(settings, 'sackHeight', 0.3, 0.8, 0.01).name('height (m)').onChange(rebuild);
+sackFolder.add(settings, 'sackBelly', 0.1, 0.3, 0.005).name('belly radius (m)').onChange(rebuild);
+sackFolder.add(settings, 'sackNeck', 0.03, 0.12, 0.005).name('neck radius (m)').onChange(rebuild);
+sackFolder.add(settings, 'sackTop', 0.04, 0.2, 0.005).name('ruffle radius (m)').onChange(rebuild);
+sackFolder.add(settings, 'sackRuffle', 0, 0.5, 0.01).name('ruffle pleats').onChange(rebuild);
+sackFolder.add(settings, 'sackFolds', 0, 8, 1).name('folds').onChange(rebuild);
+sackFolder.add(settings, 'sackFoldDepth', 0, 0.08, 0.002).name('fold depth (m)').onChange(rebuild);
+sackFolder.add(settings, 'sackInk', 0, 1, 0.01).name('fold ink').onChange(rebuild);
+sackFolder.add(settings, 'sackInkWidth', 0.2, 3, 0.05).name('fold ink width (× outline)').onChange(rebuild);
+sackFolder.addColor(settings, 'sackColor').name('linen').onChange(rebuild);
+sackFolder.addColor(settings, 'sackRopeColor').name('rope').onChange(rebuild);
+sackFolder.add(settings, 'sackRopeWidth', 0.004, 0.025, 0.001).name('rope radius (m)').onChange(rebuild);
+sackFolder.addColor(settings, 'sackFlour').name('spilled flour').onChange(rebuild);
+const bakeryFolder = gui.addFolder('Bakery');
+bakeryFolder.add(settings, 'bakerySeed', 0, 50, 1).name('seed').onChange(rebuild);
+bakeryFolder.add(settings, 'bakeryFamily', 1, 8, 1).name('baker family color').onChange(rebuild);
+bakeryFolder.add(settings, 'bakeryShedWidth', 1.4, 2.0, 0.05).name('shed width (m)').onChange(rebuild);
+bakeryFolder.add(settings, 'bakeryShedDepth', 1.3, 2.2, 0.05).name('shed depth (m)').onChange(rebuild);
+bakeryFolder.add(settings, 'bakeryRoofPitch', 25, 55, 1).name('roof pitch (°)').onChange(rebuild);
+bakeryFolder.addColor(settings, 'bakeryClay').name('oven clay').onChange(rebuild);
+bakeryFolder.addColor(settings, 'bakeryFire').name('oven fire').onChange(rebuild);
+bakeryFolder.addColor(settings, 'bakeryCrust').name('bread crust').onChange(rebuild);
+bakeryFolder.add(settings, 'bakerySmoke').name('smoke moves');
+bakeryFolder.add(settings, 'bakerySmokeSpeed', 0, 1, 0.01).name('smoke speed (rounds/s)');
+const wpFolder = gui.addFolder('Wood palette (test: view=woodpalette)');
+wpFolder.add(settings, 'woodPalette').name('use in all views').onChange(rebuild);
 wpFolder.add(settings, 'wpMode', ['ramp', 'hand']).name('mode').onChange(rebuild);
 wpFolder.addColor(settings, 'wpFresh').name('ramp: fresh (0)').onChange(rebuild);
 wpFolder.addColor(settings, 'wpWeathered').name('ramp: weathered (1)').onChange(rebuild);
 wpFolder.add(settings, 'wpGray', 0, 1, 0.01).name('ramp: grayness').onChange(rebuild);
+wpFolder.add(settings, 'wpSawn', 0, 1, 0.01).name('ramp: sawn boards at').onChange(rebuild);
 wpFolder.add(settings, 'wpEnd', 0, 1, 0.01).name('ramp: end grain at').onChange(rebuild);
+wpFolder.add(settings, 'wpFurniture', 0, 1, 0.01).name('ramp: furniture at').onChange(rebuild);
 wpFolder.add(settings, 'wpShingle', 0, 1, 0.01).name('ramp: shingles at').onChange(rebuild);
 wpFolder.add(settings, 'wpPlank', 0, 1, 0.01).name('ramp: planks at').onChange(rebuild);
 wpFolder.add(settings, 'wpFrame', 0, 1, 0.01).name('ramp: frame timber at').onChange(rebuild);
@@ -3944,7 +5209,7 @@ wpFolder.add({ copy: () => {
   gui.controllersRecursive().forEach((c) => c.updateDisplay());
   rebuild();
 } }, 'copy').name('copy the ramp into the hand colors');
-const pathFolder = gui.addFolder('Paths (view=town)');
+const pathFolder = gui.addFolder('Paths (view=town, lumber)');
 pathFolder.add(settings, 'pathWidth', 0.3, 2.5, 0.05).name('width (m)').onChange(rebuild);
 pathFolder.add(settings, 'pathBranchWidth', 0.2, 2, 0.05).name('door branch width (m)').onChange(rebuild);
 pathFolder.add(settings, 'pathReach', 0, 4, 0.1).name('door branch: longest (units)').onChange(rebuild);
@@ -3953,6 +5218,8 @@ pathFolder.add(settings, 'pathBend', 0, 1.5, 0.05).name('bend: largest move of a
 pathFolder.add(settings, 'pathBendScale', 2, 30, 0.5).name('bend: wavelength (m)').onChange(rebuild);
 pathFolder.add(settings, 'pathMid', 0, 1.2, 0.05).name('bend: midpoint sideways (m)').onChange(rebuild);
 pathFolder.add(settings, 'pathRound', 0, 1, 0.01).name('corner rounding (m)').onChange(rebuild);
+pathFolder.add(settings, 'yardMargin', 0, 1.5, 0.05).name('industry yard: margin around the shed (m)').onChange(rebuild);
+pathFolder.add(settings, 'yardCorner', 0, 1.5, 0.05).name('industry yard: corner radius (m)').onChange(rebuild);
 pathFolder.add(settings, 'pathRes', 0.04, 0.4, 0.01).name('field cell (m)').onChange(rebuild);
 pathFolder.add(settings, 'pathAmount', 0, 0.6, 0.01).name('edge noise (m)');
 pathFolder.add(settings, 'pathScale', 0.1, 6, 0.05).name('edge noise scale (1/m)');
@@ -4010,9 +5277,6 @@ function moveCamera(dt) {
   return true;
 }
 
-// Town view: a click (no drag) fills the nearest grid point with the click family and what to build (a house, a
-// barn, a wheat field, a path, or a tree: the kind in the low 4 bits of the key); a right click empties it.
-const BUILD_KINDS = { house: 0, barn: TOWN.BARN, 'wheat field': TOWN.FIELD, path: TOWN.PATH, 'pine tree': TOWN.PINE, 'blocky tree': TOWN.BLOCKY, 'lumber camp': TOWN.LUMBER };
 let pointerAt = null;
 renderer.domElement.addEventListener('pointerdown', (e) => (pointerAt = [e.clientX, e.clientY]));
 renderer.domElement.addEventListener('pointerup', (e) => {
@@ -4047,6 +5311,15 @@ function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
   if (moveCamera(dt)) dirty = true;
+  if (townWalkers?.tick(dt)) dirty = true;
+  if (millRotors.length && settings.windTurn && settings.windSpeed > 0) {
+    for (const rotor of millRotors) rotor.rotation.x -= settings.windSpeed * dt;
+    dirty = true;
+  }
+  if (bakerySmokes.length && settings.bakerySmoke && settings.bakerySmokeSpeed > 0) {
+    for (const smoke of bakerySmokes) smoke.place((smoke.time += settings.bakerySmokeSpeed * dt));
+    dirty = true;
+  }
   const boil = settings.boil ? Math.floor((now / 1000) * settings.boilFps) : -1;
   if (dirty || boil !== lastBoil) {
     dirty = false;

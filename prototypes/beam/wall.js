@@ -355,7 +355,7 @@
   }
 
   // A wall with any number of doors and windows (random houses). openings: { kind: 'door' | 'window', x,
-  // width, height, sill (windows, above the wall sill), hinges (doors) }. Doors get jamb posts from the sill to
+  // width, height, sill (windows, above the wall sill), hinges (doors), open (no leaf or sash) }. Doors get jamb posts from the sill to
   // the plate and a lintel at the door top; windows get 4 trim pieces. The bays between the frames are:
   // - 'board': one panel each (horizontal boards), no rails or braces.
   // - 'vertical': a rail at railY (vertical boards, barn style).
@@ -394,7 +394,7 @@
           if (style === 'timber') railY = y1;
         }
         frames.push([o.x - dx - jamb, o.x + dx + jamb]);
-        out.push({ kind: 'door', x0: o.x - dx, x1: o.x + dx, y0: s.sill, y1, hinges: !!o.hinges });
+        out.push({ kind: 'door', x0: o.x - dx, x1: o.x + dx, y0: s.sill, y1, hinges: !!o.hinges, open: !!o.open });
       } else {
         const y0 = s.sill + o.sill;
         const y1 = Math.min(y0 + o.height, top - trim - 0.05);
@@ -411,7 +411,7 @@
         const [pl, pr] = style === 'timber' ? [o.x - dx, o.x + dx] : [l, r];
         panels.push(rect(pl, pr, s.sill, b), rect(pl, pr, t, top));
         frames.push([l, r]);
-        out.push({ kind: 'window', x0: o.x - dx, x1: o.x + dx, y0, y1 });
+        out.push({ kind: 'window', x0: o.x - dx, x1: o.x + dx, y0, y1, open: !!o.open });
       }
     }
     const edges = [-inner, ...frames.flat(), inner];

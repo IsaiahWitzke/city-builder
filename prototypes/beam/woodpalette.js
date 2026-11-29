@@ -4,7 +4,7 @@
   // even to the eye. Bark is a step past weathered: darker, a little more colored, and turned toward red; the dark
   // (grain strokes, seams, gaps) is weathered with less lightness. `gray` takes chroma out of every role.
 
-  const ROLES = ['end', 'shingle', 'plank', 'frame', 'bark', 'dark'];
+  const ROLES = ['sawn', 'end', 'furniture', 'shingle', 'plank', 'frame', 'bark', 'dark'];
 
   const toLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   const toSrgb = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
@@ -36,7 +36,8 @@
   const toLch = ([L, a, b]) => [L, Math.hypot(a, b), Math.atan2(b, a)];
   const fromLch = ([L, C, h]) => [L, C * Math.cos(h), C * Math.sin(h)];
 
-  // p: { fresh, weathered (hex), gray (0 to 1), end, shingle, plank, frame (ramp positions, 0 = fresh, 1 = weathered),
+  // p: { fresh, weathered (hex), gray (0 to 1), sawn, end, furniture, shingle, plank, frame (ramp positions, 0 = fresh,
+  // 1 = weathered; sawn boards default to 0 and furniture to 0.15),
   // barkDark (× weathered lightness), barkChroma (× weathered chroma), barkHue (degrees, negative toward red),
   // darkL (× weathered lightness) }. Returns a hex color for each role.
   function ramp(p) {
@@ -49,7 +50,9 @@
     };
     const [wl, wc, wh] = toLch(w);
     return {
+      sawn: out(at(p.sawn ?? 0)),
       end: out(at(p.end)),
+      furniture: out(at(p.furniture ?? 0.15)),
       shingle: out(at(p.shingle)),
       plank: out(at(p.plank)),
       frame: out(at(p.frame)),

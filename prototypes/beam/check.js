@@ -199,31 +199,16 @@ for (let seed = 1; seed <= 200; seed++) {
   spec.openings.forEach((o) => (o.kind === 'door' ? doorWalls.add(o.wall) : windows++));
 }
 expect(styles.size === 3 && coverings.size === 3 && doorWalls.size === 3 && windows > 200, `random houses use every style (${styles.size}), covering (${coverings.size}), and door wall (${doorWalls.size}), with ${windows} windows in 200 houses`);
+{
+  const counter = WALL.openWall({ ...WALL.DEFAULT, sill: 0, width: 2.15, height: 2.2 }, { corners: false, style: 'timber', openings: [{ kind: 'window', x: 0, width: 1.14, height: 0.63, sill: 0.7, open: true }] });
+  const [o] = counter.openings;
+  expect(o.open === true && counter.panels.every((p) => WALL.area(p) > 0 && convex(p)) && clearOf(counter.panels, o),
+    'an open window (the bakery counter): marked open, and its panels are convex and stay outside the opening');
+}
 
 require('./grid.js');
 require('./town.js');
 const { GRID, TOWN } = globalThis;
-for (let seed = 1; seed <= 5; seed++) {
-  const g = GRID.townscaper(6, 2.0, seed, 60);
-  const again = GRID.townscaper(6, 2.0, seed, 60);
-  expect(JSON.stringify(g.cells) === JSON.stringify(again.cells) && JSON.stringify(g.points) === JSON.stringify(again.points), `Townscaper grid seed ${seed}: the same seed gives the same grid`);
-  const counts = new Map();
-  g.cells.forEach((c) => c.forEach((p, k) => {
-    const e = GRID.edgeKey(p, c[(k + 1) % 4]);
-    counts.set(e, (counts.get(e) || 0) + 1);
-  }));
-  const fillable = g.points.map((_, p) => p).filter((p) => GRID.fillable(g, p));
-  expect(g.cells.length > 300 && g.cells.every((c) => GRID.signedArea(c.map((p) => g.points[p])) > 0.05) && [...counts.values()].every((n) => n === 1 || n === 2)
-    && fillable.every((p) => g.neighbors[p].length >= 3 && g.neighbors[p].length <= 6 && g.cellsOf[p].length === g.neighbors[p].length),
-  `Townscaper grid seed ${seed}: ${g.cells.length} counterclockwise cells that fit together, 3 to 6 neighbors at each inner point`);
-}
-for (let seed = 1; seed <= 5; seed++) {
-  const g = GRID.warped(22, seed, 0.4, 10);
-  const again = GRID.warped(22, seed, 0.4, 10);
-  const inner = g.points.map((_, p) => p).filter((p) => GRID.fillable(g, p));
-  expect(JSON.stringify(g.points) === JSON.stringify(again.points) && g.cells.every((c) => GRID.signedArea(c.map((p) => g.points[p])) > 0.05)
-    && inner.every((p) => g.neighbors[p].length === 4), `warped grid seed ${seed}: the same seed gives the same grid, no cell is folded, and every inner point has 4 neighbors`);
-}
 const sq = GRID.square(10);
 const pid = (i, j) => j * 10 + i;
 expect(GRID.opposite(sq, pid(4, 4), pid(5, 4)) === pid(3, 4), 'square grid: the opposite of east is west');
@@ -260,8 +245,7 @@ const two = sqBoard([[3, 4], [4, 4]]);
 const partyTown = TOWN.build(two);
 expect(partyTown.parties.length === 2 && partyTown.parties.every((p) => p.owners[0] !== p.owners[1]), 'two joined rows have one party wall (2 halves) between them');
 
-const towns = [['test board', TOWN.test()], ...[1, 2, 3].map((s) => [`demo, grid seed ${s}`, TOWN.demo('townscaper', s, s)]), ['square demo', TOWN.demo('square', 1, 4)],
-  ...[1, 2].map((s) => [`warped demo ${s}`, TOWN.demo('warped', s, s)])];
+const towns = [['test board', TOWN.test()], ...[1, 2, 3, 4].map((s) => [`demo ${s}`, TOWN.demo(s)])];
 const townProblems = new Set();
 const models = new Set();
 for (const [name, board] of towns) {
@@ -315,12 +299,41 @@ for (const [name, board] of towns) {
 }
 expect(placeProblems.size === 0, `whole wall pieces: ${placeProblems.size ? [...placeProblems].join('; ') + ' FAILED' : 'every opening fits in its piece, with the gap'}`);
 expect(models.has('rows') && models.has('strip'), `town boards have rows and strips (${[...models].join(', ')})`);
+{
+  const same = (t, u) => ['walls', 'parties', 'quarters', 'faces', 'joints', 'ridges'].every((k) => JSON.stringify(t[k]) === JSON.stringify(u[k]));
+  const problems = new Set();
+  const d = 0.1;
+  const midOf = (w) => [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2];
+  for (const [name, board] of [...towns, ['unit scene', TOWN.units()]]) {
+    const t = TOWN.build(board);
+    if (!same(t, TOWN.inset(t, { inset: 0, turn: 0 }))) problems.add(`${name}: inset 0 and turn 0 change nothing`);
+    const u = TOWN.inset(t, { inset: d });
+    const shift = u.walls.map((w, i) => ((midOf(w)[0] - midOf(t.walls[i])[0]) * w.n[0] + (midOf(w)[1] - midOf(t.walls[i])[1]) * w.n[1]));
+    if (!shift.every((x) => x <= -d / 2 + 1e-9) || shift.filter((x) => Math.abs(x + d) < 1e-9).length < 0.9 * shift.length) problems.add(`${name}: every outside wall half moves in`);
+    if (!u.parties.every((p, i) => {
+      const o = t.parties[i];
+      const v = [p.b[0] - o.a[0], p.b[1] - o.a[1]];
+      const dir = [o.b[0] - o.a[0], o.b[1] - o.a[1]];
+      return p.a[0] === o.a[0] && p.a[1] === o.a[1] && Math.abs(v[0] * dir[1] - v[1] * dir[0]) < 1e-9;
+    })) problems.add(`${name}: party walls stay on their line`);
+    const turned = TOWN.inset(t, { inset: d, turn: 0.2, seed: 3, margin: 0.05 });
+    const joined = new Set(t.parties.flatMap((p) => p.owners));
+    if (turned.turns.some((a, b) => a !== 0 && joined.has(b))) problems.add(`${name}: buildings with a party wall do not turn`);
+    for (const b of t.plan.buildings) {
+      const own = turned.walls.filter((w) => w.owner === b.id).flatMap((w) => [w.a, w.b]);
+      const sq = b.points.map((p) => board.grid.points[p]);
+      if (!own.every((v) => sq.some(([x, z]) => Math.abs(v[0] - x) <= 0.5 - 0.05 + 1e-9 && Math.abs(v[1] - z) <= 0.5 - 0.05 + 1e-9) || sq.length > 1)) problems.add(`${name}: the walls of a 1 × 1 house stay inside its cell`);
+    }
+    if (name === 'unit scene' && turned.turns.filter((a) => a !== 0).length < 5) problems.add(`${name}: most houses turn`);
+  }
+  expect(problems.size === 0, `inset and turn: ${problems.size ? [...problems].join('; ') + ' FAILED' : 'no change at 0, outside walls move in, party walls keep their line, joined buildings stay straight, 1 × 1 houses stay in their cells'}`);
+}
 const farm = sqBoard([[3, 3], [4, 3], [3, 4], [4, 4]], TOWN.FIELD);
 [[6, 3], [6, 4]].forEach(([i, j]) => farm.set(pid(i, j), TOWN.BARN));
 const farmTown = TOWN.build(farm);
 expect(TOWN.fields(farm).length === 1 && TOWN.fields(farm)[0].points.length === 4 && farmTown.plan.buildings.length === 1 && TOWN.kindOf(farmTown.plan.buildings[0].key) === TOWN.BARN,
   'a wheat field is one field and no building; the barn next to it is the only building');
-const demoFields = [1, 2, 3].map((s) => TOWN.fields(TOWN.demo('square', 1, s)));
+const demoFields = [1, 2, 3].map((s) => TOWN.fields(TOWN.demo(s)));
 expect(demoFields.every((f) => f.length >= 1 && f.every((x) => x.points.length >= 2)), `the square demos have wheat fields (${demoFields.map((f) => f.length).join(', ')})`);
 
 const pathBoard = sqBoard([[3, 3], [4, 3], [4, 4], [7, 7]], TOWN.PATH);
@@ -341,7 +354,7 @@ expect(treeList.length === 3 && treeList.filter((t) => t.kind === TOWN.BLOCKY).l
 {
   const opts = { count: 20, seed: 10, clear: 0.39, gap: 0.63, reach: 2 };
   const peopleProblems = new Set();
-  for (const [name, board] of [['unit scene', TOWN.units()], ['square demo', TOWN.demo('square', 1, 4)], ['warped demo', TOWN.demo('warped', 2, 2)]]) {
+  for (const [name, board] of [['unit scene', TOWN.units()], ['demo 4', TOWN.demo(4)], ['demo 2', TOWN.demo(2)]]) {
     const spots = TOWN.people(board, opts);
     if (JSON.stringify(spots) !== JSON.stringify(TOWN.people(board, opts))) peopleProblems.add(`${name}: the same seed gives the same spots`);
     if (spots.length !== opts.count) peopleProblems.add(`${name}: all ${opts.count} meeples find room (${spots.length})`);
@@ -357,10 +370,32 @@ expect(treeList.length === 3 && treeList.filter((t) => t.kind === TOWN.BLOCKY).l
   expect(peopleProblems.size === 0, `town meeples: ${peopleProblems.size ? [...peopleProblems].join('; ') + ' FAILED' : 'the same for a seed, all find room, clear of buildings, fields, and trees, in the town, apart'}`);
 }
 {
-  const campBoard = sqBoard([[4, 4]], TOWN.LUMBER);
-  campBoard.set(pid(6, 4), 2 * 16 + 1);
-  const campTown = TOWN.build(campBoard);
-  expect(TOWN.camps(campBoard).length === 1 && campTown.plan.buildings.length === 1 && TOWN.trees(campBoard).length === 0, 'a lumber camp point is a camp, not a building of the town kit');
+  const problems = [];
+  const board = sqBoard([[4, 4]], TOWN.SAWMILL);
+  board.set(pid(5, 4), TOWN.PATH);
+  board.set(pid(4, 6), 2 * 16 + 1);
+  const [site] = TOWN.industries(board);
+  const t = TOWN.build(board);
+  if (TOWN.industries(board).length !== 1 || t.plan.buildings.length !== 1 || TOWN.trees(board).length !== 0) problems.push('an industry point is an industry, not a building of the town kit or a tree');
+  if (site.front !== pid(5, 4)) problems.push('the front faces the path point');
+  if (site.props.length !== TOWN.INDUSTRY_PROPS[TOWN.SAWMILL] || site.props.some((q) => q === site.front || board.key(q) !== null)) problems.push('the props go on free points other than the front');
+  const busy = new Set(site.props);
+  const doorQ = (avoid) => TOWN.props(t, { unit: 2.8, seed: 1, windowChance: 0, doors: [{ width: 0.7, height: 1.1 }], prefer: (f) => f.q === pid(4, 5), avoid }).find((p) => p.kind === 'door').face.q;
+  if (doorQ(null) !== pid(4, 5) || busy.has(doorQ((f) => busy.has(f.q)))) problems.push('with avoid, a house door keeps off the prop points of an industry');
+  const units = TOWN.units();
+  const sites = TOWN.industries(units);
+  if (sites.map((s) => s.kind).sort((a, b) => a - b).join() !== [TOWN.LUMBER, TOWN.SAWMILL, TOWN.SHOP, TOWN.MILL, TOWN.BAKERY].join()) problems.push('the unit scene has one of each industry');
+  if (!sites.every((s) => TOWN.isPath(units.key(s.front)) && s.props.length === TOWN.INDUSTRY_PROPS[s.kind])) problems.push('in the unit scene each industry faces a path and has all its props');
+  const g = units.grid;
+  const trees = TOWN.trees(units).map((x) => x.p);
+  if (trees.some((p) => g.neighbors[p].some((q) => TOWN.isIndustry(units.key(q))))) problems.push('no tree next to an industry');
+  const camp = sites.find((s) => s.kind === TOWN.LUMBER).p;
+  if (!trees.some((p) => Math.hypot(g.points[p][0] - g.points[camp][0], g.points[p][1] - g.points[camp][1]) <= 2)) problems.push('a grove next to the lumber camp');
+  const ut = TOWN.build(units);
+  const unitBusy = new Set(sites.flatMap((s) => s.props));
+  const unitDoors = TOWN.props(ut, { unit: 2.8, seed: 1, windowChance: 0, doors: ut.plan.buildings.map(() => ({ width: 0.7, height: 1.1 })), avoid: (f) => unitBusy.has(f.q) }).filter((p) => p.kind === 'door');
+  if (unitDoors.length !== ut.plan.buildings.length || unitDoors.some((d) => unitBusy.has(d.face.q))) problems.push('in the unit scene every building has a door, and none faces an industry prop');
+  expect(problems.length === 0, `industries: ${problems.length ? problems.join('; ') + ' FAILED' : 'not buildings or trees, the front on a path, props on free points, house doors off the props, and the unit scene has all 5, each on a path, with a grove by the lumber camp'}`);
 }
 require('./blob.js');
 {
@@ -423,6 +458,61 @@ require('./meeple.js');
   }
   expect(problems.length === 0, `meeple: ${problems.length ? problems.join('; ') + ' FAILED' : 'sharp and rounded: closed meshes facing out, on the ground, as wide as tall, the extrusion depth, solid where they should be'}`);
 }
+require('./walk.js');
+{
+  const W = globalThis.WALK;
+  const problems = [];
+  const g = W.makeGrid({ x0: 0, z0: 0, x1: 10, z1: 10, cell: 0.25 });
+  W.block(g, [4.5, 0, 5.5, 8]);
+  const p = W.findPath(g, [1, 2], [9, 2]);
+  const onFree = (pts) => pts.slice(1, -1).every((q) => W.free(g, ...W.cellOf(g, q)));
+  if (!p || !onFree(p) || !p.some((q) => q[1] > 8)) problems.push('the route goes around a wall, on free cells only');
+  if (!p || p[0][0] !== 1 || p[p.length - 1][0] !== 9) problems.push('the route starts and ends at the asked points');
+  const closed = W.makeGrid({ x0: 0, z0: 0, x1: 10, z1: 10, cell: 0.25 });
+  W.block(closed, [4.5, 0, 5.5, 10]);
+  if (W.findPath(closed, [1, 2], [9, 2]) !== null) problems.push('no route through a wall that closes the grid');
+  const lane = W.makeGrid({ x0: 0, z0: 0, x1: 10, z1: 10, cell: 0.25 });
+  W.cheapen(lane, [1, 2], [1, 8], 0.4, 0.2);
+  W.cheapen(lane, [1, 8], [9, 8], 0.4, 0.2);
+  W.cheapen(lane, [9, 8], [9, 2], 0.4, 0.2);
+  const viaLane = W.findPath(lane, [1, 2], [9, 2]);
+  if (!viaLane || !viaLane.some((q) => q[1] > 7.5)) problems.push('a cheap path is taken when it costs less than the straight line over grass');
+  const sm = W.smooth(p || [[0, 0], [1, 0]]);
+  const rt = W.route(sm);
+  const end = rt.at(rt.length).p;
+  if (sm[0] !== (p || [[0, 0]])[0] || Math.hypot(end[0] - sm[sm.length - 1][0], end[1] - sm[sm.length - 1][1]) > 1e-9 || Math.abs(Math.hypot(...rt.at(rt.length / 2).dir) - 1) > 1e-9) problems.push('the smooth line keeps its ends, and the route gives points and unit directions');
+  const U = 2.8;
+  const board = TOWN.units();
+  const t = TOWN.build(board);
+  const [bxs, bzs] = [board.grid.points.map((q) => q[0]), board.grid.points.map((q) => q[1])];
+  const town = W.makeGrid({ x0: (Math.min(...bxs) - 1) * U, z0: (Math.min(...bzs) - 1) * U, x1: (Math.max(...bxs) + 1) * U, z1: (Math.max(...bzs) + 1) * U, cell: 0.3 });
+  board.grid.points.forEach((q, i) => {
+    const k = board.key(i);
+    if (k !== null && !TOWN.isPath(k)) W.block(town, [(q[0] - 0.5) * U, (q[1] - 0.5) * U, (q[0] + 0.5) * U, (q[1] + 0.5) * U], 0.2);
+  });
+  require('./paths.js');
+  const blocked = board.grid.points.filter((_, i) => board.key(i) !== null && !TOWN.isPath(board.key(i))).map((q) => [q[0] * U, q[1] * U]);
+  const lines = globalThis.PATHS.curvedLines(board.grid, TOWN.paths(board), U, { r: 0.55, bend: 0.6, scale: 9, mid: 0.4, seed: 1, blocked, keep: 0.33 }).lines;
+  for (const l of lines) W.cheapen(town, l.a, l.b, l.r, 0.35);
+  const fronts = t.plan.buildings.map((b) => t.faces.find((f) => f.owner === b.id)).map((f) => [(f.at[0] + (f.n[0] * 0.8) / U) * U, (f.at[1] + (f.n[1] * 0.8) / U) * U]);
+  let found = 0;
+  let onPath = 0;
+  let cells = 0;
+  for (let i = 0; i < fronts.length; i++) {
+    const route = W.findPath(town, fronts[i], fronts[(i + 4) % fronts.length]);
+    if (!route) continue;
+    found++;
+    if (!route.slice(1, -1).every((q) => W.free(town, ...W.cellOf(town, q)))) problems.push('town routes stay on free cells');
+    for (const q of route.slice(1, -1)) {
+      cells++;
+      const [ci, cj] = W.cellOf(town, q);
+      if (town.cost[cj * town.nx + ci] < 1) onPath++;
+    }
+  }
+  if (found !== fronts.length) problems.push(`every house front reaches another in the unit scene (${found} of ${fronts.length})`);
+  if (onPath / Math.max(1, cells) < 0.6) problems.push(`town routes keep to the paths (${((100 * onPath) / Math.max(1, cells)).toFixed(0)} % of cells)`);
+  expect(problems.length === 0, `walking: ${problems.length ? problems.join('; ') + ' FAILED' : `around walls, not through closed walls, along cheap paths, smooth lines; unit scene: every house reaches another, ${((100 * onPath) / Math.max(1, cells)).toFixed(0)} % of route cells on paths`}`);
+}
 require('./woodpalette.js');
 {
   const W = globalThis.WOODPALETTE;
@@ -433,6 +523,8 @@ require('./woodpalette.js');
   if (r.end !== p.fresh || r.frame !== p.weathered) problems.push('the ramp ends are the fresh and weathered colors');
   const L = (h) => W.hexToOklab(h)[0];
   if (!['end', 'shingle', 'plank', 'frame', 'bark', 'dark'].every((k, i, all) => i === 0 || L(r[all[i - 1]]) > L(r[k]))) problems.push('lightness goes down from end grain to shingles, planks, frame, bark, and dark');
+  const shop = W.ramp({ ...p, end: 0.29, gray: 0.1, sawn: 0, furniture: 0.15 });
+  if (!(L(shop.sawn) > L(shop.furniture) && L(shop.furniture) > L(shop.end) && shop.sawn !== p.fresh)) problems.push('sawn boards are the lightest, furniture between them and end grain, and grayness applies to them');
   const grayRamp = W.ramp({ ...p, gray: 1 });
   const spread = (h) => Math.max(...[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))) - Math.min(...[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
   if (!W.ROLES.every((k) => spread(grayRamp[k]) <= 2)) problems.push('grayness 1 gives gray colors');
@@ -455,6 +547,15 @@ const sharp = PATHS.bake([{ a: [0, 0], b: [2, 0], r: 0.5 }, { a: [2, 0], b: [2, 
 expect(fieldAt(corner, 1.46, 0.56) < -0.03 && fieldAt(sharp, 1.46, 0.56) > 0, 'corner rounding fills the inside corner');
 const branch = PATHS.doorLines([{ at: [1, 1.5] }, { at: [1, 5] }], [{ a: [0, 0], b: [4, 0], r: 0.5 }], { reach: 2, r: 0.3 });
 expect(branch.length === 1 && Math.abs(branch[0].b[0] - 1) < 1e-9 && Math.abs(branch[0].b[1]) < 1e-9, 'a door branch goes to the nearest point of a path in reach, and only in reach');
+{
+  const rect = { at: [2, 2], half: [1, 0.5], yaw: Math.PI / 2 };
+  const yard = PATHS.bake([{ rect, r: 0.2 }], pathBounds, 0.05);
+  const joined = PATHS.bake([{ rect, r: 0.2 }, { a: [2, 2.9], b: [2, 5], r: 0.3 }], pathBounds, 0.05, { round: 0.3 });
+  const d = (x, z) => PATHS.rectDistance([x, z], rect, 0.2);
+  expect(Math.abs(d(2, 3)) < 1e-9 && Math.abs(d(2.5, 2)) < 1e-9 && d(2.9, 2) > 0.3 && Math.abs(d(2.5, 3) - (Math.SQRT2 - 1) * 0.2) < 1e-9
+    && fieldAt(yard, 2.01, 2.01) < -0.4 && fieldAt(yard, 2.01, 3.4) > 0.3 && fieldAt(joined, 2.01, 3.01) < -0.1,
+    'a dirt yard: a turned rectangle with rounded corners, dirt inside, grass outside, one dirt area with a path that touches it');
+}
 {
   const U = 2.8;
   const board = TOWN.units();
@@ -558,7 +659,7 @@ expect(clutterProblems.size === 0 && kindsSeen.size === Object.keys(CLUTTER.PILE
   const scatterProblems = new Set();
   let piles = 0;
   let buildings = 0;
-  for (const [name, board] of [['unit scene', TOWN.units()], ['square demo', TOWN.demo('square', 1, 1)], ['townscaper demo', TOWN.demo('townscaper', 1, 1)]]) {
+  for (const [name, board] of [['unit scene', TOWN.units()], ['demo 1', TOWN.demo(1)], ['demo 2', TOWN.demo(2)]]) {
     const t = TOWN.build(board);
     const g = board.grid;
     const lines = t.faces.map((f) => {

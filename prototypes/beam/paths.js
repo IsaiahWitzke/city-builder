@@ -192,17 +192,30 @@
     pass(tmp, data, nz, nx, (j, i) => j * nx + i);
   }
 
+  // The signed distance from p to a rectangle { at, half: [hx, hz], yaw } with corners rounded by r. yaw turns the
+  // rectangle as rotation.y turns an object in three.js.
+  function rectDistance(p, { at, half, yaw = 0 }, r) {
+    const [dx, dz] = [p[0] - at[0], p[1] - at[1]];
+    const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
+    const qx = Math.abs(dx * c - dz * s) - (half[0] - r);
+    const qz = Math.abs(dx * s + dz * c) - (half[1] - r);
+    return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - r;
+  }
+
   // bounds: { x0, z0, x1, z1 }. Cell (i, j) has its center at x0 + (i + 0.5) × cell size, and j runs along z. The
-  // field is capped at cap (far from every line); each line only changes the cells within cap of it. round: the
-  // blur sigma in meters.
+  // field is capped at cap (far from every shape); each shape only changes the cells within cap of it. A shape is a
+  // line { a, b, r }, or a dirt yard { rect, r } (see rectDistance). round: the blur sigma in meters.
   function bake(lines, bounds, res, { round = 0, cap = 2 } = {}) {
     const nx = Math.max(2, Math.ceil((bounds.x1 - bounds.x0) / res));
     const nz = Math.max(2, Math.ceil((bounds.z1 - bounds.z0) / res));
     const sx = (bounds.x1 - bounds.x0) / nx;
     const sz = (bounds.z1 - bounds.z0) / nz;
     const data = new Float32Array(nx * nz).fill(cap);
-    for (const { a, b, r } of lines) {
-      const reach = r + cap;
+    for (const shape of lines) {
+      const { r } = shape;
+      const [a, b, reach, dist] = shape.rect
+        ? [shape.rect.at, shape.rect.at, Math.hypot(...shape.rect.half) + cap, (p) => rectDistance(p, shape.rect, r)]
+        : [shape.a, shape.b, r + cap, (p) => nearestOnSegment(p, shape.a, shape.b).d - r];
       const i0 = Math.max(0, Math.floor((Math.min(a[0], b[0]) - reach - bounds.x0) / sx));
       const i1 = Math.min(nx - 1, Math.ceil((Math.max(a[0], b[0]) + reach - bounds.x0) / sx));
       const j0 = Math.max(0, Math.floor((Math.min(a[1], b[1]) - reach - bounds.z0) / sz));
@@ -211,7 +224,7 @@
         const z = bounds.z0 + (j + 0.5) * sz;
         for (let i = i0; i <= i1; i++) {
           const k = j * nx + i;
-          data[k] = Math.min(data[k], nearestOnSegment([bounds.x0 + (i + 0.5) * sx, z], a, b).d - r);
+          data[k] = Math.min(data[k], dist([bounds.x0 + (i + 0.5) * sx, z]));
         }
       }
     }
@@ -219,5 +232,5 @@
     return { data, nx, nz, bounds, cap };
   }
 
-  globalThis.PATHS = { networkLines, curvedLines, chains, doorLines, bake, nearestOnSegment, noise };
+  globalThis.PATHS = { networkLines, curvedLines, chains, doorLines, bake, nearestOnSegment, rectDistance, noise };
 })();
